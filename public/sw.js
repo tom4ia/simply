@@ -35,7 +35,7 @@ function parsePushPayload(event) {
 /** 'push' — src/push/send.ts's payload: {title, body?, entry_id?}. */
 function handlePush(event) {
   const payload = parsePushPayload(event);
-  const title = payload.title || "Mempal";
+  const title = payload.title || "simply";
   const options = {
     body: payload.body,
     data: { entry_id: payload.entry_id || null },

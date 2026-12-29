@@ -581,9 +581,9 @@ describe("csvDocument", () => {
  */
 describe("layerChipHtml", () => {
   it("names the author on a shared row", () => {
-    const html = layerChipHtml({ workspace: "company", actor_name: "Mempal" }, true);
+    const html = layerChipHtml({ workspace: "company", actor_name: "simply" }, true);
     expect(html).toContain("tag-chip--shared");
-    expect(html).toContain("shared · Mempal");
+    expect(html).toContain("shared · simply");
     expect(html).toContain("ti-users-group");
     expect(html).toContain("Visible to the whole team");
   });
@@ -603,11 +603,11 @@ describe("layerChipHtml", () => {
     // emits `workspace` on every row, so all of these arrive in practice —
     // "system" is what the rows nobody authored surface as, and a legacy row
     // whose column was never backfilled arrives with the empty string.
-    expect(layerChipHtml({ workspace: "personal", actor_name: "Mempal" }, true)).toBe("");
-    expect(layerChipHtml({ workspace: "system", actor_name: "Mempal" }, true)).toBe("");
-    expect(layerChipHtml({ workspace: "", actor_name: "Mempal" }, true)).toBe("");
+    expect(layerChipHtml({ workspace: "personal", actor_name: "simply" }, true)).toBe("");
+    expect(layerChipHtml({ workspace: "system", actor_name: "simply" }, true)).toBe("");
+    expect(layerChipHtml({ workspace: "", actor_name: "simply" }, true)).toBe("");
     expect(layerChipHtml(null, true)).toBe("");
-    expect(layerChipHtml({ workspace: "company", actor_name: "Mempal" }, false)).toBe("");
+    expect(layerChipHtml({ workspace: "company", actor_name: "simply" }, false)).toBe("");
   });
 
   it("escapes an author name in both the text and the title", () => {

@@ -84,7 +84,7 @@ against the page rather than maintained by hand.
 | Sheet listeners, `init()` | `js/app.js` |
 | Escaping, graph layout, vectorize banner | `utils.js` (existing) |
 | About credits | `credits.js` |
-| Self-hosted fonts (Sora, DM Sans) | `public/fonts/` (`@font-face` in `css/main.css`, no `<link>` tag) |
+| Self-hosted fonts (Geist, Geist Mono) | `public/fonts/` (`@font-face` in `css/main.css`, no `<link>` tag) |
 
 ## The Kanban board (`js/kanban.js`, `css/kanban.css`)
 

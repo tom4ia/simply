@@ -67,7 +67,7 @@
       .graph-btn {
         background: none;
         border: 1px solid var(--border-input);
-        border-radius: 8px;
+        border-radius: var(--r-button);
         color: var(--text-secondary);
         cursor: pointer;
         font-size: 15px;
@@ -146,7 +146,7 @@
         color: var(--danger);
       }
       .related-item:hover {
-        background: rgba(253, 84, 10, 0.12);
+        background: var(--accent-soft);
       }
       .related-type {
         font-weight: 600;

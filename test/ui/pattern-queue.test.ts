@@ -348,7 +348,7 @@ describe("the layer chip on a pattern row", () => {
         content: "You keep circling back to the same onboarding complaint.",
         created_at: Date.UTC(2026, 1, 8, 12),
         workspace: "company",
-        actor_name: "Mempal",
+        actor_name: "simply",
         ...over,
       },
     ],
@@ -359,7 +359,7 @@ describe("the layer chip on a pattern row", () => {
     await ctx.loadPatternQueue();
     const html = ctx.__els.get("patterns-list").innerHTML;
     expect(html).toContain("tag-chip--shared");
-    expect(html).toContain("shared · Mempal");
+    expect(html).toContain("shared · simply");
     // On the metadata line, where the date and the shape already are.
     expect(html.indexOf("tag-chip--shared")).toBeGreaterThan(html.indexOf("pattern-when"));
   });

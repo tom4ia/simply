@@ -84,7 +84,7 @@ describe("dailyLimitRestResponse", () => {
     expect(body.limit).toBe("d1_rows_read");
   });
 
-  it("never says \"your Mempal used it up\"", async () => {
+  it("never says \"your simply memory used it up\"", async () => {
     const res1 = dailyLimitRestResponse("d1_rows_read");
     const res2 = dailyLimitRestResponse("d1_rows_written");
     const [b1, b2] = await Promise.all([res1.json() as any, res2.json() as any]);
@@ -96,13 +96,13 @@ describe("dailyLimitRestResponse", () => {
 describe("dailyLimitMcpMessage", () => {
   it("d1_rows_written: the exact write sentence", () => {
     expect(dailyLimitMcpMessage("d1_rows_written")).toBe(
-      "Not saved. The Cloudflare account running this Mempal has used up its free daily database limit. It resets at midnight UTC, so try again after that. Cloudflare's Workers Paid plan raises this limit.",
+      "Not saved. The Cloudflare account running this simply memory has used up its free daily database limit. It resets at midnight UTC, so try again after that. Cloudflare's Workers Paid plan raises this limit.",
     );
   });
 
   it("d1_rows_read: the exact read sentence", () => {
     expect(dailyLimitMcpMessage("d1_rows_read")).toBe(
-      "Could not load memories. The Cloudflare account running this Mempal has used up its free daily database limit. It resets at midnight UTC. Cloudflare's Workers Paid plan raises this limit.",
+      "Could not load memories. The Cloudflare account running this simply memory has used up its free daily database limit. It resets at midnight UTC. Cloudflare's Workers Paid plan raises this limit.",
     );
   });
 });

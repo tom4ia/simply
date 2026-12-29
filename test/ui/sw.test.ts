@@ -68,7 +68,7 @@ describe("sw.js — push", () => {
 
     await ctx.module.exports.handlePush(event);
 
-    expect(showNotification).toHaveBeenCalledWith("Mempal", expect.anything());
+    expect(showNotification).toHaveBeenCalledWith("simply", expect.anything());
   });
 
   it("does not throw on a push with no data", async () => {

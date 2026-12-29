@@ -322,8 +322,8 @@ function toReportedOutcomes(outcomes: { hash: string; result: SendResult; httpSt
   }));
 }
 
-/** The attribution line, its own short sentence with the product name capitalized. */
-const FROM_SECOND_BRAIN = "From your Mempal.";
+/** The attribution line, its own short sentence with the product name. */
+const FROM_SECOND_BRAIN = "From your simply memory.";
 
 /**
  * The Worker has no browser locale to render in, so the notification body's
@@ -763,7 +763,7 @@ export async function sendTestNotification(
   ).bind(workspaceId).all()).results ?? []) as unknown as PushSubscriptionRow[];
   if (!subs.length) return { sent: 0, subscriptions: 0, results: [] };
 
-  const payload = { title: "Mempal", body: "Test notification. Push is working." };
+  const payload = { title: "simply", body: "Test notification. Push is working." };
   const sends: SendRecord[] = [];
   for (const sub of subs) {
     if (budget.fetchesLeft <= 0) break;
