@@ -1691,7 +1691,10 @@ function detailsScreen() {
   show(
     brand(),
     h("h1", {}, [t("details.allSetTitle")]),
-    h("p", { class: "lede" }, [t(teamMode ? "details.allSetTeamLede" : "details.allSetLede")]),
+    h("p", { class: "lede" }, [
+      // Inviting people is not something a member can do.
+      t(teamMode && connectionRole !== "member" ? "details.allSetTeamLede" : "details.allSetLede"),
+    ]),
     IS_PREVIEW ? notice(PREVIEW_DETAILS_NOTICE, "info") : "",
     // Before the URL cards: it is the one thing a team owner is expected to do
     // next, and the links below it are for keeping, not acting on.

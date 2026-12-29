@@ -132,7 +132,8 @@ export function createBackend(options: BackendOptions): LiveBackend {
           sleep,
         });
         created.delete(accountId);
-        return use(url, password, teamMode);
+        // Nothing left to do with the password, so it is not kept.
+        return use(url, "", teamMode);
       } catch (error) {
         if (error instanceof CfError && error.kind === "unauthorized") throw EXPIRED;
         if (error instanceof Error) {
