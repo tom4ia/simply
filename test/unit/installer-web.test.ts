@@ -13,7 +13,7 @@ import {
   generatePassword,
   strengthScore,
 } from "../../installer/src/platform/password";
-import { PERSONAL_AGENTS } from "../../installer/src/web/apps";
+import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS } from "../../installer/src/web/apps";
 
 const SRC = resolve(import.meta.dirname, "../../installer/src");
 const read = (rel: string) => readFileSync(resolve(SRC, rel), "utf8");
@@ -74,16 +74,34 @@ describe("the browser password helpers", () => {
   });
 });
 
-describe("the personal agents in the Tools step", () => {
-  const named = (status: string) => PERSONAL_AGENTS.filter((a) => a.status === status).map((a) => a.name);
+describe("the apps in the Tools step", () => {
+  const LINK = "https://mempal.sample.workers.dev/mcp";
+  const names = (apps: { name: string }[]) => apps.map((a) => a.name);
+  const ready = [...PERSONAL_AGENTS, ...CODING_TOOLS];
 
-  it("offers steps only where the maker documents them, and names the rest", () => {
-    expect(named("ready")).toEqual(["Dots", "Grok Bot", "Claude Duet", "Manus", "ChatGPT", "Claude"]);
-    expect(named("unconfirmed")).toEqual(["Muse", "Pana"]);
-    expect(named("unsupported")).toEqual(["Instinct"]);
+  it("lists every app, with a guide only where the maker documents one", () => {
+    expect(names(PERSONAL_AGENTS)).toEqual(["Dots", "Grok Bot", "Claude Duet", "Manus", "ChatGPT", "Claude"]);
+    expect(names(CODING_TOOLS)).toEqual(["Claude Code", "Codex CLI", "Cursor", "Devin", "OpenCode"]);
+    expect(WAITING_APPS.map((a) => [a.name, a.status])).toEqual([
+      ["Muse", "unconfirmed"], ["Pana", "unconfirmed"], ["Instinct", "unsupported"],
+    ]);
   });
 
-  it("gives an app that is not ready nothing to open", () => {
-    for (const app of PERSONAL_AGENTS) expect("open" in app, app.name).toBe(app.status === "ready");
+  it("starts each guide with something to copy, signs in once, and ends with a test", () => {
+    for (const app of ready) {
+      const steps = app.steps(LINK);
+      const first = steps[0].action;
+      expect(first?.kind === "copy" && first.text, app.name).toContain(LINK);
+      expect(steps.filter((s) => s.text.includes("sign-in page opens")), app.name).toHaveLength(1);
+      const last = steps.at(-1)!.action;
+      expect(last?.kind === "copy" && last.text, app.name).toMatch(/^Use Mempal to remember this: .* and its ID\.$/);
+    }
+  });
+
+  it("names a source for every app, and shares a connection both ways", () => {
+    for (const app of [...ready, ...WAITING_APPS]) expect(app.sources.length, app.name).toBeGreaterThan(0);
+    for (const app of ready) {
+      if (app.shares) expect(ready.find((a) => a.name === app.shares!.app)?.shares?.app).toBe(app.name);
+    }
   });
 });

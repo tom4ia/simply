@@ -97,10 +97,15 @@ export const run = <T>(page: Page, source: string) => page.evaluate(source) as P
 
 export const heading = (page: Page) => run<string>(page, 'document.querySelector("h1").textContent');
 
-/** Clicks the enabled button with this text, as a person would, once it is there. */
+/** Clicks the enabled button with this text, or else one containing it, as a person would, once it is there. */
 export async function press(page: Page, text: string): Promise<void> {
   const found = await page.waitForFunction(
-    `[...document.querySelectorAll("button:not(:disabled)")].find((b) => b.offsetParent && (b.getAttribute("aria-label") ?? b.textContent).includes(${JSON.stringify(text)}))`,
+    `(() => {
+      const named = [...document.querySelectorAll("button:not(:disabled)")].filter((b) => b.offsetParent)
+        .map((b) => [b, b.getAttribute("aria-label") ?? b.textContent]);
+      const wanted = ${JSON.stringify(text)};
+      return (named.find(([, name]) => name === wanted) ?? named.find(([, name]) => name.includes(wanted)))?.[0];
+    })()`,
   );
   const button = found.asElement() as unknown as { evaluate(f: string): Promise<void>; click(): Promise<void> };
   await button.click();
