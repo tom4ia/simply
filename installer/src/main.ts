@@ -372,6 +372,7 @@ function audienceScreen() {
     h("div", { class: "choice-cards" }, [justMe, aTeam]),
     back,
     h("p", { class: "footnote" }, [t("audience.footnote")]),
+    h("p", { class: "footnote" }, [t("audience.ownerNote")]),
   );
 }
 
@@ -432,7 +433,12 @@ async function brainReportsMembers(brainUrl: string, brainPassword: string): Pro
 ///      going back to solo would mean destroying other people's memories, so
 ///      there is deliberately no downgrade path and no second question).
 /// The question only ever runs on a solo brain whose mode was never recorded.
-async function existingTeamScreen(brainUrl: string, brainPassword: string, back: () => void) {
+async function existingTeamScreen(
+  brainUrl: string,
+  brainPassword: string,
+  back: () => void,
+  errorMsg?: string,
+) {
   currentScreen = () => existingTeamScreen(brainUrl, brainPassword, back);
   setRail("existingTeam");
   if (details?.teamMode) {
@@ -475,8 +481,13 @@ async function existingTeamScreen(brainUrl: string, brainPassword: string, back:
     h("div", { class: "choice-card-title" }, [t("audience.aTeam")]),
   ]);
   aTeam.addEventListener("click", async () => {
+    try {
+      await invoke("set_team_mode", { teamMode: true });
+    } catch (e) {
+      // On the web this changes the Mempal itself, so a failure is not cosmetic.
+      if (IS_WEB) return void existingTeamScreen(brainUrl, brainPassword, back, String(e));
+    }
     teamMode = true;
-    await invoke("set_team_mode", { teamMode: true }).catch(() => {});
     void toolsScreen();
   });
   // Only forward buttons before this (#F4): quitting was the only way out.
@@ -489,9 +500,11 @@ async function existingTeamScreen(brainUrl: string, brainPassword: string, back:
     brand(),
     h("h1", {}, [t("audience.existingTitle")]),
     h("p", { class: "lede" }, [t("audience.existingLede")]),
+    errorMsg ? notice(errorMsg) : "",
     choiceCards,
     backBtn,
     h("p", { class: "footnote" }, [t("audience.existingFootnote")]),
+    h("p", { class: "footnote" }, [t("audience.ownerNote")]),
   );
   // Row F (plan §4.4): only this fallthrough branch reaches here - both
   // earlier branches in this function return before rendering anything.
@@ -592,7 +605,16 @@ function connectExistingScreen(errorMsg?: string) {
   });
 }
 
-function searchingScreen() {
+/// A browser cannot always tell that the Cloudflare window was closed, so the
+/// web target's waiting screens offer the way back themselves.
+function cancelSignInButton(): HTMLElement | string {
+  if (!IS_WEB) return "";
+  const cancel = h("button", { class: "btn-ghost btn-stack" }, [t("common.back")]);
+  cancel.addEventListener("click", () => void invoke("cancel_sign_in"));
+  return cancel;
+}
+
+function searchingScreen(signingIn = false) {
   show(
     brand(),
     h("h1", {}, [t("connectExisting.searchingTitle")]),
@@ -601,6 +623,7 @@ function searchingScreen() {
       h("span", { class: "check-icon" }, [h("span", { class: "spinner" })]),
       t("connectExisting.searchingStep"),
     ]),
+    signingIn ? cancelSignInButton() : "",
   );
   // Row B (plan §4.4). Shared by the connect-existing scan and the "I don't
   // have my password" rediscovery - the searching UX is identical either way.
@@ -614,9 +637,9 @@ function searchingScreen() {
 }
 
 async function discoverScreen() {
-  currentScreen = searchingScreen;
+  currentScreen = () => searchingScreen(true);
   setRail("searching", "existing");
-  searchingScreen();
+  searchingScreen(true);
   try {
     accounts = await invoke<Account[]>("connect_cloudflare");
     if (accounts.length === 1) {
@@ -638,7 +661,7 @@ async function discoverScreen() {
 }
 
 async function runDiscovery() {
-  currentScreen = searchingScreen;
+  currentScreen = () => searchingScreen();
   setRail("searching", "existing");
   searchingScreen();
   try {
@@ -831,7 +854,7 @@ function unlockBrainScreen(
         address: brain.url,
         password: password.value,
       });
-      await existingTeamScreen(brain.url, password.value, () =>
+      await existingTeamScreen(details.workerUrl, password.value.trim(), () =>
         unlockBrainScreen(brain, undefined, found),
       );
     } catch (e) {
@@ -963,7 +986,9 @@ function manualEntryScreen(
         address: address.value,
         password: password.value,
       });
-      await existingTeamScreen(address.value.trim(), password.value, () =>
+      // The address as it was understood, not as typed: without its https:// the
+      // checks that follow would send this password to the page's own host.
+      await existingTeamScreen(details.workerUrl, password.value.trim(), () =>
         manualEntryScreen(undefined, address.value, tone),
       );
     } catch (e) {
@@ -1237,6 +1262,7 @@ function connectScreen(errorMsg?: string) {
           t("cloudflare.watchingSignIn"),
         ]),
       ]),
+      cancelSignInButton(),
     );
     // Row 4b (plan §4.4).
     ridgeSay({
@@ -1475,11 +1501,13 @@ function resourceConflictGuardScreen(err: GuardNameConflictError) {
     ? h("button", { class: "btn-primary" }, [t("guard.conflictChooseAnother")])
     : "";
   if (chooseAnother instanceof HTMLElement) {
-    chooseAnother.addEventListener("click", () =>
+    chooseAnother.addEventListener("click", () => {
+      // Cloudflare's own page asks for the account again (access was given back).
+      if (IS_WEB) return connectScreen();
       accountPickerScreen(progressScreen, undefined, undefined, () =>
         resourceConflictGuardScreen(err),
-      ),
-    );
+      );
+    });
   }
   const back = canChooseAnother
     ? h("button", { class: "btn-ghost btn-stack" }, [t("common.back")])
@@ -1590,7 +1618,12 @@ function progressScreen() {
       refreshStepRail();
       const message = structured ? structured.message : String(e);
       const retry = h("button", { class: "btn-primary" }, [t("common.trySetupAgain")]);
-      retry.addEventListener("click", () => void start());
+      // The web target gave its Cloudflare access back when setup stopped.
+      retry.addEventListener("click", () => {
+        if (!IS_WEB) return void start();
+        unlisten?.();
+        connectScreen();
+      });
       errorBox.replaceChildren(
         notice(message),
         retry,
@@ -2127,7 +2160,7 @@ async function lostDiscovery() {
 }
 
 async function runLostDiscovery() {
-  currentScreen = searchingScreen;
+  currentScreen = () => searchingScreen();
   setRail("rotation");
   searchingScreen();
   try {

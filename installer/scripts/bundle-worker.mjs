@@ -20,7 +20,10 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
-const outDir = resolve(here, "..", "src-tauri", "worker-dist");
+// The web installer passes its own output folder (bundle-web-worker.mjs).
+const outDir = process.argv[2]
+  ? resolve(process.argv[2])
+  : resolve(here, "..", "src-tauri", "worker-dist");
 
 // The Vectorize index is created by the installer, not declared in
 // wrangler.jsonc — these must match README.md / the Worker's expectations.

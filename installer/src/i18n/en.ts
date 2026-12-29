@@ -381,6 +381,8 @@ export const en: Messages = {
       "This choice becomes permanent once someone joins the team. Your existing personal memories stay private.",
     footnote:
       "On a team Mempal, each person has their own sign-in and private memories. People choose which memories to share with the team.",
+    ownerNote:
+      "Whoever owns the Cloudflare account can technically open the database and read everything in it, including private memories.",
   },
   connectExisting: {
     title: "Connect to a Mempal",

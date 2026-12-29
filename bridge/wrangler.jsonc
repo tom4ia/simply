@@ -1,0 +1,19 @@
+{
+  // The web installer's bridge. Browsers cannot call the Cloudflare API, so this
+  // relays the installer's calls and keeps nothing. See README.md here.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "mempal-bridge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Request URLs carry account ids, so no kind of request logging may be on.
+  "observability": { "enabled": false },
+  "logpush": false,
+  "vars": {
+    // Exact origin of the installer site, no trailing slash.
+    "ALLOWED_ORIGIN": "",
+    // Public identifier of our Cloudflare OAuth client. Not a secret.
+    "CF_OAUTH_CLIENT_ID": ""
+  }
+}

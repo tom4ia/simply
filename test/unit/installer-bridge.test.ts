@@ -1,0 +1,158 @@
+/** What the web installer's bridge must refuse, and the promises made about it. */
+import { describe, it, expect, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { ALLOWED, allowedTarget } from "../../bridge/src/index";
+import { authorizeUrl, challengeFor, codeFrom, randomToken, readCallback } from "../../installer/src/cloudflare/oauth";
+import { ACCOUNT, BRIDGE, FakeCloudflare, SITE } from "../helpers/fake-cloudflare";
+
+const ROOT = resolve(import.meta.dirname, "../..");
+const read = (path: string) => readFileSync(resolve(ROOT, path), "utf8");
+
+let cf: FakeCloudflare;
+beforeEach(() => {
+  cf = new FakeCloudflare();
+  cf.tokens.add("t");
+});
+
+const call = (path: string, init: RequestInit = {}, origin: string | null = SITE) => {
+  const headers = new Headers({ Authorization: "Bearer t", ...(init.headers as Record<string, string>) });
+  if (origin) headers.set("Origin", origin);
+  return cf.throughBridge(new Request(`${BRIDGE}${path}`, { ...init, headers }));
+};
+
+describe("who may use it", () => {
+  it("answers only the installer's exact origin", async () => {
+    for (const origin of [null, "null", "https://evil.example", `${SITE}.evil.example`, "http://install.example"]) {
+      const response = await call("/api/accounts", {}, origin);
+      expect(response.status, String(origin)).toBe(403);
+      expect(response.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    }
+    expect(cf.upstream).toEqual([]);
+    expect((await call("/api/accounts")).status).toBe(200);
+  });
+
+  it("does nothing until it is configured", async () => {
+    const request = new Request(`${BRIDGE}/api/accounts`, { headers: { Origin: "" } });
+    expect((await cf.throughBridge(request, { ALLOWED_ORIGIN: "", CF_OAUTH_CLIENT_ID: "" })).status).toBe(503);
+  });
+});
+
+describe("what it relays", () => {
+  const at = (rest: string) => `/accounts/${ACCOUNT}${rest}`;
+
+  it("refuses everything the installer does not do", () => {
+    const refused: [string, string, string?][] = [
+      ["GET", "/user"],
+      ["GET", "/zones"],
+      ["GET", "/user/tokens"],
+      ["DELETE", at("/workers/scripts/mempal")],
+      ["DELETE", at("/d1/database/x")],
+      ["PUT", at("/workers/scripts/another-worker")],
+      ["GET", at("/workers/scripts/mempal")],
+      ["POST", at("/d1/database/some-id/query")],
+      ["POST", at("/d1/database/some-id/export")],
+      ["GET", at("/storage/kv/namespaces/x/keys")],
+      ["GET", at("/vectorize/v2/indexes/other")],
+      ["GET", at("/members")],
+      ["GET", "/accounts/not-an-id/workers/scripts"],
+      ["GET", `${at("/workers/scripts")}/../../../user`],
+      ["GET", at("/workers%2Fscripts")],
+      ["GET", `${at("/workers/scripts")}\n`],
+      ["GET", "/accounts", "name=x"],
+      ["GET", "/accounts", "per_page=50&per_page=50"],
+      ["GET", at("/workers/scripts"), "per_page=1"],
+    ];
+    for (const [method, path, query] of refused) {
+      expect(allowedTarget(method, path, new URLSearchParams(query)), `${method} ${path}?${query}`).toBeNull();
+    }
+  });
+
+  it("can never delete, and never reads a database", () => {
+    expect(ALLOWED.map((r) => r.method)).not.toContain("DELETE");
+    expect(ALLOWED.some((r) => r.path.test(at("/d1/database/some-id/query")))).toBe(false);
+  });
+
+  it("stays on Cloudflare's API whatever the path says", async () => {
+    for (const path of ["/api//evil.example/", "/api/@evil.example", "/api/%2e%2e/user", "/api/../oauth/x", "/elsewhere"]) {
+      expect((await call(path)).status, path).toBeGreaterThanOrEqual(400);
+    }
+    expect(cf.upstream).toEqual([]);
+  });
+
+  it("passes on the access and the content type, and no other header", async () => {
+    await call("/api/accounts", { headers: { "X-Forwarded-For": "1.2.3.4", "User-Agent": "someone" } });
+    expect([...cf.upstream[0].headers.keys()]).toEqual(["authorization"]);
+  });
+
+  it("needs a sign-in", async () => {
+    const request = new Request(`${BRIDGE}/api/accounts`, { headers: { Origin: SITE } });
+    expect((await cf.throughBridge(request)).status).toBe(401);
+  });
+
+  it("covers the names the Worker is really deployed with", () => {
+    const wrangler = read("wrangler.jsonc");
+    expect(wrangler).toContain('"name": "mempal"');
+    expect(wrangler).toContain('"index_name": "mempal-vectors"');
+  });
+});
+
+describe("the sign-in", () => {
+  it("hands the page only the short-lived access token", async () => {
+    const body = JSON.stringify({ code: "good-code", code_verifier: "v".repeat(43) });
+    const response = await call("/oauth/token", { method: "POST", body });
+    expect(await response.json()).toEqual({ access_token: "token-1" });
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("refuses a request without a PKCE verifier", async () => {
+    for (const body of ["", "[]", "null", "{}", '{"code":"good-code"}', '{"code":"good-code","code_verifier":"short"}']) {
+      expect((await call("/oauth/token", { method: "POST", body })).status, body).toBe(400);
+    }
+    expect(cf.upstream).toEqual([]);
+  });
+
+  it("makes the standard PKCE challenge", async () => {
+    expect(await challengeFor("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe(
+      "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+    );
+    expect(randomToken()).toMatch(/^[\w-]{43}$/);
+  });
+
+  it("asks for exactly the configured scopes", () => {
+    const config = { clientId: "c", scopes: "one two", redirectUri: `${SITE}/oauth/callback` };
+    const url = new URL(authorizeUrl(config, "s", "ch"));
+    expect(url.origin + url.pathname).toBe("https://dash.cloudflare.com/oauth2/auth");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      response_type: "code",
+      client_id: "c",
+      redirect_uri: `${SITE}/oauth/callback`,
+      scope: "one two",
+      state: "s",
+      code_challenge: "ch",
+      code_challenge_method: "S256",
+    });
+  });
+
+  it("ignores an answer to another sign-in, and reports a refusal of this one", () => {
+    expect(codeFrom(readCallback("?code=x&state=other"), "mine")).toBeNull();
+    expect(codeFrom(readCallback("?code=x"), "")).toBeNull();
+    expect(codeFrom(readCallback("?code=x&state=mine"), "mine")).toBe("x");
+    expect(() => codeFrom(readCallback("?error=access_denied&state=mine"), "mine")).toThrow();
+  });
+});
+
+describe("nothing is kept", () => {
+  it("has no storage and no logging, in the bridge or in the page", () => {
+    const files = ["client", "backend", "provision", "mempal", "oauth", "popup", "bundle"].map(
+      (f) => `installer/src/cloudflare/${f}.ts`,
+    );
+    for (const file of ["bridge/src/index.ts", "installer/src/web/callback.ts", ...files]) {
+      expect(read(file), file).not.toMatch(/console\.|localStorage|sessionStorage|indexedDB|document\.cookie/);
+    }
+    const config = read("bridge/wrangler.jsonc");
+    expect(config).toContain('"observability": { "enabled": false }');
+    expect(config).toContain('"logpush": false');
+    expect(config).not.toMatch(/kv_namespaces|d1_databases|r2_buckets|durable_objects|analytics_engine|tail_consumers/);
+  });
+});

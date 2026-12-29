@@ -373,6 +373,8 @@ export const it: Messages = {
       "Questa scelta diventa permanente quando qualcuno entra nel team. I tuoi ricordi personali esistenti restano privati.",
     footnote:
       "In un Mempal di team, ogni persona ha il proprio accesso e ricordi privati. Le persone scelgono quali ricordi condividere con il team.",
+    ownerNote:
+      "Chi possiede l'account Cloudflare può tecnicamente aprire il database e leggere tutto ciò che contiene, compresi i ricordi privati.",
   },
   connectExisting: {
     title: "Collegati a un Mempal",

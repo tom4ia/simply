@@ -1,0 +1,249 @@
+/**
+ * The Cloudflare calls the installer makes, through the bridge. A port of
+ * src-tauri/src/cf/api.rs: same endpoints, same retry rule.
+ */
+import type { Account } from "../platform/backend";
+import type { AssetFile } from "./bundle";
+
+export type CfErrorKind = "unauthorized" | "api" | "network";
+
+export class CfError extends Error {
+  constructor(
+    readonly kind: CfErrorKind,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export type Binding = Record<string, unknown> & { type?: string };
+type Fetch = typeof fetch;
+export type Sleep = (ms: number) => Promise<void>;
+
+interface Envelope<T> {
+  success?: boolean;
+  errors?: { code?: number; message?: string }[] | null;
+  result?: T | null;
+}
+
+const MAX_ATTEMPTS = 3;
+
+export interface ClientOptions {
+  bridge: string;
+  token: string;
+  accountId?: string;
+  fetch: Fetch;
+  sleep: Sleep;
+}
+
+export class CfClient {
+  constructor(private readonly options: ClientOptions) {}
+
+  private account(rest: string): string {
+    return `/accounts/${this.options.accountId}${rest}`;
+  }
+
+  /** `body` is a function so a multipart body is rebuilt for every attempt. */
+  private async send<T>(
+    method: "GET" | "POST" | "PUT",
+    path: string,
+    body?: () => FormData | string,
+    token = this.options.token,
+  ): Promise<T | null> {
+    const { bridge, fetch, sleep } = this.options;
+    for (let attempt = 1; ; attempt++) {
+      const last = attempt >= MAX_ATTEMPTS;
+      try {
+        const payload = body?.();
+        const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+        if (typeof payload === "string") headers["Content-Type"] = "application/json";
+        const response = await fetch(`${bridge}/api${path}`, { method, headers, body: payload });
+        if (response.status === 401 || response.status === 403) {
+          throw new CfError("unauthorized", "Cloudflare refused the sign-in");
+        }
+        const envelope = (await response.json().catch(() => null)) as Envelope<T> | null;
+        // Workers assets endpoints leave `success` out, so only `false` is a failure.
+        if (envelope && response.ok && envelope.success !== false && !envelope.errors?.length) {
+          return envelope.result ?? null;
+        }
+        if (last || (response.status !== 429 && response.status < 500)) {
+          throw new CfError("api", envelope?.errors?.[0]?.message ?? `HTTP ${response.status}`);
+        }
+      } catch (error) {
+        if (error instanceof CfError) throw error;
+        if (last) throw new CfError("network", "Could not reach Cloudflare");
+      }
+      await sleep(800 * attempt * attempt);
+    }
+  }
+
+  private async required<T>(what: string, result: Promise<T | null>): Promise<T> {
+    const value = await result;
+    if (value === null) throw new CfError("api", `Cloudflare returned no ${what}`);
+    return value;
+  }
+
+  listAccounts(): Promise<Account[]> {
+    return this.required("account list", this.send<Account[]>("GET", "/accounts?per_page=50"));
+  }
+
+  async accountSubdomain(): Promise<string | null> {
+    try {
+      const result = await this.send<{ subdomain?: string | null }>("GET", this.account("/workers/subdomain"));
+      return result?.subdomain || null;
+    } catch (error) {
+      // An account that never had one answers with an error.
+      if (error instanceof CfError && error.kind === "api") return null;
+      throw error;
+    }
+  }
+
+  async registerSubdomain(subdomain: string): Promise<string> {
+    const result = await this.required(
+      "web address",
+      this.send<{ subdomain?: string }>("PUT", this.account("/workers/subdomain"), () => JSON.stringify({ subdomain })),
+    );
+    return result.subdomain ?? subdomain;
+  }
+
+  async listWorkers(): Promise<string[]> {
+    const scripts = await this.send<{ id: string }[]>("GET", this.account("/workers/scripts"));
+    return (scripts ?? []).map((s) => s.id).filter(Boolean);
+  }
+
+  async scriptBindings(script: string): Promise<Binding[]> {
+    const settings = await this.send<{ bindings?: Binding[] }>("GET", this.account(`/workers/scripts/${script}/settings`));
+    return settings?.bindings ?? [];
+  }
+
+  async findD1(name: string): Promise<string | null> {
+    const found = await this.send<{ uuid: string; name: string }[]>(
+      "GET",
+      this.account(`/d1/database?name=${name}&per_page=100`),
+    );
+    // `name` is a search, not an exact match.
+    return found?.find((d) => d.name === name)?.uuid ?? null;
+  }
+
+  async createD1(name: string): Promise<string> {
+    const body = () => JSON.stringify({ name });
+    return (await this.required("database", this.send<{ uuid: string }>("POST", this.account("/d1/database"), body))).uuid;
+  }
+
+  async findKv(title: string): Promise<string | null> {
+    // Listing cannot filter by title, so read every page.
+    for (let page = 1; ; page++) {
+      const found =
+        (await this.send<{ id: string; title: string }[]>(
+          "GET",
+          this.account(`/storage/kv/namespaces?per_page=100&page=${page}`),
+        )) ?? [];
+      const match = found.find((n) => n.title === title);
+      if (match) return match.id;
+      if (found.length < 100) return null;
+    }
+  }
+
+  async createKv(title: string): Promise<string> {
+    const body = () => JSON.stringify({ title });
+    return (
+      await this.required("key-value store", this.send<{ id: string }>("POST", this.account("/storage/kv/namespaces"), body))
+    ).id;
+  }
+
+  async vectorizeExists(name: string): Promise<boolean> {
+    try {
+      return (await this.send("GET", this.account(`/vectorize/v2/indexes/${name}`))) !== null;
+    } catch (error) {
+      // A missing index is an API error. If it is another problem, create fails loudly.
+      if (error instanceof CfError && error.kind === "api") return false;
+      throw error;
+    }
+  }
+
+  async createVectorize(name: string, dimensions: number, metric: string): Promise<void> {
+    await this.send("POST", this.account("/vectorize/v2/indexes"), () =>
+      JSON.stringify({ name, config: { dimensions, metric } }),
+    );
+  }
+
+  async vectorCount(name: string): Promise<number | null> {
+    const info = await this.send<{ vectorCount?: number }>("GET", this.account(`/vectorize/v2/indexes/${name}/info`));
+    return info?.vectorCount ?? null;
+  }
+
+  async metadataIndexes(name: string): Promise<string[]> {
+    const list = await this.required(
+      "search index settings",
+      this.send<{ metadataIndexes?: { propertyName: string }[] }>(
+        "GET",
+        this.account(`/vectorize/v2/indexes/${name}/metadata_index/list`),
+      ),
+    );
+    return (list.metadataIndexes ?? []).map((m) => m.propertyName);
+  }
+
+  async createMetadataIndex(name: string, propertyName: string): Promise<void> {
+    await this.send("POST", this.account(`/vectorize/v2/indexes/${name}/metadata_index/create`), () =>
+      JSON.stringify({ propertyName, indexType: "string" }),
+    );
+  }
+
+  /** Uploads the dashboard files Cloudflare does not have yet; returns the completion token. */
+  async uploadAssets(script: string, files: AssetFile[]): Promise<string> {
+    const manifest = Object.fromEntries(files.map((f) => [f.path, { hash: f.hash, size: f.size }]));
+    const session = await this.required(
+      "upload session",
+      this.send<{ jwt?: string; buckets?: string[][] | null }>(
+        "POST",
+        this.account(`/workers/scripts/${script}/assets-upload-session`),
+        () => JSON.stringify({ manifest }),
+      ),
+    );
+    if (!session.jwt) throw new CfError("api", "Cloudflare returned no upload token");
+    if (!session.buckets?.length) return session.jwt;
+
+    let completion: string | undefined;
+    for (const bucket of session.buckets) {
+      const form = () => {
+        const data = new FormData();
+        for (const hash of bucket) {
+          const file = files.find((f) => f.hash === hash);
+          if (file) data.append(hash, new Blob([file.base64], { type: file.mime }), hash);
+        }
+        return data;
+      };
+      // This one call is authorized by the upload session, not the account token.
+      const done = await this.send<{ jwt?: string }>(
+        "POST",
+        this.account("/workers/assets/upload?base64=true"),
+        form,
+        session.jwt,
+      );
+      completion = done?.jwt ?? completion;
+    }
+    if (!completion) throw new CfError("api", "Cloudflare did not finish the upload");
+    return completion;
+  }
+
+  async deployWorker(script: string, metadata: unknown, code: string): Promise<void> {
+    await this.send("PUT", this.account(`/workers/scripts/${script}`), () => {
+      const form = new FormData();
+      form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }), "metadata.json");
+      form.append("worker.js", new Blob([code], { type: "application/javascript+module" }), "worker.js");
+      return form;
+    });
+  }
+
+  async setCron(script: string, crons: string[]): Promise<void> {
+    await this.send("PUT", this.account(`/workers/scripts/${script}/schedules`), () =>
+      JSON.stringify(crons.map((cron) => ({ cron }))),
+    );
+  }
+
+  async enableScriptSubdomain(script: string): Promise<void> {
+    await this.send("POST", this.account(`/workers/scripts/${script}/subdomain`), () =>
+      JSON.stringify({ enabled: true, previews_enabled: false }),
+    );
+  }
+}

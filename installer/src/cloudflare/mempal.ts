@@ -1,0 +1,92 @@
+/**
+ * Calls to an installed Mempal. They go straight from this page to the user's
+ * own Worker, which allows any origin (src/lib/http.ts), and never through the
+ * bridge. A port of the probes in src-tauri/src/cf/api.rs.
+ */
+type Fetch = typeof fetch;
+
+const bearer = (password: string) => ({ Authorization: `Bearer ${password}` });
+const readJson = async (response: Response) =>
+  ((await response.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+
+/** "waiting" covers everything a brand-new address does before it settles. */
+export type Answer = "ok" | "refused" | "waiting" | "failed";
+
+export async function checkHealth(fetchImpl: Fetch, url: string, password: string): Promise<Answer> {
+  try {
+    const response = await fetchImpl(`${url}/health`, { headers: bearer(password), signal: AbortSignal.timeout(20_000) });
+    if (response.status === 401) return "refused";
+    if (!response.ok) return "waiting";
+    const body = await readJson(response);
+    return body.ok === true && (body.vectorize as { ok?: unknown } | undefined)?.ok === true ? "ok" : "waiting";
+  } catch {
+    return "waiting";
+  }
+}
+
+/** One real write. A duplicate counts: the Worker is clearly working. */
+export async function checkCapture(fetchImpl: Fetch, url: string, password: string): Promise<Answer> {
+  try {
+    const response = await fetchImpl(`${url}/capture`, {
+      method: "POST",
+      headers: { ...bearer(password), "Content-Type": "application/json" },
+      body: JSON.stringify({ content: "Mempal setup complete", source: "installer" }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (response.status === 401) return "refused";
+    if (!response.ok) return "failed";
+    const body = await readJson(response);
+    return body.ok === true || body.duplicate === true ? "ok" : "failed";
+  } catch {
+    return "waiting";
+  }
+}
+
+/** Turns team mode on, so the dashboard shows Team before anyone is invited. */
+export async function turnOnTeamMode(fetchImpl: Fetch, url: string, password: string): Promise<boolean> {
+  try {
+    const response = await fetchImpl(`${url}/config`, {
+      method: "PATCH",
+      headers: { ...bearer(password), "Content-Type": "application/json" },
+      body: JSON.stringify({ TEAM_MODE: "on" }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+export type ExistingAnswer = "valid" | "wrongPassword" | "notAMempal" | "unreachable";
+
+/** `/count` is for Mempals older than `/health`. */
+export async function probeExisting(fetchImpl: Fetch, url: string, password: string): Promise<ExistingAnswer> {
+  try {
+    for (const [path, key] of [["/health", "vectorize"], ["/count", "count"]]) {
+      const response = await fetchImpl(`${url}${path}`, { headers: bearer(password), signal: AbortSignal.timeout(20_000) });
+      if (response.status === 401) return "wrongPassword";
+      if (response.ok && key in (await readJson(response))) return "valid";
+    }
+    return "notAMempal";
+  } catch {
+    return "unreachable";
+  }
+}
+
+/** Whatever was pasted, as `https://host`. Throws the message to show. */
+export function normalizeAddress(input: string): string {
+  const bad = "That doesn't look like a complete web address. Paste the full address from your other computer or team invitation.";
+  const text = input.trim();
+  if (!text) throw bad;
+  let url: URL;
+  try {
+    url = new URL(text.includes("://") ? text : `https://${text}`);
+  } catch {
+    throw bad;
+  }
+  if (url.protocol === "http:") {
+    throw "That address starts with http, not https. Your password would travel unencrypted. Check the address: it should begin with https://.";
+  }
+  if (url.protocol !== "https:" || url.username || url.password || !url.hostname) throw bad;
+  return url.origin;
+}
