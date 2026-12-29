@@ -45,7 +45,7 @@ export const en: Messages = {
     customNote: "These values were set outside the app and don't match a preset. Picking a level below will replace them.",
     // Shown above the History and trash controls for anyone who can see but
     // not change them (4.0, UX-D.2).
-    historyReadOnly: "Only the brain's owner or an admin can change how long the trash keeps memories or how many versions are kept.",
+    historyReadOnly: "Only the Mempal's owner or an admin can change how long the trash keeps memories or how many versions are kept.",
     // The shared lede above is wrong here (it promises "next search"). Trash
     // length and versions kept run on different schedules, so this says both.
     historyLede: "A new trash length applies at the next cleanup, usually overnight. A new versions-kept number applies to each memory the next time it changes; lowering it removes older versions then, and raising it does not bring back ones already removed.",
@@ -63,7 +63,7 @@ export const en: Messages = {
       levels: {
         timeless: {
           name: "Timeless",
-          notice: "Age barely matters. Good if your brain is mostly reference you want found regardless of when you saved it.",
+          notice: "Age barely matters. Good if your Mempal is mostly reference you want found regardless of when you saved it.",
         },
         balanced: {
           name: "Balanced",
@@ -114,7 +114,7 @@ export const en: Messages = {
     duplicates: {
       label: "Blocking near-duplicate saves",
       desc: "When something very similar is already stored, Mempal can block the save or let it through with a flag.",
-      note: "Applies to new saves. Duplicates already in your brain aren't affected.",
+      note: "Applies to new saves. Duplicates already in your Mempal aren't affected.",
       levels: {
         permissive: { name: "Permissive", notice: "Almost everything saves. Repeats accumulate." },
         standard: {
@@ -134,7 +134,7 @@ export const en: Messages = {
       levels: {
         conservative: {
           name: "Conservative",
-          notice: "Protects more. Your brain grows larger and searches get gradually slower.",
+          notice: "Protects more. Your Mempal grows larger and searches get gradually slower.",
         },
         standard: {
           name: "Standard",
@@ -142,7 +142,7 @@ export const en: Messages = {
         },
         aggressive: {
           name: "Aggressive",
-          notice: "Compresses sooner. Leaner brain, and detail in old memories is summarized away.",
+          notice: "Compresses sooner. Leaner Mempal, and detail in old memories is summarized away.",
         },
       },
     },
@@ -194,7 +194,7 @@ export const en: Messages = {
       inUse: "{name} (in use now)",
       unknownValue: "Not yet known",
       storageWarning:
-        "This is more than a free Cloudflare account can hold for a brain your " +
+        "This is more than a free Cloudflare account can hold for a Mempal your " +
         "size. While the rebuild runs, both the old and new search data are kept " +
         "so you can still change your mind. That is when it would run out. " +
         "Saving new memories would start failing. A coarser option, or a paid " +
@@ -377,14 +377,14 @@ export const en: Messages = {
     lede:
       "Choose how you plan to use this new Mempal. If you were invited to someone else's team, go back and choose 'Connect a Mempal I already have.'",
     justMe: "Just me",
-    aTeam: "Create a team brain",
+    aTeam: "Create a team Mempal",
     existingTitle: "Will you use this Mempal with a team?",
     existingLede:
-      "You can make this a team brain. Each person has private memories and can choose what to share with the team. If you choose a team, you can invite people later from the dashboard.",
+      "You can make this a team Mempal. Each person has private memories and can choose what to share with the team. If you choose a team, you can invite people later from the dashboard.",
     existingFootnote:
       "This choice becomes permanent once someone joins the team. Your existing personal memories stay private.",
     footnote:
-      "On a team brain, each person has their own sign-in and private memories. People choose which memories to share with the team.",
+      "On a team Mempal, each person has their own sign-in and private memories. People choose which memories to share with the team.",
   },
   connectExisting: {
     title: "Connect to a Mempal",
@@ -817,7 +817,7 @@ export const en: Messages = {
     // created it has one. Says who can, rather than going quiet - a member
     // whose brain is behind is missing features and deserves the reason.
     updateDescOther:
-      "Whoever set this brain up needs to update it. The update runs in their " +
+      "Whoever set this Mempal up needs to update it. The update runs in their " +
       "own Cloudflare account, so it isn't something this computer can do. " +
       "Nothing you've saved is affected in the meantime.",
     // The third case, and the honest version of it: this brain is running a
@@ -826,10 +826,10 @@ export const en: Messages = {
     // because updating is the only thing that fixes the check - but the copy
     // must not pretend the app has confirmed anything.
     updateDescLegacy:
-      "This brain is running an older version that can't yet tell this app who " +
+      "This Mempal is running an older version that can't yet tell this app who " +
       "you are, so the update is offered to everyone who opens this window. It " +
-      "only runs in the Cloudflare account the brain was created in. If that " +
-      "isn't yours, it will stop and say so. Updating once teaches this brain " +
+      "only runs in the Cloudflare account the Mempal was created in. If that " +
+      "isn't yours, it will stop and say so. Updating once teaches this Mempal " +
       "to answer, and this note goes away.",
     updateButton: "Update my Mempal",
     allSetTitle: "Your Mempal is ready",
@@ -872,7 +872,7 @@ export const en: Messages = {
     confirm: "Yes, log out",
     keep: "Keep me signed in",
     desc:
-      "You can reconnect with the address and password, or with the sign-in token provided to you for a team brain.",
+      "You can reconnect with the address and password, or with the sign-in token provided to you for a team Mempal.",
   },
   workerUpdate: {
     title: "Update your Mempal",
@@ -916,7 +916,7 @@ export const en: Messages = {
     dismiss: "Dismiss",
     welcome: {
       intro: "Hi, I'm Ridge, extra memory, at your service. Pick a door below to start.",
-      guard: "Already have a brain? That button's yours. A new one here could break its password.",
+      guard: "Already have a Mempal? That button's yours. A new one here could break its password.",
     },
     password: {
       intro: "Twelve-plus characters, then straight into a password manager.",
@@ -935,7 +935,7 @@ export const en: Messages = {
     },
     details: {
       allSetSolo: "You're all set. Save these two links, you'll find them again in Connections.",
-      allSetTeam: "Your team brain's ready. Grab the links, invite people from the Team tab whenever.",
+      allSetTeam: "Your team Mempal's ready. Grab the links, invite people from the Team tab whenever.",
       allSetMember: "You're in. Your memories stay private until you choose to share them.",
     },
     connect: {
@@ -956,7 +956,7 @@ export const en: Messages = {
       insecureHttp: "That's http, not https: easy typo. Add the 's' and you're good to continue.",
     },
     existingTeam: {
-      repeatQuestion: "Seeing this again? You may have answered elsewhere, it hasn't reached this brain yet.",
+      repeatQuestion: "Seeing this again? You may have answered elsewhere, it hasn't reached this Mempal yet.",
     },
     rotation: {
       intro: "Nothing's lost, a new password gets you right back in. I'll go quiet from here.",
@@ -968,10 +968,10 @@ export const en: Messages = {
       cfSignIn: "Cloudflare said no, let's try signing in again. Nothing's been touched yet.",
       discoverFailed: "Auto-search came up empty, the manual box below works just as well.",
       rotateNotSent: "Nothing changed, your old password still works. Go ahead and retry.",
-      rotateUnsure: "Sent, but your brain didn't confirm in time. Save the password shown, retry's safe.",
-      rotateBlocked: "A rebuild's got the brain busy right now, nudge it along in Advanced Settings.",
-      rotateLocal: "Your brain's already on the new password, this computer just needs to catch up.",
-      staleLocal: "Your brain got a new password elsewhere. Nothing broke, just needs it here too.",
+      rotateUnsure: "Sent, but your Mempal didn't confirm in time. Save the password shown, retry's safe.",
+      rotateBlocked: "A rebuild's got your Mempal busy right now, nudge it along in Advanced Settings.",
+      rotateLocal: "Your Mempal's already on the new password, this computer just needs to catch up.",
+      staleLocal: "Your Mempal got a new password elsewhere. Nothing broke, just needs it here too.",
       disconnectPartial: "Some didn't close, but the ones that did stay closed. Retry chases the rest.",
       clipboard: "Copy didn't take, just this once, select the text and grab it by hand.",
     },

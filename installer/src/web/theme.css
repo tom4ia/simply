@@ -257,3 +257,9 @@ body:has(.preview-bar) #app {
     display: none;
   }
 }
+
+/* The step heading takes focus from script so screen readers announce it. It is
+   not a control (tabindex="-1"), so it draws no ring. */
+.screen:focus,
+.screen :is(h1, h2)[tabindex="-1"]:focus,
+.screen :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
