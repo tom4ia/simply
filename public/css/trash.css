@@ -171,6 +171,28 @@
   color: var(--danger);
 }
 
+/* ── Connection links (Settings, Connections group) ────────────────────── */
+
+.connection-link {
+  padding: 0 4px 14px;
+}
+
+.connection-link-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.connection-link .digest-note {
+  margin-bottom: 6px;
+}
+
+.connection-link code {
+  flex: 1;
+  min-width: 0;
+  user-select: all;
+}
+
 /* ── Append / edit inline errors (size cap, T-0101.10) ────────────────────
  * The 128 KB size cap's message shows in place rather than as a toast, so it
  * survives as long as the sheet does and sits right next to the text it is

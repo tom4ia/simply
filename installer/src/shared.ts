@@ -10,6 +10,8 @@ export interface ConnectionDetails {
   mcpUrl: string;
   /** True only when setup provisioned in team mode; absent reads as personal. */
   teamMode: boolean;
+  /** Web only: this page installed it, so its dashboard is the version shipped here. */
+  installedHere?: boolean;
 }
 
 export interface ToolStatus {

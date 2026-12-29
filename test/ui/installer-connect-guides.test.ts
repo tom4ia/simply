@@ -1,7 +1,7 @@
 /** The web installer's Tools step in a real browser: connecting an app with nothing but the screen to go by. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "puppeteer-core";
-import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS } from "../../installer/src/web/apps";
+import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS, chatPrompt } from "../../installer/src/web/apps";
 import { VIEWPORTS, chromePath, headingIs, press, run, shot, startInstaller, type Installer } from "../helpers/installer-page";
 
 const LINK = "https://mempal.example.com/mcp";
@@ -106,11 +106,34 @@ describe.skipIf(!chromePath())("the Tools step", () => {
       expect(await status(page, "Dots")).toBe("You marked it working");
       expect(await status(page, "ChatGPT")).toBe("Covered by Dots");
       expect(await status(page, "Claude")).toBe("Not started");
-      expect(await primary(page)).toEqual(["Continue to connection details"]);
+      expect(await primary(page)).toEqual(["Finish"]);
       await looksRight(page, `tools-5-done-${viewport}`);
       await press(page, "Show steps Dots");
       await press(page, "start again");
       expect(await status(page, "ChatGPT")).toBe("Not started");
+      await page.close();
+    }, 60_000);
+
+    it(`connects Pana and Muse by pasting one text into the chat on ${viewport}`, async () => {
+      const page = await toTools(viewport);
+      for (const app of ["Pana", "Muse"]) {
+        await press(page, `Connect ${app}`);
+        // A real Pana has connected with these steps. Nobody has seen Muse do it yet.
+        expect(await run(page, 'document.querySelector(".guide .notice")?.textContent ?? ""')).toMatch(app === "Muse" ? /^Not tested with Muse yet/ : /^$/);
+        expect(await run(page, 'document.querySelector(".guide-value").textContent')).toBe(chatPrompt(LINK));
+        expect(await primary(page)).toEqual(["Copy text"]);
+        await copy(page, "Copy text", "Done, next step");
+        expect(await clipboard(page)).toBe(chatPrompt(LINK));
+        expect(await current(page)).toContain(`Open the sign-in link ${app} sends you`);
+        await looksRight(page, `chat-${app.toLowerCase()}-sign-in-${viewport}`);
+        await press(page, "Done, next step");
+        expect(await current(page)).toContain("a page that doesn't load, that is normal");
+        await looksRight(page, `chat-${app.toLowerCase()}-paste-back-${viewport}`);
+        await press(page, "Done, next step");
+        await copy(page, "Copy message", "Yes, it works");
+        await press(page, "Yes, it works");
+        expect(await status(page, app)).toBe("You marked it working");
+      }
       await page.close();
     }, 60_000);
 

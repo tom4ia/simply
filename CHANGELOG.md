@@ -6,6 +6,10 @@ All notable changes to Second Brain are documented here. Version numbers match `
 
 ## [Unreleased]
 
+**New**
+
+- Settings in the dashboard always shows your Mempal address and your connection link, under Connections, each with a Copy button.
+
 ## [4.2.7] - 2026-12-27
 
 **New**
