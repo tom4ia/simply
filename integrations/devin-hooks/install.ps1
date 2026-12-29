@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Second Brain hooks in Devin's user
+  Installs, upgrades, checks or removes the Mempal hooks in Devin's user
   configuration (%APPDATA%\devin\config.json).
 
 .DESCRIPTION
@@ -19,7 +19,7 @@
   Prove the hooks reach the Worker and show what they would do.
 
 .PARAMETER Uninstall
-  Remove only Second Brain entries. Credentials are left in place.
+  Remove only Mempal entries. Credentials are left in place.
 
 .EXAMPLE
   .\install.ps1 -WorkerUrl https://your-worker.workers.dev -Token your-token
@@ -89,7 +89,7 @@ if ($Mode -eq "install") {
         Stop-WithError "Usage: .\install.ps1 -WorkerUrl <worker-url> -Token <auth-token>   (no console to prompt on)" 2
       }
       if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-        $WorkerUrl = Read-Host "Enter your Second Brain worker URL (e.g. https://your-worker.workers.dev)"
+        $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
       }
       if ([string]::IsNullOrWhiteSpace($Token)) {
         $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
@@ -140,7 +140,7 @@ if ($Mode -eq "uninstall") {
 }
 
 Write-Host ""
-Write-Host "Done. Second Brain hooks installed for Devin CLI/Desktop."
+Write-Host "Done. Mempal hooks installed for Devin CLI/Desktop."
 Write-Host "  SessionStart:      recalls project context before the first local turn"
 Write-Host "  UserPromptSubmit:  stores sanitized user turns locally (no network)"
 Write-Host "  SessionEnd:        saves the session excerpt (needs Worker 3.0+)"

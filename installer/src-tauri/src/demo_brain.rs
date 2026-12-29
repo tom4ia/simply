@@ -1,4 +1,4 @@
-//! A local stand-in for a real Second Brain, so demo mode has data to operate on.
+//! A local stand-in for a real Mempal, so demo mode has data to operate on.
 //!
 //! `SECOND_BRAIN_DRY_RUN=1` used to point the app at
 //! `https://second-brain.demo.workers.dev`, which does not resolve. Every
@@ -91,7 +91,7 @@ const DEMO_INSIGHT_LLM_MODEL: &str = "@cf/openai/gpt-oss-120b";
 const DEMO_EMBEDDING_MODEL: &str = "@cf/baai/bge-small-en-v1.5";
 
 /// Returned when loopback cannot be bound at all. Port 1 refuses instantly, so
-/// the app reports "Couldn't reach your Second Brain" — the truth — rather than
+/// the app reports "Couldn't reach your Mempal" — the truth — rather than
 /// hanging.
 const UNREACHABLE: &str = "http://127.0.0.1:1";
 
@@ -626,11 +626,11 @@ impl Demo {
 /// Shown when demo mode opens the dashboard. The wrapper window would otherwise
 /// load a blank page from an address that has no dashboard behind it.
 const PLACEHOLDER: &str = "<!doctype html><meta charset=\"utf-8\">\
-<title>Second Brain — demo</title>\
+<title>Mempal — demo</title>\
 <style>body{font:15px/1.6 -apple-system,system-ui,sans-serif;margin:12vh auto;max-width:34rem;padding:0 1.5rem;color:#1d1d1f}\
 h1{font-size:1.35rem;margin:0 0 .6rem}p{color:#6e6e73}@media(prefers-color-scheme:dark){body{background:#1c1c1e;color:#f5f5f7}p{color:#98989d}}</style>\
 <h1>Demo brain</h1>\
-<p>This is a stand-in Second Brain running on this computer. It answers the app's \
+<p>This is a stand-in Mempal running on this computer. It answers the app's \
 settings and rebuild requests with plausible data so the flow can be tried end to \
 end; it holds no memories of its own.</p>";
 

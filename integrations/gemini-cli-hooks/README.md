@@ -1,6 +1,6 @@
 # Gemini CLI hooks
 
-One hook that connects a Gemini CLI session to your Second Brain: it recalls
+One hook that connects a Gemini CLI session to your Mempal: it recalls
 project context when a session opens. There is no capture (session-end)
 half - this adapter's scope is `SessionStart` injection only, per the
 director's 4.0 scope decision ("SessionStart injection only; no capture").
@@ -30,12 +30,12 @@ explicit that only JSON belongs on stdout for this hook, so unlike the Codex
 adapter there is no plain-text fallback:
 
 ```json
-{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[Second Brain] Context recalled ...\n----- second brain notes (begin) -----\n1. ...\n----- second brain notes (end) -----\n"}}
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[Mempal] Context recalled ...\n----- second brain notes (begin) -----\n1. ...\n----- second brain notes (end) -----\n"}}
 ```
 
 Nothing is printed, and the process exits 0, when there is nothing worth
 recalling. A hard failure (bad token, Worker down, timeout) is reported on
-stderr prefixed `[Second Brain]` and the process exits 1 - that is the only
+stderr prefixed `[Mempal]` and the process exits 1 - that is the only
 error channel, matching every other adapter in this repo.
 
 ## Why the 3-second cap is load-bearing here
@@ -142,7 +142,7 @@ know it is a place Gemini CLI itself might look.
 ## Where credentials live
 
 `~/.config/second-brain/config.json` (mode 600) - the same file the CLI, the
-desktop app and every other Second Brain hook adapter already use:
+desktop app and every other Mempal hook adapter already use:
 
 ```json
 { "workerUrl": "https://your-worker.workers.dev", "authToken": "…" }
@@ -177,9 +177,9 @@ SECOND_BRAIN_HOOK_RECALL=0    # no recall on session start
 
 | Line | Meaning |
 |---|---|
-| `[Second Brain] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated - re-run `install.sh` |
-| `[Second Brain] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
-| `[Second Brain] recall failed: no reply within 3.0s` | the Worker did not answer within this adapter's cap |
+| `[Mempal] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated - re-run `install.sh` |
+| `[Mempal] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
+| `[Mempal] recall failed: no reply within 3.0s` | the Worker did not answer within this adapter's cap |
 
 Nothing here blocks the session. A failed hook costs you the recall, not the
 conversation.
@@ -226,10 +226,10 @@ handling, and around compaction/resume.
    shows recalled context or exits cleanly with nothing to recall.
 3. Open a **new** Gemini CLI session inside a project that has memories stored
    for it, and confirm the first turn's context includes a
-   `[Second Brain] Context recalled …` block you did not type yourself.
+   `[Mempal] Context recalled …` block you did not type yourself.
 4. Open a new session in an empty scratch directory with no prior memories,
-   and confirm the session opens normally with no visible Second Brain block
-   and no error surfaced to you (a failure would show as `[Second Brain]
+   and confirm the session opens normally with no visible Mempal block
+   and no error surfaced to you (a failure would show as `[Mempal]
    recall failed: …` wherever Gemini CLI surfaces hook stderr).
 5. Temporarily point `SECOND_BRAIN_URL` at an unreachable host (or stop the
    Worker) and open a session; confirm the terminal still becomes usable

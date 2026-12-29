@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Second Brain hooks in Codex CLI's
+  Installs, upgrades, checks or removes the Mempal hooks in Codex CLI's
   user hooks file (%USERPROFILE%\.codex\hooks.json).
 
 .DESCRIPTION
@@ -157,7 +157,7 @@ if (fs.existsSync(HOOKS_FILE)) fs.copyFileSync(HOOKS_FILE, `${HOOKS_FILE}.bak-${
 const tmp = `${HOOKS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(config, null, 2) + '\n');
 fs.renameSync(tmp, HOOKS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed Second Brain hooks from' : 'Updated'} ${HOOKS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed Mempal hooks from' : 'Updated'} ${HOOKS_FILE}`);
 '@
 
 if ($Mode -eq "install") {
@@ -169,7 +169,7 @@ if ($Mode -eq "install") {
         Stop-WithError "Usage: .\install.ps1 -WorkerUrl <worker-url> -Token <auth-token>   (no console to prompt on)" 2
       }
       if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-        $WorkerUrl = Read-Host "Enter your Second Brain worker URL (e.g. https://your-worker.workers.dev)"
+        $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
       }
       if ([string]::IsNullOrWhiteSpace($Token)) {
         $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
@@ -207,7 +207,7 @@ if ($Mode -eq "uninstall") {
 }
 
 Write-Host ""
-Write-Host "Done. Second Brain hooks installed for Codex CLI."
+Write-Host "Done. Mempal hooks installed for Codex CLI."
 Write-Host "  SessionStart (startup, resume, clear, compact): recalls context for the current project"
 Write-Host "  SessionEnd (close, archive, delete, idle):       saves the conversation (needs Worker 3.0+)"
 Write-Host ""

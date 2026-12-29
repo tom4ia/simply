@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fills a throwaway Second Brain with enough varied memories to exercise the
+ * Fills a throwaway Mempal with enough varied memories to exercise the
  * embedding migration (#248) end to end.
  *
  * WHY THIS EXISTS

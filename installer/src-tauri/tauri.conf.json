@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Second Brain",
+  "productName": "Mempal",
   "version": "4.2.7",
   "identifier": "com.secondbrain.desktop",
   "build": {

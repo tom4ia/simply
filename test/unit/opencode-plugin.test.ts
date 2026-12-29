@@ -116,7 +116,7 @@ function makeCtx(options: FakeCtxOptions = {}) {
 }
 
 function recallOk(
-  text = "[Second Brain] Context recalled\n----- second brain notes (begin) -----\n1. a thing\n----- second brain notes (end) -----\n",
+  text = "[Mempal] Context recalled\n----- second brain notes (begin) -----\n1. a thing\n----- second brain notes (end) -----\n",
 ) {
   return vi.fn(async (_payload: any) => ({ ok: true, text }));
 }
@@ -311,7 +311,7 @@ describe("the plugin", () => {
     const first = contextEvent("s1");
     await context(first);
     expect(first.system).toHaveLength(1);
-    expect(first.system[0].text).toContain("[Second Brain] Context recalled");
+    expect(first.system[0].text).toContain("[Mempal] Context recalled");
     expect(runRecall).toHaveBeenCalledTimes(1);
     expect(runRecall.mock.calls[0][0]).toMatchObject({
       sessionId: "s1",

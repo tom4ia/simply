@@ -136,7 +136,7 @@ describe("session-start.js", () => {
     expect(lines).toHaveLength(1);
     const parsed = JSON.parse(lines[0]);
     expect(Object.keys(parsed)).toEqual(["additional_context"]);
-    expect(parsed.additional_context).toContain("[Second Brain] Context recalled");
+    expect(parsed.additional_context).toContain("[Mempal] Context recalled");
     expect(parsed.additional_context).toContain("a remembered thing");
     expect(parsed.additional_context).not.toContain("Bearer");
     expect(parsed.additional_context).not.toContain("test-token");
@@ -154,12 +154,12 @@ describe("session-start.js", () => {
     expect(new URL(`http://x${recall.url}`).searchParams.get("synthesize")).toBe("0");
   });
 
-  it("reports a rejected token: exit 1, [Second Brain] stderr, no stdout, no secrets", async () => {
+  it("reports a rejected token: exit 1, [Mempal] stderr, no stdout, no secrets", async () => {
     behaviour.recallStatus = 401;
     const r = await runHook("session-start.js", startPayload());
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: HTTP 401/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: HTTP 401/);
     expect(r.stderr).not.toContain("test-token");
     expect(r.stderr).not.toContain("Bearer");
   });
@@ -169,7 +169,7 @@ describe("session-start.js", () => {
     const r = await runHook("session-start.js", startPayload(), { SECOND_BRAIN_URL: "http://127.0.0.1:1" });
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed:/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed:/);
     expect(Date.now() - started).toBeLessThan(8000);
   }, 10000);
 
@@ -179,7 +179,7 @@ describe("session-start.js", () => {
     const r = await runHook("session-start.js", startPayload());
     expect(Date.now() - started).toBeLessThan(6000);
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: no reply within [0-3]\.\ds/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: no reply within [0-3]\.\ds/);
   }, 10000);
 
   it("does nothing without credentials, and honours the opt-out", async () => {
@@ -247,7 +247,7 @@ describe("stop then sessionEnd: one capture per conversation", () => {
     await runStop("conv-5");
     const r = await runEnd("conv-5");
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/^\[Second Brain\] session capture failed: HTTP 401/);
+    expect(r.stderr).toMatch(/^\[Mempal\] session capture failed: HTTP 401/);
   });
 
   it("does not capture against a Worker older than 3.0, and says so once", async () => {
@@ -269,7 +269,7 @@ describe("stop then sessionEnd: one capture per conversation", () => {
     behaviour.captureStatus = undefined;
     captured = [];
     expect(r.code).toBe(0);
-    expect(r.stderr).toContain("Second Brain: could not save this session right now. Capture kept on this computer to retry.");
+    expect(r.stderr).toContain("Mempal: could not save this session right now. Capture kept on this computer to retry.");
     expect(spooled()).toHaveLength(1);
 
     const start = await runHook("session-start.js", startPayload("conv-9"));

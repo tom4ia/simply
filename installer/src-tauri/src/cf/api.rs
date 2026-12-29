@@ -496,14 +496,14 @@ impl CfClient {
 
 // ── Worker smoke tests (talk to the deployed Worker, not the CF API) ─────────
 
-/// Outcome of probing an address the user claims is an existing Second Brain.
+/// Outcome of probing an address the user claims is an existing Mempal.
 #[derive(Debug, PartialEq, Eq)]
 pub enum WorkerProbe {
-    /// Authenticated and answered like a Second Brain (even if its vector
+    /// Authenticated and answered like a Mempal (even if its vector
     /// index is degraded — the dashboard surfaces that itself).
     Valid,
     WrongPassword,
-    /// Reached something, but it doesn't speak the Second Brain health
+    /// Reached something, but it doesn't speak the Mempal health
     /// contract — almost certainly the wrong address.
     NotABrain,
 }
@@ -658,7 +658,7 @@ pub async fn worker_capture_ok(worker_url: &str, auth_token: &str) -> Result<boo
         .post(format!("{worker_url}/capture"))
         .bearer_auth(auth_token)
         .json(&serde_json::json!({
-            "content": "Second Brain setup complete",
+            "content": "Mempal setup complete",
             "source": "installer"
         }))
         .timeout(Duration::from_secs(30))

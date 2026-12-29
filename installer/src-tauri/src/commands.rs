@@ -612,7 +612,7 @@ fn normalize_worker_url(input: &str, locale: Locale) -> Result<String, String> {
     Ok(origin)
 }
 
-/// The "Already have a Second Brain?" path: validate the address + password
+/// The "Already have a Mempal?" path: validate the address + password
 /// against the live Worker, then save them — no Cloudflare sign-in, no
 /// provisioning, nothing in the user's account is touched.
 #[tauri::command]
@@ -1052,7 +1052,7 @@ async fn install_hooks(app: &AppHandle, tool: mcp_config::Tool, tool_id: &str, h
     let info = match checked {
         Ok(Some((info, Ok(false)))) => info,
         Ok(Some((_, Ok(true)))) => {
-            log::info!("hook install skipped: config.json points at a different Second Brain");
+            log::info!("hook install skipped: config.json points at a different Mempal");
             return HooksOutcome::OtherBrain;
         }
         Ok(Some((_, Err(e)))) => {
@@ -1083,7 +1083,7 @@ async fn install_hooks(app: &AppHandle, tool: mcp_config::Tool, tool_id: &str, h
         match cli_config::write_config_for_hooks(&home, &info.worker_url, &info.auth_token) {
             Ok(cli_config::SharedConfig::Written) => {}
             Ok(cli_config::SharedConfig::OtherBrain) => {
-                log::info!("hook install skipped: config.json points at a different Second Brain");
+                log::info!("hook install skipped: config.json points at a different Mempal");
                 return (HooksOutcome::OtherBrain, false);
             }
             Err(e) => {
@@ -1267,23 +1267,23 @@ pub async fn detect_cli(session: State<'_, SetupSession>) -> Result<CliStatus, S
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(tag = "status", rename_all = "camelCase")]
 pub enum CliConnect {
-    /// The file now names this Second Brain.
+    /// The file now names this Mempal.
     Written { path: String },
-    /// The file names a different Second Brain and was left as it was. The
+    /// The file names a different Mempal and was left as it was. The
     /// webview asks the person, then calls again with `force`. Only the other
     /// brain's host is carried, never its token.
     OtherBrain { host: String },
 }
 
-/// Demo-only switch that shows the "different Second Brain" question on the CLI
+/// Demo-only switch that shows the "different Mempal" question on the CLI
 /// row. Ignored outside dry-run.
 fn demo_cli_other_brain(dry_run: bool) -> bool {
     dry_run && std::env::var_os("SECOND_BRAIN_DEMO_CLI_OTHER_BRAIN").is_some()
 }
 
-/// Writes the CLI's config file so `brain` uses this Second Brain immediately.
+/// Writes the CLI's config file so `brain` uses this Mempal immediately.
 /// Reads the Worker URL + token straight from secure storage — they never reach
-/// the webview. When the file already names a different Second Brain nothing is
+/// the webview. When the file already names a different Mempal nothing is
 /// written and `OtherBrain` comes back, unless `force` says the person chose to
 /// switch (the session hooks read the same file, so they switch too).
 #[tauri::command]
@@ -1305,7 +1305,7 @@ pub fn connect_cli(app: AppHandle, session: State<'_, SetupSession>, force: Opti
     Ok(match written {
         cli_config::CliWrite::Written(path) => CliConnect::Written { path: path.display().to_string() },
         cli_config::CliWrite::OtherBrain { host } => {
-            log::info!("cli setup paused: config.json points at a different Second Brain");
+            log::info!("cli setup paused: config.json points at a different Mempal");
             CliConnect::OtherBrain { host }
         }
     })
@@ -1577,7 +1577,7 @@ fn dashboard_credentials(
         // brain *is* the brain, always present, so there is nothing to refuse.
         // The local demo brain, not `second-brain.demo.workers.dev`: that address
         // does not resolve, so every Worker-backed screen failed with "Couldn't
-        // reach your Second Brain". Pointing at a real server on loopback means
+        // reach your Mempal". Pointing at a real server on loopback means
         // settings and migration run their actual HTTP paths against real data.
         //
         // The password is asked of the brain rather than written here as a
@@ -1607,7 +1607,7 @@ pub fn open_dashboard_impl(app: &AppHandle, session: &SetupSession) -> Result<()
     //
     // Cleared because `pending_rotation` was otherwise only unset on success or
     // on logout, and `get_app_state` consults it first: the flag survived, so the
-    // next "Update your Second Brain" opened the *password-change* flow instead
+    // next "Update your Mempal" opened the *password-change* flow instead
     // of the update, and nothing short of restarting the app put it right.
     //
     // `stale_password` is deliberately not cleared here. That flag records
@@ -1637,7 +1637,7 @@ fn close_setup_windows(app: &AppHandle) {
     }
 }
 
-/// IPC entry for opening the dashboard after setup ("Apri il mio Second Brain").
+/// IPC entry for opening the dashboard after setup ("Apri il mio Mempal").
 ///
 /// Must stay `async`: a sync command runs on the WebView2 UI thread on Windows,
 /// and `WebviewWindowBuilder::build` then deadlocks waiting for that same thread
@@ -2267,7 +2267,7 @@ fn brain_index_names() -> Vec<String> {
     names
 }
 
-/// Confirms the Worker at `worker_url` really is a Second Brain, from its
+/// Confirms the Worker at `worker_url` really is a Mempal, from its
 /// Cloudflare bindings rather than from anything it says over HTTP.
 ///
 /// This is the #247 rule, and rotation needs it more sharply than discovery did.
@@ -2805,7 +2805,7 @@ async fn rotate_demo_password(
 }
 
 /// Signs this computer out: forgets the saved address + password and returns
-/// to the setup flow. The Second Brain itself (and every other device) is
+/// to the setup flow. The Mempal itself (and every other device) is
 /// untouched. Confirmation happens in the UI before this is invoked.
 ///
 /// `async` because `perform_logout` may open the setup window via
@@ -3565,19 +3565,19 @@ mod tests {
         for (key, message) in [
             (
                 "ErrorEmptyPassword",
-                "Enter the Second Brain password or the team sign-in token from your invitation.",
+                "Enter the Mempal password or the team sign-in token from your invitation.",
             ),
             (
                 "ErrorWrongPassword",
-                "That password or team sign-in token does not work for this Second Brain. Check the invitation or password and try again.",
+                "That password or team sign-in token does not work for this Mempal. Check the invitation or password and try again.",
             ),
             (
                 "ErrorEmptyPassword",
-                "Inserisci la password del Second Brain oppure il token di accesso del team presente nel tuo invito.",
+                "Inserisci la password del Mempal oppure il token di accesso del team presente nel tuo invito.",
             ),
             (
                 "ErrorWrongPassword",
-                "Questa password o questo token di accesso del team non funziona per questo Second Brain. Controlla l'invito o la password e riprova.",
+                "Questa password o questo token di accesso del team non funziona per questo Mempal. Controlla l'invito o la password e riprova.",
             ),
         ] {
             assert!(
@@ -5003,7 +5003,7 @@ mod tests {
     ///
     /// `pending_rotation` was cleared only on success and on logout, and
     /// `app_mode` consults it before everything else — so "Not now" left it set,
-    /// and the next "Update your Second Brain" opened the *password-change* screen
+    /// and the next "Update your Mempal" opened the *password-change* screen
     /// instead of the update. Nothing short of restarting the app put it right.
     #[test]
     fn walking_away_from_a_password_change_does_not_wedge_the_next_flow() {
@@ -5031,7 +5031,7 @@ mod tests {
         );
     }
 
-    /// Windows report: "Apri il mio Second Brain" after setup opened a blank
+    /// Windows report: "Apri il mio Mempal" after setup opened a blank
     /// Not Responding window. Root cause is wry#583 — `WebviewWindowBuilder::build`
     /// deadlocks when called from a synchronous Tauri command on the WebView2 UI
     /// thread. Menu/tray stay sync because they are not IPC.

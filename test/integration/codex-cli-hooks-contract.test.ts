@@ -224,13 +224,13 @@ describe("session-start.js", () => {
     const r = await runStart(startPayload());
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: HTTP 401 unauthorized/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: HTTP 401 unauthorized/);
   });
 
   it("reports a network error when the Worker is down", async () => {
     const r = await runStart(startPayload(), { SECOND_BRAIN_URL: "http://127.0.0.1:1" });
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed:/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed:/);
   });
 
   it("does nothing without credentials, and honours the opt-out", async () => {
@@ -287,7 +287,7 @@ describe("capture-worker.js", () => {
     behaviour.captureStatus = 401;
     const r = await runWorker(workerPayload("cx-401"));
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/^\[Second Brain\] session capture failed: HTTP 401/);
+    expect(r.stderr).toMatch(/^\[Mempal\] session capture failed: HTTP 401/);
   });
 
   it("spools instead of losing the capture when the Worker is down (network error)", async () => {
@@ -296,7 +296,7 @@ describe("capture-worker.js", () => {
     // (spooled for retry), not dropped.
     const r = await runWorker(workerPayload("cx-down"), { SECOND_BRAIN_URL: "http://127.0.0.1:1" });
     expect(r.code).toBe(0);
-    expect(r.stderr).toContain("Second Brain: could not save this session right now. Capture kept on this computer to retry.");
+    expect(r.stderr).toContain("Mempal: could not save this session right now. Capture kept on this computer to retry.");
     expect(captured).toHaveLength(0);
   });
 
@@ -347,7 +347,7 @@ describe("kept captures are resent by the next session start", () => {
     behaviour.captureError = "daily_limit";
     const end = await runWorker(workerPayload("cx-kept"));
     expect(end.code, end.stderr).toBe(0);
-    expect(end.stderr).toContain("Second Brain: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.");
+    expect(end.stderr).toContain("Mempal: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.");
     expect(spooled()).toHaveLength(1);
 
     behaviour = {};

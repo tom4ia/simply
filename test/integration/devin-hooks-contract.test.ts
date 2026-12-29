@@ -140,7 +140,7 @@ describe("session-start.js", () => {
     const parsed = JSON.parse(lines[0]);
     expect(Object.keys(parsed)).toEqual(["hookSpecificOutput"]);
     expect(parsed.hookSpecificOutput.hookEventName).toBe("SessionStart");
-    expect(parsed.hookSpecificOutput.additionalContext).toContain("[Second Brain] Context recalled");
+    expect(parsed.hookSpecificOutput.additionalContext).toContain("[Mempal] Context recalled");
     expect(parsed.hookSpecificOutput.additionalContext).toContain("a remembered thing");
     expect(parsed.hookSpecificOutput.additionalContext).not.toContain("test-token");
     expect(parsed.hookSpecificOutput.additionalContext).not.toContain("Bearer");
@@ -164,7 +164,7 @@ describe("session-start.js", () => {
     const result = await runHook("session-start.js", startPayload());
     expect(result.code).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toMatch(/^\[Second Brain\] recall failed: HTTP 401/);
+    expect(result.stderr).toMatch(/^\[Mempal\] recall failed: HTTP 401/);
     expect(result.stderr).not.toContain("test-token");
     expect(result.stderr).not.toContain("Bearer");
   });
@@ -177,7 +177,7 @@ describe("session-start.js", () => {
     // little under the nominal 3 s cap because startup time is already spent,
     // never the 6 s the server would have taken. The elapsed bound is the real
     // proof, with room for node startup and shutdown on a loaded machine.
-    expect(result.stderr).toMatch(/^\[Second Brain\] recall failed: no reply within [123]\.\ds/);
+    expect(result.stderr).toMatch(/^\[Mempal\] recall failed: no reply within [123]\.\ds/);
     expect(Date.now() - started).toBeLessThan(4500);
     expect(result.code).toBe(1);
   }, 10000);
@@ -260,7 +260,7 @@ describe("UserPromptSubmit then SessionEnd", () => {
     await seedPrompts("s-401");
     const result = await runEnd("s-401");
     expect(result.code).toBe(1);
-    expect(result.stderr).toMatch(/^\[Second Brain\] session capture failed: HTTP 401/);
+    expect(result.stderr).toMatch(/^\[Mempal\] session capture failed: HTTP 401/);
     expect(result.stderr).not.toContain("test-token");
     expect(result.stderr).not.toContain("Bearer");
   });

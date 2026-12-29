@@ -1,4 +1,4 @@
-// OpenCode V2 plugin for Second Brain.
+// OpenCode V2 plugin for Mempal.
 //
 // OpenCode plugins run in the OpenCode server and register callbacks; they are
 // not per-event stdin/stdout scripts. That is why this integration cannot use
