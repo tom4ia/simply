@@ -11,7 +11,11 @@
 // browser_download_url percent-encodes spaces as dots, so matching the
 // displayed filename would be fragile.
 
-const SB_REPO = 'rahilp/second-brain-cloudflare'
+// Mempal has no desktop release yet, so the button stays hidden. Set this to
+// true once tomascnavas/mempal has a release with the installers attached.
+const SB_DESKTOP_RELEASED = false
+
+const SB_REPO = 'tomascnavas/mempal'
 const SB_RELEASES_PAGE = `https://github.com/${SB_REPO}/releases/latest`
 
 /**
@@ -75,6 +79,8 @@ async function upgradeDownloadHref(os, anchor) {
 }
 
 function renderDownloadButton() {
+  if (!SB_DESKTOP_RELEASED) return
+
   // Pointless inside the desktop app, which sets this flag on the wrapper
   // window before the page runs.
   if (window.SB_DESKTOP) return

@@ -5,7 +5,7 @@ The no-terminal way to get a Mempal. A small desktop app (Tauri v2: Rust core + 
 1. **First run — setup.** Walks through six plain-language screens and provisions a complete Mempal into the **user's own Cloudflare account** using Cloudflare's REST API directly. No wrangler, no Node runtime, no git — the app bundles the exact Worker build it ships with and deploys it over HTTPS. Users who already have a Mempal (set up on another computer, or deployed the git way) take the **"Already have a Mempal?"** path instead, which offers two routes. **Sign in with Cloudflare** finds the brain for them: it reads the account's Worker list and identifies the brain from its *bindings* (a Vectorize index named `second-brain-vectors` plus a D1 database) rather than from anything the Worker says about itself over HTTP — a Worker can forge an HTTP response, but not its own bindings, and whatever is picked is what the user's password gets sent to. **Enter the address myself** is unchanged and still involves no Cloudflare sign-in: address + password, validated against the live Worker (`/health`, falling back to `/count` for deployments that predate the health endpoint). Either way nothing in the account is written, and the user types their own password — Cloudflare secrets are write-only, so an existing `AUTH_TOKEN` can never be read back.
 2. **Every run after — the app.** Boots straight into the user's own Worker-hosted dashboard in a native window, pre-authenticated from OS-secure storage, with a **Connection details** window (menu bar → Connections, or the tray icon) that always shows the two URLs they need: their dashboard address and their `/mcp` connector link.
 
-Non-technical users should download the signed installers from the [latest GitHub Release](https://github.com/rahilp/second-brain-cloudflare/releases/latest) — everything below is for developers and maintainers.
+Mempal has no desktop release yet, so there are no installers to download. Use the [Deploy to Cloudflare button](../README.md#install-in-two-minutes) instead; everything below is for developers and maintainers.
 
 ---
 
@@ -174,7 +174,7 @@ The app updates itself via `tauri-plugin-updater`. Updates are verified against 
 
 4. Back up the private key + password (a password manager). **If you lose them, you can never ship another auto-update** — users would have to re-download manually.
 
-The release workflow enables `createUpdaterArtifacts` and uploads `latest.json` automatically whenever `TAURI_SIGNING_PRIVATE_KEY` is present. The app's update endpoint is the repo's `releases/latest/download/latest.json`. In-app updates become functional starting from the **first release built with the key in place** — users on an earlier build download that one manually once, and every release after updates in-app.
+The release workflow enables `createUpdaterArtifacts` and uploads `latest.json` automatically whenever `TAURI_SIGNING_PRIVATE_KEY` is present. Update checks are off until Mempal has a desktop release: `plugins.updater.endpoints` in `src-tauri/tauri.conf.json` is empty and the menu entries are left out of `src-tauri/src/app_menus.rs`. To turn them on, set the endpoint to this repo's `releases/latest/download/latest.json`, replace `pubkey` with Mempal's own key, and restore the menu entries. In-app updates become functional starting from the **first release built with the key in place** — users on an earlier build download that one manually once, and every release after updates in-app.
 
 ### Cut a release
 
