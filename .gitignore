@@ -12,9 +12,10 @@ coverage/
 .worktrees/
 # docs/* rather than docs/ — git does not descend into an excluded
 # DIRECTORY, so a negation under `docs/` can never re-include anything.
-# The two files below are meant to be tracked.
+# The files below are meant to be tracked.
 docs/*
 !docs/dashboard-architecture.md
+!docs/UPSTREAM_README.md
 .claude/
 # .cursor/** rather than .cursor/* so anything else added anywhere under
 # .cursor stays ignored. Only the shipped memory rule is re-included:

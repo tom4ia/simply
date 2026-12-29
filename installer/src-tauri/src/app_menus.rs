@@ -122,8 +122,7 @@ pub fn build_menu_items(
         .item(&hub_item)
         .item(&settings_item)
         .item(&sync_item)
-        .separator()
-        .item(&update_item)
+        // "Check for updates" is left out: Mempal has no desktop release to check.
         .separator()
         .item(&logout_item)
         .build()?;
@@ -333,7 +332,7 @@ pub fn build_tray_items(
     let tray_menu = MenuBuilder::new(app)
         .items(&[&tray_open, &tray_hub, &tray_sync])
         .separator()
-        .items(&[&tray_update, &tray_logout])
+        .item(&tray_logout)
         .separator()
         .item(&tray_quit)
         .build()?;
