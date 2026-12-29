@@ -43,16 +43,16 @@ describe.skipIf(!chromePath())("the password-reset screens", () => {
       await shot(page, `reset-${name}-${viewport}`);
     };
     const toForgot = async (page: Page, address: string) => {
-      await press(page, "Connect a Mempal I already have");
+      await press(page, "Connect a simply memory I already have");
       await press(page, "I have an address");
       if (address) await page.type("input[type=text]", address);
       await press(page, "Forgot your password?");
     };
     const toSave = async (page: Page) => {
       await toForgot(page, "mempal.sample.workers.dev");
-      await headingIs(page, "Reset your Mempal password");
+      await headingIs(page, "Reset your simply password");
       await press(page, "Choose a new password");
-      await headingIs(page, "Choose a new Mempal password");
+      await headingIs(page, "Choose a new simply password");
       await press(page, "Continue");
       await headingIs(page, "Save your new password");
     };
@@ -60,27 +60,27 @@ describe.skipIf(!chromePath())("the password-reset screens", () => {
     it(`keep the logo off the text on ${viewport}`, async () => {
       const page = await installer.open(viewport);
       await toForgot(page, "mempal.sample.workers.dev");
-      await check(page, "02-forgot", "Reset your Mempal password");
+      await check(page, "02-forgot", "Reset your simply password");
       await press(page, "Choose a new password");
-      await check(page, "03-choose", "Choose a new Mempal password");
+      await check(page, "03-choose", "Choose a new simply password");
       await press(page, "Continue");
       await check(page, "04-save", "Save your new password");
       await press(page, "I've saved it");
       await check(page, "05-sign-in", "Finish signing in with Cloudflare");
-      await check(page, "06-progress", "Changing your Mempal password");
-      await check(page, "07-done", "Your Mempal password was changed");
+      await check(page, "06-progress", "Changing your simply password");
+      await check(page, "07-done", "Your simply password was changed");
       await page.close();
     }, 60_000);
 
     it(`keep the logo off the text on ${viewport} when the address has to be found`, async () => {
       const page = await installer.open(viewport);
       await toForgot(page, "");
-      await check(page, "13-forgot-no-address", "Reset your Mempal password");
+      await check(page, "13-forgot-no-address", "Reset your simply password");
       await press(page, "Sign in with Cloudflare");
       await press(page, "Sample account 1");
-      await check(page, "14-pick", "Mempal");
+      await check(page, "14-pick", "simply memory");
       await press(page, "address");
-      await check(page, "15-other-address", "What's your Mempal's address?");
+      await check(page, "15-other-address", "What's your simply memory's address?");
       await page.close();
     }, 60_000);
 
@@ -95,11 +95,11 @@ describe.skipIf(!chromePath())("the password-reset screens", () => {
       }, 60_000);
     }
 
-    it(`show the save button in the primary orange on ${viewport}, hovered too`, async () => {
+    it(`show the save button in the primary ink on ${viewport}, hovered too`, async () => {
       const page = await installer.open(viewport);
       const look = () => run<string>(page, `(() => {
-        const { backgroundImage, color } = getComputedStyle(document.querySelector(".screen .btn-primary"));
-        return backgroundImage + " " + color;
+        const { backgroundColor, color } = getComputedStyle(document.querySelector(".screen .btn-primary"));
+        return backgroundColor + " " + color;
       })()`);
       const hovered = async () => {
         await page.hover(".screen .btn-primary");
@@ -109,8 +109,9 @@ describe.skipIf(!chromePath())("the password-reset screens", () => {
       const usual = { rest: await look(), hover: await hovered() };
       await toSave(page);
       await page.mouse.move(0, 0);
+      await run(page, "Promise.all(document.getAnimations().map((a) => a.finish()))");
       expect({ rest: await look(), hover: await hovered() }).toEqual(usual);
-      expect(usual.hover).toContain("linear-gradient");
+      expect(usual).toEqual({ rest: "rgb(10, 10, 10) rgb(255, 255, 255)", hover: "rgb(43, 43, 42) rgb(255, 255, 255)" });
       await page.close();
     }, 60_000);
   }

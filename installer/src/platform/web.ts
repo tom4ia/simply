@@ -94,7 +94,7 @@ const commands: Record<string, Handler> = {
   connect_existing: (a) => backend.connectExisting(String(a.address), String(a.password)),
   get_connection_details: () => {
     const connection = backend.connection();
-    if (!connection) throw "No Mempal is connected.";
+    if (!connection) throw "No simply memory is connected.";
     return connection;
   },
   validate_brain_address: (a) => backend.resettableAddress(String(a.address)),

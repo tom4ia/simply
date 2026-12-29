@@ -12,7 +12,7 @@ export const PREVIEW_DETAILS_NOTICE =
  */
 export function whereTheLinksAre(details: ConnectionDetails): HTMLElement {
   if (details.installedHere) {
-    return h("p", { class: "footnote" }, ["Your Mempal address and connection link are always in your dashboard's Settings."]);
+    return h("p", { class: "footnote" }, ["Your simply address and connection link are always in your dashboard's Settings."]);
   }
   return h("details", { class: "links" }, [h("summary", {}, ["Show my links"]), ...detailCards(details)]);
 }

@@ -9,6 +9,6 @@ const channel = new BroadcastChannel(CALLBACK_CHANNEL);
 channel.postMessage(answer);
 channel.close();
 document.querySelector("#message")!.textContent = answer.error
-  ? "Sign-in was not completed. You can close this window and go back to Mempal."
-  : "You're signed in. You can close this window and go back to Mempal.";
+  ? "Sign-in was not completed. You can close this window and go back to simply."
+  : "You're signed in. You can close this window and go back to simply.";
 window.setTimeout(() => window.close(), 300);

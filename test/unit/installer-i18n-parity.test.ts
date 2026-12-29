@@ -140,7 +140,7 @@ describe("the three strings a member-token install depends on", () => {
         String(catalog.get("details.updateDesc")),
       );
       // And it must not offer an action, which is the whole point.
-      expect(other).not.toMatch(/Update my Mempal|Aggiorna il Mempal/);
+      expect(other).not.toMatch(/Update my simply memory|Aggiorna il simply/);
     }
     expect(String(enFlat.get("details.updateDescOther"))).toMatch(/Cloudflare/);
     expect(String(itFlat.get("details.updateDescOther"))).toMatch(/Cloudflare/);
@@ -192,7 +192,7 @@ describe("the three strings a member-token install depends on", () => {
   });
 });
 
-describe("the Mempal CLI row", () => {
+describe("the simply CLI row", () => {
   // The desktop app is for people who never open a terminal. Installing the
   // command is the app's job (it brings its own Node.js), so no message on the
   // row may send anyone to install a developer tool or to type something.

@@ -20,7 +20,7 @@ export const it: Messages = {
     ready: "Pronto",
     notFound: "Non trovato",
     demoMode: "Modalità demo",
-    appTitle: "Mempal",
+    appTitle: "simply",
     continueToCloudflare: "Continua su Cloudflare",
     continueToConnectionDetails: "Continua ai dettagli di connessione",
     trySetupAgain: "Prova di nuovo la configurazione",
@@ -29,19 +29,19 @@ export const it: Messages = {
   settings: {
     title: "Impostazioni",
     language: "Lingua",
-    languageDesc: "Scegli come visualizzare l'app Mempal su questo computer.",
+    languageDesc: "Scegli come visualizzare l'app simply su questo computer.",
     english: "English",
     italian: "Italiano",
   },
   settingsPanel: {
     title: "Impostazioni avanzate",
-    lede: "Come il tuo Mempal ricorda e recupera. Le modifiche valgono dalla prossima ricerca.",
+    lede: "Come il tuo simply ricorda e recupera. Le modifiche valgono dalla prossima ricerca.",
     sectionRecall: "Recupero",
     sectionRemember: "Ricorda",
     sectionHistory: "Cronologia e cestino",
     sectionAi: "IA",
     sectionMatching: "Corrispondenze",
-    historyReadOnly: "Solo il proprietario del Mempal o un amministratore può cambiare per quanto tempo il cestino conserva i ricordi o quante versioni vengono conservate.",
+    historyReadOnly: "Solo il proprietario del simply o un amministratore può cambiare per quanto tempo il cestino conserva i ricordi o quante versioni vengono conservate.",
     historyLede: "La nuova durata del cestino vale dalla prossima pulizia, di solito durante la notte. Il nuovo numero di versioni vale per ogni ricordo alla sua prossima modifica: abbassarlo rimuove allora le versioni più vecchie, alzarlo non recupera quelle già rimosse.",
     custom: "Personalizzato",
     customNote: "Questi valori sono stati impostati fuori dall'app e non corrispondono a nessun livello. Scegliendo un livello qui sotto verranno sostituiti.",
@@ -59,7 +59,7 @@ export const it: Messages = {
       levels: {
         timeless: {
           name: "Senza tempo",
-          notice: "L'età conta appena. Utile se il tuo Mempal è soprattutto materiale di riferimento che vuoi ritrovare a prescindere da quando l'hai salvato.",
+          notice: "L'età conta appena. Utile se il tuo simply è soprattutto materiale di riferimento che vuoi ritrovare a prescindere da quando l'hai salvato.",
         },
         balanced: {
           name: "Bilanciato",
@@ -73,7 +73,7 @@ export const it: Messages = {
     },
     variety: {
       label: "Varietà nei risultati",
-      desc: "Quando più ricordi dicono quasi la stessa cosa, Mempal può restituirli tutti oppure distribuire i risultati.",
+      desc: "Quando più ricordi dicono quasi la stessa cosa, simply può restituirli tutti oppure distribuire i risultati.",
       levels: {
         focused: { name: "Mirato", notice: "Le corrispondenze più vicine, anche se alcune si ripetono." },
         balanced: { name: "Bilanciato", notice: "Il valore predefinito." },
@@ -85,7 +85,7 @@ export const it: Messages = {
     },
     connections: {
       label: "Quanto seguire i collegamenti",
-      desc: "Oltre alle corrispondenze dirette, Mempal può percorrere i collegamenti tra i ricordi e portare anche ciò a cui sono connessi.",
+      desc: "Oltre alle corrispondenze dirette, simply può percorrere i collegamenti tra i ricordi e portare anche ciò a cui sono connessi.",
       levels: {
         off: { name: "Disattivato", notice: "Solo corrispondenze dirette." },
         nearby: { name: "Vicini", notice: "Un passo più in là. Fa emergere contesto ovvio che non avevi cercato." },
@@ -115,8 +115,8 @@ export const it: Messages = {
     },
     duplicates: {
       label: "Blocco dei salvataggi quasi duplicati",
-      desc: "Quando qualcosa di molto simile è già salvato, Mempal può bloccare il salvataggio o lasciarlo passare segnalandolo.",
-      note: "Vale per i nuovi salvataggi. I duplicati già presenti nel tuo Mempal non vengono toccati.",
+      desc: "Quando qualcosa di molto simile è già salvato, simply può bloccare il salvataggio o lasciarlo passare segnalandolo.",
+      note: "Vale per i nuovi salvataggi. I duplicati già presenti nel tuo simply non vengono toccati.",
       levels: {
         permissive: { name: "Permissivo", notice: "Si salva quasi tutto. Le ripetizioni si accumulano." },
         standard: {
@@ -136,7 +136,7 @@ export const it: Messages = {
       levels: {
         conservative: {
           name: "Conservativo",
-          notice: "Protegge di più. Il tuo Mempal cresce e le ricerche diventano via via più lente.",
+          notice: "Protegge di più. Il tuo simply cresce e le ricerche diventano via via più lente.",
         },
         standard: {
           name: "Standard",
@@ -160,7 +160,7 @@ export const it: Messages = {
     },
     versions: {
       label: "Quante modifiche vengono conservate per ogni ricordo",
-      desc: "Mempal conserva le versioni precedenti di un ricordo, così una modifica può essere annullata. Le versioni più vecchie vengono eliminate man mano che arrivano le nuove.",
+      desc: "simply conserva le versioni precedenti di un ricordo, così una modifica può essere annullata. Le versioni più vecchie vengono eliminate man mano che arrivano le nuove.",
       levels: {
         brief: { name: "10", notice: "Vengono conservate le ultime 10 modifiche a un ricordo." },
         standard: { name: "20", notice: "Il valore predefinito. Vengono conservate le ultime 20 modifiche a un ricordo." },
@@ -169,18 +169,18 @@ export const it: Messages = {
     },
     model: {
       label: "Quale modello AI usare",
-      desc: "Usato per ordinare, riassumere e individuare contraddizioni nei tuoi ricordi. Non serve per la ricerca in sé né per gli insight che Mempal trae dal confronto tra i ricordi, che hanno un modello proprio qui sotto. Ogni modello elencato qui gira sul tuo account Cloudflare.",
+      desc: "Usato per ordinare, riassumere e individuare contraddizioni nei tuoi ricordi. Non serve per la ricerca in sé né per gli insight che simply trae dal confronto tra i ricordi, che hanno un modello proprio qui sotto. Ogni modello elencato qui gira sul tuo account Cloudflare.",
       sizeNote: "I modelli più grandi scrivono riassunti migliori e costano più Neurons. Quelli più piccoli sono più rapidi ed economici.",
       neuronsNote: "I Neurons sono l'unità di consumo AI di Cloudflare. Il tuo piano include un'assegnazione giornaliera.",
     },
     insightModel: {
       label: "Quale modello AI usare per gli insight",
-      desc: "Usato solo quando Mempal confronta due ricordi e scrive un insight su come si collegano. Il modello qui sopra serve per ordinare, riassumere e individuare contraddizioni.",
+      desc: "Usato solo quando simply confronta due ricordi e scrive un insight su come si collegano. Il modello qui sopra serve per ordinare, riassumere e individuare contraddizioni.",
       sizeNote: "I modelli più grandi trovano insight più acuti e costano più Neurons. Quelli più piccoli sono più rapidi ed economici.",
       defaultNote: "Confrontare due ricordi è un giudizio più difficile che riassumerne uno solo, perciò qui il valore predefinito è un modello più grande di quello sopra. Poiché il confronto in sé è breve, costa comunque quasi lo stesso.",
     },
     migration: {
-      lede: "Come il tuo Mempal legge i tuoi ricordi e li abbina a ciò che chiedi.",
+      lede: "Come il tuo simply legge i tuoi ricordi e li abbina a ciò che chiedi.",
       label: "Come vengono letti i tuoi ricordi",
       desc:
         "Ogni ricordo viene letto una volta quando lo salvi, e le ricerche vengono " +
@@ -194,7 +194,7 @@ export const it: Messages = {
       unknownValue: "Non ancora noto",
       storageWarning:
         "È più di quanto un account Cloudflare gratuito possa contenere per un " +
-        "Mempal della tua dimensione. Durante la ricostruzione vengono " +
+        "simply della tua dimensione. Durante la ricostruzione vengono " +
         "conservati sia i vecchi sia i nuovi dati di ricerca, così puoi ancora " +
         "cambiare idea. Ed è lì che lo spazio finirebbe. Il salvataggio di nuovi " +
         "ricordi inizierebbe a fallire. Un'opzione meno dettagliata, o un piano " +
@@ -237,7 +237,7 @@ export const it: Messages = {
       confirmTitle: "Prima di iniziare",
       confirmLead: "Finché non finisce, la ricerca è incompleta.",
       confirmBody:
-        "I tuoi ricordi sono al sicuro: viene ricostruito solo ciò che il tuo Mempal " +
+        "I tuoi ricordi sono al sicuro: viene ricostruito solo ciò che il tuo simply " +
         "usa per cercare.",
       point1: "I ricordi non ancora riletti non compaiono tra i risultati.",
       point2:
@@ -305,13 +305,13 @@ export const it: Messages = {
         "qualche minuto spesso basta; se non basta, ricomincia da capo.",
       doneTitle: "Tutti i tuoi ricordi sono stati riletti.",
       doneBody:
-        "La ricerca è di nuovo completa e il tuo Mempal abbina i ricordi nel modo nuovo.",
+        "La ricerca è di nuovo completa e il tuo simply abbina i ricordi nel modo nuovo.",
       changeAgain: "Cambia di nuovo",
       freeLabel: "Libera i vecchi dati di ricerca",
       freeDesc:
         "I dati di ricerca precedenti alla ricostruzione occupano ancora spazio. I tuoi " +
         "ricordi non vengono toccati: viene rimosso solo ciò che resta dei vecchi dati di " +
-        "ricerca, che il tuo Mempal non usa più. È il solo passaggio qui che non si " +
+        "ricerca, che il tuo simply non usa più. È il solo passaggio qui che non si " +
         "può annullare.",
       freeButton: "Libera i vecchi dati",
       freeConfirm: "Sì, liberali. So che non si può annullare",
@@ -320,7 +320,7 @@ export const it: Messages = {
       freeingBody: "Ci vuole solo un momento.",
       freedTitle: "Tutto fatto",
       freedBody:
-        "Il tuo Mempal legge e abbina i tuoi ricordi nel modo nuovo, e i vecchi dati " +
+        "Il tuo simply legge e abbina i tuoi ricordi nel modo nuovo, e i vecchi dati " +
         "di ricerca non ci sono più. Nient'altro è cambiato.",
       loading: "Verifica di come vengono letti i tuoi ricordi…",
       loadFailed:
@@ -329,7 +329,7 @@ export const it: Messages = {
         "Rilettura dei tuoi ricordi: {done} su {total} completati. Le altre impostazioni " +
         "sono bloccate fino alla fine.",
       barWorking:
-        "Il tuo Mempal è al lavoro. Le altre impostazioni sono bloccate fino alla fine.",
+        "Il tuo simply è al lavoro. Le altre impostazioni sono bloccate fino alla fine.",
     },
   },
   steps: {
@@ -352,60 +352,60 @@ export const it: Messages = {
     statData: "I tuoi dati, il tuo account",
   },
   welcome: {
-    title: "Configura il tuo Mempal",
+    title: "Configura il tuo simply",
     lede:
       "Una memoria privata per le app AI che scegli. " +
       "Si trova in un account Cloudflare che controlli.",
-    getStarted: "Crea un nuovo Mempal",
-    alreadyHave: "Collega un Mempal che ho già",
+    getStarted: "Crea un nuovo simply",
+    alreadyHave: "Collega un simply che ho già",
     footnote: "Gratuito per iniziare · I tuoi dati restano nell'account Cloudflare che scegli",
   },
   audience: {
     title: "Lo userai da solo o con un team?",
     lede:
-      "Scegli come prevedi di usare questo nuovo Mempal. Se sei stato invitato nel team di qualcun altro, torna indietro e scegli 'Collega un Mempal che ho già'.",
+      "Scegli come prevedi di usare questo nuovo simply. Se sei stato invitato nel team di qualcun altro, torna indietro e scegli 'Collega un simply che ho già'.",
     justMe: "Solo per me",
-    aTeam: "Crea un Mempal di team",
-    existingTitle: "Userai questo Mempal con un team?",
+    aTeam: "Crea un simply di team",
+    existingTitle: "Userai questo simply con un team?",
     existingLede:
-      "Puoi rendere questo un Mempal di team. Ogni persona ha ricordi privati e può scegliere cosa condividere con il team. Se scegli un team, potrai invitare persone in seguito dalla dashboard.",
+      "Puoi rendere questo un simply di team. Ogni persona ha ricordi privati e può scegliere cosa condividere con il team. Se scegli un team, potrai invitare persone in seguito dalla dashboard.",
     existingFootnote:
       "Questa scelta diventa permanente quando qualcuno entra nel team. I tuoi ricordi personali esistenti restano privati.",
     footnote:
-      "In un Mempal di team, ogni persona ha il proprio accesso e ricordi privati. Le persone scelgono quali ricordi condividere con il team.",
+      "In un simply di team, ogni persona ha il proprio accesso e ricordi privati. Le persone scelgono quali ricordi condividere con il team.",
     ownerNote:
       "Chi possiede l'account Cloudflare può tecnicamente aprire il database e leggere tutto ciò che contiene, compresi i ricordi privati.",
   },
   connectExisting: {
-    title: "Collegati a un Mempal",
+    title: "Collegati a un simply",
     lede:
-      "Incolla l'indirizzo web del Mempal, poi inserisci la sua password oppure il token di accesso del team presente nel tuo invito. Il collegamento salva l'accesso solo su questo computer.",
-    addressPlaceholder: "Indirizzo web del Mempal (incolla il link ricevuto)",
+      "Incolla l'indirizzo web del simply, poi inserisci la sua password oppure il token di accesso del team presente nel tuo invito. Il collegamento salva l'accesso solo su questo computer.",
+    addressPlaceholder: "Indirizzo web del simply (incolla il link ricevuto)",
     passwordPlaceholder: "Password o token di accesso del team",
     connect: "Collega questo computer",
     footnote:
       "Trovi l'indirizzo in Dettagli connessione su un altro computer, oppure nell'email di invito o di conferma.",
     chooseLede:
-      "Scegli come collegarti. Se è il tuo Mempal, possiamo cercarlo nel tuo account Cloudflare. Se sei stato invitato a un team, usa l'indirizzo e il token di accesso del tuo invito.",
-    signInButton: "Trova il mio Mempal in Cloudflare",
-    signInHint: "Usa questa opzione solo per un Mempal nel tuo account Cloudflare.",
+      "Scegli come collegarti. Se è il tuo simply, possiamo cercarlo nel tuo account Cloudflare. Se sei stato invitato a un team, usa l'indirizzo e il token di accesso del tuo invito.",
+    signInButton: "Trova il mio simply in Cloudflare",
+    signInHint: "Usa questa opzione solo per un simply nel tuo account Cloudflare.",
     signInFootnote:
-      "Per un Mempal che hai configurato tu, Cloudflare ci permette di trovarne l'indirizzo. Cloudflare gestisce l'accesso; questa app non vede mai la tua password Cloudflare. Se qualcuno ti ha invitato nel suo team, non ti serve un account Cloudflare: scegli 'Ho un indirizzo o un token di accesso del team'.",
+      "Per un simply che hai configurato tu, Cloudflare ci permette di trovarne l'indirizzo. Cloudflare gestisce l'accesso; questa app non vede mai la tua password Cloudflare. Se qualcuno ti ha invitato nel suo team, non ti serve un account Cloudflare: scegli 'Ho un indirizzo o un token di accesso del team'.",
     manualButton: "Ho un indirizzo o un token di accesso del team",
     accountPickerTitle: "In quale account Cloudflare dobbiamo cercare?",
-    accountPickerLede: "Scegli l'account in cui hai creato il tuo Mempal.",
-    searchingTitle: "Ricerca del tuo Mempal",
+    accountPickerLede: "Scegli l'account in cui hai creato il tuo simply.",
+    searchingTitle: "Ricerca del tuo simply",
     searchingLede: "Cerchiamo in questo account Cloudflare. Può richiedere fino a un minuto.",
-    searchingStep: "Cerchiamo Mempal in questo account",
-    pickTitleOne: "È questo il Mempal a cui vuoi collegarti?",
-    pickTitleMany: "A quale Mempal vuoi collegarti?",
+    searchingStep: "Cerchiamo simply in questo account",
+    pickTitleOne: "È questo il simply a cui vuoi collegarti?",
+    pickTitleMany: "A quale simply vuoi collegarti?",
     pickLedeOne: "Sceglilo per continuare, oppure usa un indirizzo da un altro computer o invito.",
-    pickLedeMany: "Scegli il Mempal a cui vuoi collegarti.",
+    pickLedeMany: "Scegli il simply a cui vuoi collegarti.",
     noneFound:
-      "Non abbiamo trovato un Mempal in quell'account Cloudflare. Potrebbe trovarsi in un altro account, usare un altro indirizzo web oppure appartenere a un team che ti ha invitato. Incolla qui sotto l'indirizzo che hai ricevuto.",
+      "Non abbiamo trovato un simply in quell'account Cloudflare. Potrebbe trovarsi in un altro account, usare un altro indirizzo web oppure appartenere a un team che ti ha invitato. Incolla qui sotto l'indirizzo che hai ricevuto.",
     unlockTitle: "Inserisci i tuoi dati di accesso",
     unlockLede:
-      "Usa la password di questo Mempal oppure il token di accesso del team presente nel tuo invito. Il collegamento salva l'accesso solo su questo computer.",
+      "Usa la password di questo simply oppure il token di accesso del team presente nel tuo invito. Il collegamento salva l'accesso solo su questo computer.",
     lostPassword: "Non ho la mia password",
     memberTokenHelp: "Sono un membro del team. Chiedo all'amministratore un nuovo token",
     memberTokenHelpTitle: "Chiedi al tuo amministratore del team un nuovo token",
@@ -442,13 +442,13 @@ export const it: Messages = {
       "apertura.",
     signInButton: "Accedi e continua",
     signInFootnote:
-      "Il tuo Mempal si trova nel tuo spazio su Cloudflare, quindi " +
+      "Il tuo simply si trova nel tuo spazio su Cloudflare, quindi " +
       "accediamo lì per cambiarla. Non vediamo mai la tua password Cloudflare.",
     waitingLede:
       "Completa l'accesso a Cloudflare nel browser aperto, poi torna qui.",
     blockedTitle: "La password non può essere cambiata adesso",
     blockedBody:
-      "Il tuo Mempal sta ricostruendo il modo in cui legge i tuoi ricordi. " +
+      "Il tuo simply sta ricostruendo il modo in cui legge i tuoi ricordi. " +
       "Cambiare la password nel mezzo può fermare la ricostruzione a metà e far " +
       "sembrare un problema di password una ricostruzione fallita, quindi si " +
       "aspetta che finisca.",
@@ -462,7 +462,7 @@ export const it: Messages = {
     // stesso fatto, e due formulazioni diverse leggerebbero come due situazioni
     // diverse.
     blockedMayBeLive:
-      "Un tentativo precedente è stato inviato al tuo Mempal e non è mai " +
+      "Un tentativo precedente è stato inviato al tuo simply e non è mai " +
       "arrivata conferma, quindi la password qui sotto potrebbe già essere " +
       "quella che funziona. Salvala prima di chiudere questa finestra. " +
       "Riprovare chiarirebbe la situazione, ma è possibile solo quando la " +
@@ -474,11 +474,11 @@ export const it: Messages = {
       "rientri.",
     lostBodySignedIn:
       "Hai già effettuato l'accesso allo spazio Cloudflare in cui si trova il tuo " +
-      "Mempal, ed è quello a decidere chi può entrare. Puoi quindi " +
+      "simply, ed è quello a decidere chi può entrare. Puoi quindi " +
       "impostare subito una nuova password. Tutto ciò che hai salvato resta " +
       "esattamente dov'è.",
     lostBodySignIn:
-      "Il tuo Mempal si trova nel tuo spazio su Cloudflare, ed è quello a " +
+      "Il tuo simply si trova nel tuo spazio su Cloudflare, ed è quello a " +
       "decidere chi può entrare. Accedi lì e potrai impostare una nuova password. " +
       "Tutto ciò che hai salvato resta esattamente dov'è.",
     lostNotice:
@@ -489,12 +489,12 @@ export const it: Messages = {
     pickBrainLedeOne:
       "Imposta una nuova password su questo, oppure torna indietro e scegline un altro.",
     pickBrainLedeMany: "Scegli quello di cui hai perso la password.",
-    addressTitle: "Qual è l'indirizzo del tuo Mempal?",
+    addressTitle: "Qual è l'indirizzo del tuo simply?",
     addressLede:
       "Non l'abbiamo trovato in quello spazio. Inserisci l'indirizzo e " +
       "imposteremo una nuova password: non serve quella attuale.",
     addressLedeManual:
-      "Inserisci l'indirizzo del Mempal a cui vuoi dare una nuova " +
+      "Inserisci l'indirizzo del simply a cui vuoi dare una nuova " +
       "password: non serve quella attuale.",
     pickTitle: "Scegli una nuova password",
     pickLede:
@@ -519,7 +519,7 @@ export const it: Messages = {
     progressTitle: "Cambio della password",
     progressLede: "Ci vogliono fino a un paio di minuti. Lascia aperta questa finestra.",
     stepSend: "Impostazione della nuova password",
-    stepConfirm: "Attesa che il tuo Mempal la accetti",
+    stepConfirm: "Attesa che il tuo simply la accetti",
     stepLocal: "Salvataggio su questo computer",
     doneTitle: "La tua password è stata cambiata",
     doneTitleLost: "Sei di nuovo dentro",
@@ -527,7 +527,7 @@ export const it: Messages = {
       "Questo computer sta già usando la nuova password. I tuoi ricordi, il tuo " +
       "indirizzo e tutto ciò che hai collegato non sono cambiati.",
     doneNeedsHead: "Che cosa chiederà la nuova password",
-    doneNeeds1: "Gli altri tuoi computer, la prossima volta che ci apri Mempal.",
+    doneNeeds1: "Gli altri tuoi computer, la prossima volta che ci apri simply.",
     doneNeeds2:
       "L'estensione del browser e il plugin di Obsidian, su questo computer come " +
       "su qualsiasi altro. Ognuno conserva la propria copia e questa modifica " +
@@ -554,13 +554,13 @@ export const it: Messages = {
     doneHide: "Nascondila",
     failNotSentTitle: "Non è cambiato nulla",
     failNotSentBody:
-      "La nuova password non è mai arrivata al tuo Mempal, quindi la " +
+      "La nuova password non è mai arrivata al tuo simply, quindi la " +
       "vecchia funziona ancora e tutto è rimasto com'era. Riprovare è sicuro.",
     failNotSentLabel: "La password che hai scelto non è in uso",
     failDetail: "Cosa è andato storto: {detail}",
     failUnsureTitle: "La tua nuova password potrebbe essere già attiva",
     failUnsureBody:
-      "La modifica è stata inviata al tuo Mempal, ma non è arrivata " +
+      "La modifica è stata inviata al tuo simply, ma non è arrivata " +
       "conferma in tempo, quindi non possiamo dirti quale password sia in uso. " +
       "Salva quella qui sotto prima di fare qualsiasi altra cosa: potrebbe essere " +
       "quella che funziona adesso.",
@@ -574,15 +574,15 @@ export const it: Messages = {
     failUnsureLeave: "Lascia perdere per ora",
     recheckButton: "Controlla di nuovo",
     recheckConfirmed:
-      "Il tuo Mempal risponde alla nuova password, quindi quella parte è " +
+      "Il tuo simply risponde alla nuova password, quindi quella parte è " +
       "fatta. Questo computer non l'ha ancora salvata: riprova per completare " +
-      "l'operazione, e sul tuo Mempal non cambierà nulla.",
+      "l'operazione, e sul tuo simply non cambierà nulla.",
     recheckUnconfirmed:
-      "Il tuo Mempal non risponde ancora alla nuova password. Forse serve " +
+      "Il tuo simply non risponde ancora alla nuova password. Forse serve " +
       "ancora un momento, oppure la modifica non è arrivata: riprovare chiarisce " +
       "la situazione in entrambi i casi.",
     recheckUnreachable:
-      "Non siamo riusciti a raggiungere il tuo Mempal per chiederglielo, " +
+      "Non siamo riusciti a raggiungere il tuo simply per chiederglielo, " +
       "quindi questo non chiarisce nulla in un senso o nell'altro: la modifica " +
       "potrebbe essere comunque passata. Controlla di nuovo tra un momento, " +
       "oppure passa direttamente a riprovare il cambio.",
@@ -590,15 +590,15 @@ export const it: Messages = {
     failLocalTitlePartial:
       "La password è stata cambiata, ma su questo computer qualcosa ha ancora la vecchia",
     failLocalBody:
-      "Il tuo Mempal sta usando la nuova password. Questo computer non è " +
-      "riuscito a memorizzarla, quindi non potrà aprire il tuo Mempal " +
+      "Il tuo simply sta usando la nuova password. Questo computer non è " +
+      "riuscito a memorizzarla, quindi non potrà aprire il tuo simply " +
       "finché non ti ricolleghi con quella nuova: salvala ora, se non l'hai già " +
       "fatto.",
     failLocalCli:
       "Il comando brain nel terminale usa ancora la vecchia password. Esegui " +
       "brain setup per puntarlo a quella nuova.",
     failLocalDashboard:
-      "La finestra di Mempal già aperta usa ancora la vecchia password. " +
+      "La finestra di simply già aperta usa ancora la vecchia password. " +
       "Chiudila e riaprila.",
     failLocalReconnect: "Ricollega questo computer",
     leaveWarn:
@@ -610,13 +610,13 @@ export const it: Messages = {
   passwordChangedElsewhere: {
     title: "La tua password è stata cambiata su un altro computer",
     lede:
-      "Il tuo Mempal ha una nuova password, quindi quella salvata su questo " +
+      "Il tuo simply ha una nuova password, quindi quella salvata su questo " +
       "computer non lo apre più. Non è andato perso nulla e non è stato " +
       "cancellato nulla: a questo computer serve solo quella nuova.",
     body:
       "La trovi dove l'hai salvata quando l'hai cambiata. È lo stesso Second " +
       "Brain, allo stesso indirizzo.",
-    findAgain: "Trova un Mempal diverso",
+    findAgain: "Trova un simply diverso",
     findAgainHint:
       "Accede a Cloudflare e lo cerca, nel caso tu stia collegando un Second " +
       "Brain diverso.",
@@ -630,25 +630,25 @@ export const it: Messages = {
   cloudflare: {
     title: "Crea o collega il tuo account Cloudflare",
     lede:
-      "Cloudflare ospiterà questo nuovo Mempal in un account che controlli. Accedi a un account Cloudflare esistente oppure creane uno gratuito nella finestra del browser che si apre.",
-    signIn: "Apri Cloudflare per creare il mio Mempal",
+      "Cloudflare ospiterà questo nuovo simply in un account che controlli. Accedi a un account Cloudflare esistente oppure creane uno gratuito nella finestra del browser che si apre.",
+    signIn: "Apri Cloudflare per creare il mio simply",
     footnote: "Cloudflare gestisce l'accesso. Questa app non vede mai la tua password Cloudflare.",
     waitingTitle: "Completa l'accesso nel browser",
     waitingLede:
       "Completa l'accesso o la creazione dell'account nella finestra del browser. Quando hai finito, torna qui.",
     watchingSignIn: "In attesa del completamento dell'accesso a Cloudflare",
     pickerTitle: "Scegli un account Cloudflare",
-    pickerLede: "Scegli l'account che possiederà e ospiterà questo Mempal.",
+    pickerLede: "Scegli l'account che possiederà e ospiterà questo simply.",
   },
   guard: {
-    existingBrainTitle: "Abbiamo trovato il tuo Mempal esistente",
+    existingBrainTitle: "Abbiamo trovato il tuo simply esistente",
     existingBrainConnect: "Collegati",
     conflictTitle: "Questo nome è già in uso",
     conflictChooseAnother: "Scegli un altro account",
   },
   progress: {
-    title: "Creazione del Mempal",
-    lede: "Di solito richiede qualche minuto. Tieni aperta questa finestra mentre creiamo il tuo Mempal; ti mostreremo ogni passaggio quando termina.",
+    title: "Creazione del simply",
+    lede: "Di solito richiede qualche minuto. Tieni aperta questa finestra mentre creiamo il tuo simply; ti mostreremo ogni passaggio quando termina.",
     stepSpace: "Preparazione dell'account Cloudflare",
     stepMemory: "Creazione dello spazio di memoria sicuro",
     stepRecall: "Preparazione della ricerca delle tue memorie",
@@ -659,35 +659,35 @@ export const it: Messages = {
   },
   tools: {
     title: "Collega app AI",
-    lede: "Collega ora le app AI che usi, oppure salta questo passaggio e aggiungile più tardi. Ogni app collegata può usare lo stesso Mempal.",
+    lede: "Collega ora le app AI che usi, oppure salta questo passaggio e aggiungile più tardi. Ogni app collegata può usare lo stesso simply.",
     autoSetup: "Aggiunge automaticamente all'app i dettagli di connessione di questo computer.",
     notOnComputer: "Non installato su questo computer. Puoi collegarlo più tardi da Connessioni.",
-    doneRestart: "Fatto. Riavvia lo strumento per usare il Mempal.",
-    cliSub: "Facoltativo: permette a script e strumenti per sviluppatori su questo computer di usare il tuo Mempal.",
+    doneRestart: "Fatto. Riavvia lo strumento per usare il simply.",
+    cliSub: "Facoltativo: permette a script e strumenti per sviluppatori su questo computer di usare il tuo simply.",
     setupCli: "Configura CLI",
     settingUp: "Configurazione…",
     cliDone: "Fatto. È installata e pronta da usare.",
     cliOtherBrain:
-      "La CLI di Mempal su questo computer è configurata per un altro Mempal ({host}). Vuoi passare a questo?",
-    cliOtherBrainHooks: "Anche il salvataggio automatico delle sessioni su questo computer userà questo Mempal.",
+      "La CLI di simply su questo computer è configurata per un altro simply ({host}). Vuoi passare a questo?",
+    cliOtherBrainHooks: "Anche il salvataggio automatico delle sessioni su questo computer userà questo simply.",
     cliSwitch: "Passa a questo",
     cliKeep: "Mantieni quello attuale",
-    cliKept: "Lasciato com'era. La CLI usa ancora l'altro Mempal.",
+    cliKept: "Lasciato com'era. La CLI usa ancora l'altro simply.",
     installing: "Installazione…",
     installed: "Installato ✓",
     cliDoneHere:
-      "Fatto. È installata nella cartella dell'app Mempal: {location}. Nient'altro su questo computer è stato modificato.",
+      "Fatto. È installata nella cartella dell'app simply: {location}. Nient'altro su questo computer è stato modificato.",
     cliInstalling: "Installazione in corso… può volerci un minuto.",
     cliOffline:
       "I dettagli di connessione sono stati salvati, ma il download non è terminato. Controlla la connessione a internet e riprova.",
     cliNeedsMac:
-      "I dettagli di connessione sono stati salvati. Per installarla serve macOS 13.5 o successivo, quindi non è stata installata su questo Mac. Il tuo Mempal funziona comunque nell'app.",
+      "I dettagli di connessione sono stati salvati. Per installarla serve macOS 13.5 o successivo, quindi non è stata installata su questo Mac. Il tuo simply funziona comunque nell'app.",
     cliNeedsLinux:
-      "I dettagli di connessione sono stati salvati. Per installarla serve una versione di Linux più recente di quella di questo computer, quindi non è stata installata. Il tuo Mempal funziona comunque nell'app.",
+      "I dettagli di connessione sono stati salvati. Per installarla serve una versione di Linux più recente di quella di questo computer, quindi non è stata installata. Il tuo simply funziona comunque nell'app.",
     cliCantRun:
-      "I dettagli di connessione sono stati salvati. Non può funzionare su questo computer, quindi non è stata installata. Il tuo Mempal funziona comunque nell'app.",
+      "I dettagli di connessione sono stati salvati. Non può funzionare su questo computer, quindi non è stata installata. Il tuo simply funziona comunque nell'app.",
     cliFailed:
-      "I dettagli di connessione sono stati salvati, ma questa volta non è stato possibile installarla. Il tuo Mempal funziona comunque nell'app. Riprova.",
+      "I dettagli di connessione sono stati salvati, ma questa volta non è stato possibile installarla. Il tuo simply funziona comunque nell'app. Riprova.",
     notAvailable: "Non disponibile",
     pasteInSettings: "Copia il link e incollalo nei connettori nelle impostazioni.",
     claudeCode: "Claude Code",
@@ -697,7 +697,7 @@ export const it: Messages = {
     opencode: "OpenCode",
     saveSessions: "Salva automaticamente le mie sessioni",
     saveSessionsHint:
-      "Quando colleghi un'app qui sotto, all'inizio di ogni sessione recupera dal tuo Mempal quello che le serve e alla fine salva un breve riepilogo. In questo modo il testo delle tue conversazioni viene inviato al tuo Mempal.",
+      "Quando colleghi un'app qui sotto, all'inizio di ogni sessione recupera dal tuo simply quello che le serve e alla fine salva un breve riepilogo. In questo modo il testo delle tue conversazioni viene inviato al tuo simply.",
     saveSessionsDownload: "La prima volta, Collega scarica un componente necessario, una volta sola (circa {mb} MB).",
     saveSessionsNeedsMac: "Il salvataggio automatico delle sessioni richiede macOS 13.5 o successivo, quindi su questo Mac è disattivato. Tutto il resto funziona.",
     saveSessionsNeedsLinux: "Il salvataggio automatico delle sessioni richiede una versione di Linux più recente di quella di questo computer, quindi è disattivato. Tutto il resto funziona.",
@@ -717,26 +717,26 @@ export const it: Messages = {
     hooksNeedsAttention:
       "Collegato. Il salvataggio automatico non è stato attivato: uno dei file di impostazioni di questo strumento contiene qualcosa che l'app non può modificare in sicurezza, quindi è rimasto esattamente com'era. Tutto il resto funziona.",
     hooksOtherBrain:
-      "Collegato. Il salvataggio automatico non è stato attivato: questo computer salva già le sessioni in un altro Mempal, e quell'impostazione è rimasta com'era. Per usare invece questo Mempal, fai clic su Configura CLI nella riga Mempal CLI, scegli Passa a questo, poi fai di nuovo clic su Collega qui.",
+      "Collegato. Il salvataggio automatico non è stato attivato: questo computer salva già le sessioni in un altro simply, e quell'impostazione è rimasta com'era. Per usare invece questo simply, fai clic su Configura CLI nella riga simply CLI, scegli Passa a questo, poi fai di nuovo clic su Collega qui.",
     connectAgain: "Collega di nuovo",
-    cliTitle: "Mempal CLI",
+    cliTitle: "simply CLI",
     chatgpt: "ChatGPT",
     claudeWeb: "Claude (web e desktop)",
   },
   details: {
     title: "Connessioni",
     lede:
-      "Da qui colleghi le cose al tuo Mempal. " +
+      "Da qui colleghi le cose al tuo simply. " +
       "Le memorie vivono nella dashboard, che si apre in una finestra dedicata.",
     notSetupTitle: "Non ancora configurato",
-    notSetupLede: "Prima completa la creazione o il collegamento del tuo Mempal. I dettagli di connessione appariranno qui al termine della configurazione.",
-    addressLabel: "Indirizzo del Mempal",
+    notSetupLede: "Prima completa la creazione o il collegamento del tuo simply. I dettagli di connessione appariranno qui al termine della configurazione.",
+    addressLabel: "Indirizzo del simply",
     addressDesc: "La dashboard web privata e dove collegi nuovi strumenti. Salvalo.",
     mcpLabel: "Link di connessione (per strumenti AI)",
     mcpDesc: "Incollalo in qualsiasi strumento AI che supporta i connettori.",
     passwordLabel: "La tua password",
     passwordDesc:
-      "È la chiave del tuo Mempal. Qui non viene mostrata, ma questo " +
+      "È la chiave del tuo simply. Qui non viene mostrata, ma questo " +
       "computer ne conserva una copia: nel suo archivio sicuro e, se hai " +
       "configurato il comando brain, nel file di impostazioni di quel comando. " +
       "Cloudflare invece non può rileggerla in alcun modo. Se ne vuoi una " +
@@ -781,7 +781,7 @@ export const it: Messages = {
     navTools: "Strumenti AI",
     navIntegrations: "Integrazioni",
     navComputer: "Questo computer",
-    updateLabel: "È disponibile un nuovo Mempal ({version})",
+    updateLabel: "È disponibile un nuovo simply ({version})",
     updateDesc:
       "Aggiorna per le ultime novità. Memorie, password e strumenti collegati restano.",
     updateDescOther:
@@ -795,19 +795,19 @@ export const it: Messages = {
       "Cloudflare in cui il brain è stato creato. Se non è il tuo, si ferma e " +
       "te lo dice. Basta un aggiornamento perché il brain sappia rispondere, e " +
       "questa nota sparisce.",
-    updateButton: "Aggiorna il Mempal",
-    allSetTitle: "Il tuo Mempal è pronto",
+    updateButton: "Aggiorna il simply",
+    allSetTitle: "Il tuo simply è pronto",
     allSetLede: "Salva questi due link se prevedi di collegare altri dispositivi o app AI. Li potrai trovare anche più tardi in questa app, in Connessioni.",
     allSetTeamLede:
       "Salva questi due link, poi invita il tuo team dalla dashboard. Ogni persona riceve il proprio token di accesso.",
-    teamCardLabel: "Il Mempal del tuo team",
+    teamCardLabel: "Il simply del tuo team",
     teamCardBody:
       "Hai configurato questo team. Apri la dashboard e scegli Team per invitare persone. Ognuna riceve un token di accesso separato. I loro ricordi privati restano privati; i ricordi che scelgono di condividere sono visibili al team.",
     teamCardBodyAdmin:
-      "Puoi invitare persone dalla sezione Team della dashboard. Solo la persona che ha originariamente configurato questo Mempal può cambiarne la password, perché si trova nel suo account Cloudflare.",
+      "Puoi invitare persone dalla sezione Team della dashboard. Solo la persona che ha originariamente configurato questo simply può cambiarne la password, perché si trova nel suo account Cloudflare.",
     teamCardBodyMember:
       "Sei collegato come membro del team. I tuoi ricordi personali restano privati. I ricordi che scegli di condividere possono essere trovati da tutte le persone del team. Se questo token smette di funzionare, chiedi a un amministratore del team di emetterne uno nuovo.",
-    openDashboard: "Apri la dashboard del mio Mempal",
+    openDashboard: "Apri la dashboard del mio simply",
     starOnGitHub: "Metti una stella su GitHub",
   },
   integrations: {
@@ -815,7 +815,7 @@ export const it: Messages = {
     extensionSub: "Salva pagine e evidenziazioni. Inserisci indirizzo e password nella configurazione.",
     getExtension: "Ottieni l'estensione",
     obsidianTitle: "Sincronizzazione Obsidian",
-    obsidianSub: "Allinea il vault Obsidian con il Mempal.",
+    obsidianSub: "Allinea il vault Obsidian con il simply.",
     openObsidian: "Apri in Obsidian",
     getPlugin: "Ottieni il plugin",
     connectedPlain: "Collegato.",
@@ -836,26 +836,26 @@ export const it: Messages = {
     confirm: "Sì, esci",
     keep: "Resta connesso",
     desc:
-      "Puoi ricollegarti con l'indirizzo e la password oppure, per un Mempal di team, con il token di accesso che ti è stato fornito.",
+      "Puoi ricollegarti con l'indirizzo e la password oppure, per un simply di team, con il token di accesso che ti è stato fornito.",
   },
   workerUpdate: {
-    title: "Aggiorna il Mempal",
+    title: "Aggiorna il simply",
     ledeWithVersion:
       "È disponibile una nuova versione ({version}). " +
       "I tuoi ricordi, la password e gli strumenti collegati restano. Nulla viene resettato.",
     ledeGeneric:
-      "È disponibile una nuova versione del Mempal. " +
+      "È disponibile una nuova versione del simply. " +
       "I tuoi ricordi, la password e gli strumenti collegati restano. Nulla viene resettato.",
     notice: "Accederai a Cloudflare una volta per autorizzare l'aggiornamento. Circa un minuto.",
     signInUpdate: "Accedi e aggiorna",
     waitingLede:
       "Completa l'accesso a Cloudflare nel browser aperto, poi torna qui.",
-    updatingTitle: "Aggiornamento del Mempal",
+    updatingTitle: "Aggiornamento del simply",
     updatingLede: "Di solito ci vuole un minuto. Tieni aperta questa finestra mentre l'aggiornamento termina.",
     stepMemory: "Aggiornamento deposito memorie",
     stepRecall: "Aggiornamento richiamo intelligente",
     stepFinish: "Completamento",
-    doneTitle: "Mempal aggiornato",
+    doneTitle: "simply aggiornato",
     doneLede:
       "Tutto è all'ultima versione. I tuoi ricordi, la password e gli strumenti collegati non sono cambiati.",
     whatsNew: {
@@ -867,8 +867,8 @@ export const it: Messages = {
     doneMajorLine: "I ricordi dimenticati restano ora nel cestino per {days} giorni, e le modifiche si possono annullare da ora in poi.",
   },
   email: {
-    subject: "Dettagli del tuo Mempal",
-    bodyAddress: "Indirizzo Mempal (dashboard privata):",
+    subject: "Dettagli del tuo simply",
+    bodyAddress: "Indirizzo simply (dashboard privata):",
     bodyMcp: "Link di connessione (incolla negli strumenti AI con connettori):",
   },
   mascot: {

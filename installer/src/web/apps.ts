@@ -43,41 +43,43 @@ export interface WaitingApp extends Listed {
   reason: string;
 }
 
-/** The name the connection gets inside each app. Commands use it in lower case. */
-const NAME = "Mempal";
+/** The name the connection gets inside each app. Commands use the server id, which existing installs already have. */
+const NAME = "simply";
 const SERVER = "mempal";
+/** Coding tools list the connection under its server id, so their test message names both. */
+const IN_CODE = `${NAME} (the “${SERVER}” server)`;
 
 const CHATGPT_PLUGINS = "https://chatgpt.com/plugins";
 const CLAUDE_CONNECTORS = "https://claude.ai/customize/connectors";
 
 const copyLink = (link: string): Step => ({
-  text: "Copy your Mempal link.",
+  text: "Copy your simply link.",
   action: { kind: "copy", label: "Copy link", text: link },
 });
 
 // Mempal's own page (src/oauth/pages.ts), so its words are ours to quote.
 const SIGN_IN: Step = {
-  text: "Mempal's sign-in page opens. Type your Mempal password there and select **Connect**.",
-  note: "The box says “Bearer token”. That is the password you chose for Mempal. If you joined someone's team, use your team sign-in token.",
+  text: "simply's sign-in page opens. Type your simply password there and select **Connect**.",
+  note: "The box says “Bearer token”. That is the password you chose for simply. If you joined someone's team, use your team sign-in token.",
 };
 
 /** Asks for the ID because only a real call to Mempal returns one (src/mcp/server.ts). */
-const tryIt = (app: string, where: string): Step => ({
+const tryIt = (app: string, where: string, connection = NAME): Step => ({
   text: `Copy this message, then send it ${where}.`,
-  note: "If the app asks for permission to use Mempal, allow it.",
+  note: "If the app asks for permission to use simply, allow it.",
   action: {
     kind: "copy",
     label: "Copy message",
-    text: `Use Mempal to remember this: "${app} is connected to my Mempal." Then read that memory back from Mempal and show me its text and its ID.`,
+    text: `Use ${connection} to remember this: "${app} is connected to my simply memory." Then read that memory back from simply and show me its text and its ID.`,
   },
 });
 
 /** What the person pastes into an agent that has no documented screen for adding a link. */
 export const chatPrompt = (link: string): string =>
   [
-    `Connect to my Mempal, my private memory, and use it as shared memory from now on. It is a remote MCP server (Streamable HTTP): ${link}`,
+    `Connect to simply, my private memory, and use it as shared memory from now on. It is a remote MCP server (Streamable HTTP): ${link}`,
     `If you can add an MCP server yourself, add it with OAuth sign-in. Otherwise connect directly over HTTP: read the server's OAuth metadata at ${new URL("/.well-known/oauth-authorization-server", link).href}, register a client with redirect http://localhost:8976/callback, use PKCE S256, and send me the sign-in link. I will sign in in my browser. If the page then fails to load, I will paste its full address here so you can take the code from it and finish.`,
-    "Never ask me for my Mempal password. Store the tokens privately and refresh them when they expire.",
+    "Never ask me for my simply password. Store the tokens privately and refresh them when they expire.",
     "Then list the tools, save one short test memory, read it back, and tell me whether it worked. If you cannot make this connection, say so plainly.",
   ].join("\n\n");
 
@@ -90,7 +92,7 @@ const chatSteps = (app: string) => (link: string): Step[] => [
     action: { kind: "copy", label: "Copy text", text: chatPrompt(link) },
   },
   {
-    text: `Open the sign-in link ${app} sends you. Mempal's sign-in page opens. Type your Mempal password there and select **Connect**.`,
+    text: `Open the sign-in link ${app} sends you. simply's sign-in page opens. Type your simply password there and select **Connect**.`,
     note: `Never type your password in the chat. ${SIGN_IN.note}`,
   },
   {
@@ -143,7 +145,7 @@ export const PERSONAL_AGENTS: ReadyApp[] = [
     name: "Dots",
     status: "ready",
     sources: ["https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs", ...CHATGPT_SOURCES],
-    before: `Dots use the plugins in your ChatGPT account, so you add Mempal in ChatGPT. ${CHATGPT_BEFORE}`,
+    before: `Dots use the plugins in your ChatGPT account, so you add simply in ChatGPT. ${CHATGPT_BEFORE}`,
     steps: (link) => [...chatGptSteps(link), tryIt("Dots", "to your dot")],
     shares: { app: "ChatGPT", because: "Dots and ChatGPT share the same plugins." },
   },
@@ -170,7 +172,7 @@ export const PERSONAL_AGENTS: ReadyApp[] = [
     name: "Claude Duet",
     status: "ready",
     sources: ["https://support.claude.com/en/articles/17631495-get-started-with-claude-duet", ...CLAUDE_SOURCES],
-    before: `Claude Duet uses the connectors in your Claude account, so you add Mempal in Claude. ${CLAUDE_BEFORE}`,
+    before: `Claude Duet uses the connectors in your Claude account, so you add simply in Claude. ${CLAUDE_BEFORE}`,
     steps: (link) => [...claudeSteps(link), tryIt("Claude Duet", "to Claude Duet")],
     shares: { app: "Claude", because: "Claude Duet uses the connectors you set up in Claude." },
   },
@@ -247,11 +249,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     sources: ["https://code.claude.com/docs/en/mcp"],
     steps: (link) => [
       // User scope, or it would only work in the folder the command ran in.
-      command("Copy the command that adds Mempal.", `claude mcp add --transport http ${SERVER} --scope user "${link}"`),
+      command("Copy the command that adds simply.", `claude mcp add --transport http ${SERVER} --scope user "${link}"`),
       { text: PASTE },
       command("Copy the command that signs you in, and run it the same way.", `claude mcp login ${SERVER}`),
       SIGN_IN,
-      tryIt("Claude Code", "in a new Claude Code session"),
+      tryIt("Claude Code", "in a new Claude Code session", IN_CODE),
     ],
   },
   {
@@ -259,11 +261,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     status: "ready",
     sources: ["https://developers.openai.com/codex/mcp"],
     steps: (link) => [
-      command("Copy the command that adds Mempal.", `codex mcp add ${SERVER} --url "${link}"`),
+      command("Copy the command that adds simply.", `codex mcp add ${SERVER} --url "${link}"`),
       { text: PASTE },
       command("If no sign-in page opened, copy this command and run it the same way.", `codex mcp login ${SERVER}`),
       SIGN_IN,
-      tryIt("Codex", "in a new Codex session"),
+      tryIt("Codex", "in a new Codex session", IN_CODE),
     ],
   },
   {
@@ -271,12 +273,12 @@ export const CODING_TOOLS: ReadyApp[] = [
     status: "ready",
     sources: ["https://cursor.com/docs/mcp"],
     steps: (link) => [
-      { text: "Copy the settings for Mempal.", action: settings(link) },
+      { text: "Copy the settings for simply.", action: settings(link) },
       { text: "Open the file **~/.cursor/mcp.json**, paste the settings and save.", note: `Create the file if it isn't there. ${MERGE}` },
       // The page says servers are managed in Customize, not what the sign-in button is called.
       { text: `In Cursor, open **Customize** in the sidebar, find ${SERVER} and sign in.` },
       SIGN_IN,
-      tryIt("Cursor", "in a new Cursor chat"),
+      tryIt("Cursor", "in a new Cursor chat", IN_CODE),
     ],
   },
   {
@@ -284,12 +286,12 @@ export const CODING_TOOLS: ReadyApp[] = [
     status: "ready",
     sources: ["https://docs.devin.ai/desktop/cascade/mcp"],
     steps: (link) => [
-      { text: "Copy the settings for Mempal.", action: settings(link) },
+      { text: "Copy the settings for simply.", action: settings(link) },
       { text: "Open the file **~/.config/devin/mcp_config.json**, paste the settings and save.", note: `Create the file if it isn't there. ${MERGE}` },
       { text: `In Devin, open **Customize**, then **MCPs**, and find ${SERVER} under **This computer**.` },
       { text: "If it shows **Needs authentication**, click **Authenticate**." },
       SIGN_IN,
-      tryIt("Devin", "in a new Devin session"),
+      tryIt("Devin", "in a new Devin session", IN_CODE),
     ],
   },
   {
@@ -297,11 +299,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     status: "ready",
     sources: ["https://opencode.ai/docs/mcp-servers/"],
     steps: (link) => [
-      command("Copy the command that adds Mempal.", `opencode mcp add ${SERVER} --global --url "${link}"`),
+      command("Copy the command that adds simply.", `opencode mcp add ${SERVER} --global --url "${link}"`),
       { text: PASTE },
       command("Copy the command that signs you in, and run it the same way.", `opencode mcp auth ${SERVER}`),
       SIGN_IN,
-      tryIt("OpenCode", "in a new OpenCode session"),
+      tryIt("OpenCode", "in a new OpenCode session", IN_CODE),
     ],
   },
 ];

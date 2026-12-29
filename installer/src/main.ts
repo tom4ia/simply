@@ -273,7 +273,7 @@ function show(...nodes: (Node | string)[]) {
 }
 
 function brand(): HTMLElement {
-  return h("div", { class: "brand" }, [h("img", { src: IS_WEB ? "/logo.svg" : "/brain.png", alt: "" })]);
+  return h("div", { class: "brand" }, [IS_WEB ? h("img", { src: "/lockup.svg", alt: "simply" }) : h("img", { src: "/brain.png", alt: "" })]);
 }
 
 function welcomeScreen() {
@@ -748,8 +748,8 @@ function brainPickerScreen(found: DiscoveredBrain[]) {
  * would otherwise appear on a field the user simply hasn't filled in yet.
  */
 const WRONG_CREDENTIAL_ERROR_TEXT: Record<"en" | "it", string> = {
-  en: "That password or team sign-in token does not work for this Mempal. Check the invitation or password and try again.",
-  it: "Questa password o questo token di accesso del team non funziona per questo Mempal. Controlla l'invito o la password e riprova.",
+  en: "That password or team sign-in token does not work for this simply memory. Check the invitation or password and try again.",
+  it: "Questa password o questo token di accesso del team non funziona per questo simply. Controlla l'invito o la password e riprova.",
 };
 
 function isCredentialError(errorMsg: string | undefined): boolean {

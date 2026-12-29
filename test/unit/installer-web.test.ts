@@ -89,7 +89,7 @@ describe("the apps in the Tools step", () => {
     const text = chatPrompt(LINK);
     expect(text).toContain(`(Streamable HTTP): ${LINK}\n`);
     expect(text).toContain("at https://mempal.sample.workers.dev/.well-known/oauth-authorization-server,");
-    expect(text).toContain("Never ask me for my Mempal password.");
+    expect(text).toContain("Never ask me for my simply password.");
     for (const name of ["Pana", "Muse"]) {
       const [first, signIn] = ready.find((a) => a.name === name)!.steps(LINK);
       expect(first.action, name).toEqual({ kind: "copy", label: "Copy text", text });
@@ -104,7 +104,7 @@ describe("the apps in the Tools step", () => {
       expect(first?.kind === "copy" && first.text, app.name).toContain(LINK);
       expect(steps.filter((s) => s.text.includes("sign-in page opens")), app.name).toHaveLength(1);
       const last = steps.at(-1)!.action;
-      expect(last?.kind === "copy" && last.text, app.name).toMatch(/^Use Mempal to remember this: .* and its ID\.$/);
+      expect(last?.kind === "copy" && last.text, app.name).toMatch(/^Use simply (\(the “mempal” server\) )?to remember this: .* and its ID\.$/);
     }
   });
 

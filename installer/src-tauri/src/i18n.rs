@@ -193,24 +193,24 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
         (Locale::En, Key::MenuSettings) => "Advanced Settings…",
         (Locale::En, Key::WindowSettings) => "Advanced Settings",
         (Locale::En, Key::SettingsButtonLabel) => "Advanced Settings",
-        (Locale::En, Key::SettingsButtonTooltip) => "Tune how your Mempal remembers and recalls",
+        (Locale::En, Key::SettingsButtonTooltip) => "Tune how your simply memory remembers and recalls",
         (Locale::En, Key::ErrorBrainNeedsUpdateForSettings) => {
-            "This Mempal needs an update before settings are available. If you set it up, open Connections and update it. Otherwise, ask the person who set it up."
+            "This simply memory needs an update before settings are available. If you set it up, open Connections and update it. Otherwise, ask the person who set it up."
         }
-        (Locale::En, Key::TrayOpen) => "Open Mempal",
+        (Locale::En, Key::TrayOpen) => "Open simply",
         (Locale::En, Key::TrayQuit) => "Quit",
         (Locale::En, Key::CreditsCreatedBy) => "Created by",
         (Locale::En, Key::CreditsMaintainersLabel) => "Maintainers:",
         (Locale::En, Key::OAuthSuccessTitle) => "You&rsquo;re signed in ✓",
         (Locale::En, Key::OAuthSuccessBody) =>
-            "You can close this tab and return to the Mempal app.",
+            "You can close this tab and return to the simply app.",
         (Locale::En, Key::OAuthDeniedTitle) => "Sign-in cancelled",
         (Locale::En, Key::OAuthDeniedBody) =>
-            "You can close this tab. Head back to the Mempal app to try again.",
+            "You can close this tab. Head back to the simply app to try again.",
         // Dialogs — EN
         (Locale::En, Key::LogoutTitle) => "Log out",
         (Locale::En, Key::LogoutMessage) => {
-            "Log out of this computer?\n\nYour Mempal and all its memories stay safe. \
+            "Log out of this computer?\n\nYour simply memory and all its memories stay safe. \
              You can reconnect anytime with your address and password."
         }
         (Locale::En, Key::LogoutConfirm) => "Log out",
@@ -218,7 +218,7 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
         (Locale::En, Key::NotionSyncTitle) => "Notion sync",
         (Locale::En, Key::AppUpdateUpToDateTitle) => "You're up to date",
         (Locale::En, Key::AppUpdateUpToDateMessage) => {
-            "You have the latest version of Mempal."
+            "You have the latest version of simply."
         }
         (Locale::En, Key::AppUpdateCheckFailedTitle) => "Couldn't check for updates",
         (Locale::En, Key::AppUpdateCheckFailedMessage) => {
@@ -226,7 +226,7 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
         }
         (Locale::En, Key::AppUpdateAvailableTitle) => "Update available",
         (Locale::En, Key::AppUpdateAvailableMessage) => {
-            "Mempal {version} is available.\n\nUpdate now? The app will download it and restart."
+            "simply {version} is available.\n\nUpdate now? The app will download it and restart."
         }
         (Locale::En, Key::AppUpdateWhatsNew) => "\n\nWhat's new:\n",
         (Locale::En, Key::AppUpdateNow) => "Update now",
@@ -235,16 +235,16 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
         (Locale::En, Key::AppUpdateFailedMessage) => {
             "Something went wrong installing the update. Your app is unchanged — please try again later."
         }
-        (Locale::En, Key::WorkerUpdateTitle) => "Update your Mempal",
+        (Locale::En, Key::WorkerUpdateTitle) => "Update your simply memory",
         (Locale::En, Key::WorkerUpdateMessage) => {
-            "A newer version of your Mempal is available (version {version}).\n\n\
+            "A newer version of your simply memory is available (version {version}).\n\n\
              Update now? You'll sign in to Cloudflare once. Your memories, password, \
              and connected tools are kept."
         }
-        (Locale::En, Key::OpenDashboardFailed) => "We couldn't open the Mempal dashboard. Try 'Open my Mempal dashboard' again. If it still won't open, restart the app.",
-        (Locale::En, Key::OpenDashboardNotSetup) => "Setup is not finished yet. Return to the Mempal app and complete setup.",
+        (Locale::En, Key::OpenDashboardFailed) => "We couldn't open the simply dashboard. Try 'Open my simply dashboard' again. If it still won't open, restart the app.",
+        (Locale::En, Key::OpenDashboardNotSetup) => "Setup is not finished yet. Return to the simply app and complete setup.",
         // Window / injected UI — EN
-        (Locale::En, Key::WindowSecondBrain) => "Mempal",
+        (Locale::En, Key::WindowSecondBrain) => "simply",
         (Locale::En, Key::WindowConnections) => "Connections",
         (Locale::En, Key::ConnectionsButtonLabel) => "Connections",
         (Locale::En, Key::ConnectionsButtonTooltip) => {
@@ -254,23 +254,23 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
         (Locale::En, Key::ErrorBadUrl) => {
             "That doesn't look like a complete web address. Paste the full address from your other computer or team invitation."
         }
-        (Locale::En, Key::ErrorEmptyPassword) => "Enter the Mempal password or the team sign-in token from your invitation.",
+        (Locale::En, Key::ErrorEmptyPassword) => "Enter the simply password or the team sign-in token from your invitation.",
         (Locale::En, Key::ErrorWrongPassword) => {
-            "That password or team sign-in token does not work for this Mempal. Check the invitation or password and try again."
+            "That password or team sign-in token does not work for this simply memory. Check the invitation or password and try again."
         }
         (Locale::En, Key::ErrorNotABrain) => {
-            "We couldn't find a Mempal at that address. Check the link in your invitation or Connection details, then try again."
+            "We couldn't find a simply memory at that address. Check the link in your invitation or Connection details, then try again."
         }
         (Locale::En, Key::ErrorCantReach) => {
             "We couldn't reach that address. Check it and your internet connection, then try again."
         }
-        (Locale::En, Key::ErrorSetupNotFinished) => "Setup is not finished yet. Return to the Mempal app and complete setup.",
+        (Locale::En, Key::ErrorSetupNotFinished) => "Setup is not finished yet. Return to the simply app and complete setup.",
         (Locale::En, Key::ErrorPasswordTooShort) => "Your password needs at least {min} characters.",
         (Locale::En, Key::ErrorFriendlyRetry) => {
-            "Setup could not finish. You can try again; this app will not delete any Mempal data already created."
+            "Setup could not finish. You can try again; this app will not delete any simply data already created."
         }
         (Locale::En, Key::ErrorSecureStoreSetup) => {
-            "Your Mempal was created, but this computer could not save its connection details. Keep your address and password, then connect this computer again."
+            "Your simply memory was created, but this computer could not save its connection details. Keep your address and password, then connect this computer again."
         }
         (Locale::En, Key::ErrorSecureStoreConnect) => {
             "The connection worked, but this computer could not save it. Keep the address and password or team sign-in token, then connect again next time."
@@ -290,12 +290,12 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
             "We couldn't safely update Codex's settings, so we left them exactly as they were. Use Copy link, then paste the link into Codex's connector settings."
         }
         (Locale::En, Key::ErrorCliConfigFailed) => {
-            "We couldn't save this computer's connection details for the optional Mempal CLI. Your Mempal still works in the app."
+            "We couldn't save this computer's connection details for the optional simply CLI. Your simply memory still works in the app."
         }
         (Locale::En, Key::ErrorClipboardFailed) => "We couldn't copy that automatically. Select the link and copy it yourself.",
         (Locale::En, Key::ErrorOpenWindowFailed) => "We couldn't open the update window. Try again from Connections.",
         (Locale::En, Key::ErrorCfNoAccount) => {
-            "This Cloudflare sign-in does not have an account where a Mempal can be created. Create or choose a Cloudflare account, then sign in again."
+            "This Cloudflare sign-in does not have an account where a simply memory can be created. Create or choose a Cloudflare account, then sign in again."
         }
         (Locale::En, Key::ErrorCfSignInFirst) => "Please sign in to Cloudflare first.",
         (Locale::En, Key::ErrorCfSignInExpired) => {
@@ -307,64 +307,64 @@ pub fn t(locale: Locale, key: Key) -> &'static str {
             "You signed in, but we couldn't read your Cloudflare accounts. Try signing in again."
         }
         (Locale::En, Key::ErrorMigrationHalfSwitched) => {
-            "Your Mempal has switched to the new way of reading, but finishing the \
+            "Your simply memory has switched to the new way of reading, but finishing the \
 switch didn't complete. Your memories are safe and nothing was deleted — reopen this \
 window and carry on, or search will stay incomplete."
         }
         (Locale::En, Key::ErrorUnknownEmbeddingModel) => {
-            "This app can't change the current search setting. Update your Mempal, then try again."
+            "This app can't change the current search setting. Update your simply memory, then try again."
         }
         (Locale::En, Key::ErrorNoOldIndexToFree) => {
             "There's no leftover search data to free up. Nothing was changed."
         }
         (Locale::En, Key::ErrorCannotDeleteLiveIndex) => {
-            "That's the search data your Mempal is using right now, so it can't be \
+            "That's the search data your simply memory is using right now, so it can't be \
 freed up. Nothing was changed."
         }
         (Locale::En, Key::ErrorBrainNeedsUpdateForMigration) => {
-            "Your Mempal needs updating before it can change how it reads memories. \
+            "Your simply memory needs updating before it can change how it reads memories. \
 Update it first, then try again."
         }
         (Locale::En, Key::ErrorCfNoSubdomain) => {
-            "We couldn't find a web address for this Cloudflare account. Paste your Mempal address instead."
+            "We couldn't find a web address for this Cloudflare account. Paste your simply address instead."
         }
         (Locale::En, Key::ErrorCfDiscoverFailed) => {
-            "We couldn't search this Cloudflare account right now. Paste your Mempal address instead."
+            "We couldn't search this Cloudflare account right now. Paste your simply address instead."
         }
         (Locale::En, Key::ErrorChoosePasswordFirst) => "Please choose a password first.",
         (Locale::En, Key::ErrorLinkNotAllowed) => "This link can't be opened from this part of the app. Copy it and open it in your web browser.",
         (Locale::En, Key::ErrorOpenBrowserFailed) => "We couldn't open your web browser. Open your browser yourself, then try the sign-in again from the app.",
-        (Locale::En, Key::ErrorReachBrain) => "We couldn't reach your Mempal. Check your internet connection and try again.",
-        (Locale::En, Key::ErrorComputerNotSetup) => "This computer is not connected to a Mempal yet. Return to setup and choose Create or Connect.",
+        (Locale::En, Key::ErrorReachBrain) => "We couldn't reach your simply memory. Check your internet connection and try again.",
+        (Locale::En, Key::ErrorComputerNotSetup) => "This computer is not connected to a simply memory yet. Return to setup and choose Create or Connect.",
         (Locale::En, Key::ErrorCustomDomain) => {
-            "This Mempal uses a web address this app can't update. If you set it up, update it from the dashboard; otherwise ask the person who set it up."
+            "This simply memory uses a web address this app can't update. If you set it up, update it from the dashboard; otherwise ask the person who set it up."
         }
         (Locale::En, Key::ErrorWrongCfAccount) => {
-            "This Cloudflare account does not host this Mempal. Sign in with the account used to create it. If someone else created it, ask them to update it."
+            "This Cloudflare account does not host this simply memory. Sign in with the account used to create it. If someone else created it, ask them to update it."
         }
         (Locale::En, Key::ErrorBrainRefusedPassword) => {
-            "Your Mempal wouldn't accept the password this computer has saved. If its \
+            "Your simply memory wouldn't accept the password this computer has saved. If its \
              password was changed somewhere else, use that one instead."
         }
-        (Locale::En, Key::ErrorProvisioningDetail) => "Setup stopped while creating your Mempal. Try again. If it keeps happening, contact support and include the time of this attempt.",
-        (Locale::En, Key::ErrorBrainHttpStatus) => "Your Mempal did not respond as expected. Try again in a moment.",
-        (Locale::En, Key::ErrorBrainUnexpected) => "Your Mempal sent a response this app could not use. Try again in a moment.",
+        (Locale::En, Key::ErrorProvisioningDetail) => "Setup stopped while creating your simply memory. Try again. If it keeps happening, contact support and include the time of this attempt.",
+        (Locale::En, Key::ErrorBrainHttpStatus) => "Your simply memory did not respond as expected. Try again in a moment.",
+        (Locale::En, Key::ErrorBrainUnexpected) => "Your simply memory sent a response this app could not use. Try again in a moment.",
         (Locale::En, Key::ErrorNotionSyncFailed) => {
             "The sync didn't finish. Please try again from the dashboard."
         }
         (Locale::En, Key::ErrorRotateBlocked) => {
-            "Your Mempal is rebuilding how it reads your memories, so its password \
+            "Your simply memory is rebuilding how it reads your memories, so its password \
 can't be changed just now."
         }
         // Deliberately not ErrorBadUrl: `http://my-brain.acme.workers.dev` is a
         // perfectly good address, and telling someone it does not look like one
         // sends them hunting for a typo that is not there.
         (Locale::En, Key::ErrorRotateNeedsHttps) => {
-            "Your Mempal's address has to start with https://. A plain http:// address \
+            "Your simply memory's address has to start with https://. A plain http:// address \
 would send your new password unprotected."
         }
         (Locale::En, Key::ErrorRotateNotConfirmed) => {
-            "Your Mempal didn't confirm the new password in time."
+            "Your simply memory didn't confirm the new password in time."
         }
         // Not ErrorSecureStoreConnect: that one says "Connected, but…", and
         // nothing was connected here — a working password was replaced.
@@ -374,7 +374,7 @@ would send your new password unprotected."
         (Locale::En, Key::ErrorNeedsHttps) => {
             "That address starts with http, not https. Your password would travel unencrypted. Check the address — it should begin with https://."
         }
-        (Locale::En, Key::GuardExistingBrain) => "We found your existing Mempal. Connect to it with its password or a team sign-in token.",
+        (Locale::En, Key::GuardExistingBrain) => "We found your existing simply memory. Connect to it with its password or a team sign-in token.",
         (Locale::En, Key::GuardNameConflict) => {
             "This Cloudflare account already contains {kind} with the name this installer needs. Nothing was changed. Choose another account or go back."
         }
@@ -400,24 +400,24 @@ would send your new password unprotected."
         (Locale::It, Key::MenuSettings) => "Impostazioni avanzate…",
         (Locale::It, Key::WindowSettings) => "Impostazioni avanzate",
         (Locale::It, Key::SettingsButtonLabel) => "Impostazioni avanzate",
-        (Locale::It, Key::SettingsButtonTooltip) => "Regola come il tuo Mempal ricorda e recupera",
+        (Locale::It, Key::SettingsButtonTooltip) => "Regola come il tuo simply ricorda e recupera",
         (Locale::It, Key::ErrorBrainNeedsUpdateForSettings) => {
-            "Questo Mempal deve essere aggiornato prima che le impostazioni siano disponibili. Se lo hai configurato tu, apri Connessioni e aggiornalo. Altrimenti, chiedi alla persona che lo ha configurato."
+            "Questo simply deve essere aggiornato prima che le impostazioni siano disponibili. Se lo hai configurato tu, apri Connessioni e aggiornalo. Altrimenti, chiedi alla persona che lo ha configurato."
         }
-        (Locale::It, Key::TrayOpen) => "Apri Mempal",
+        (Locale::It, Key::TrayOpen) => "Apri simply",
         (Locale::It, Key::TrayQuit) => "Esci",
         (Locale::It, Key::CreditsCreatedBy) => "Creato da",
         (Locale::It, Key::CreditsMaintainersLabel) => "Manutentori:",
         (Locale::It, Key::OAuthSuccessTitle) => "Accesso effettuato ✓",
         (Locale::It, Key::OAuthSuccessBody) =>
-            "Puoi chiudere questa scheda e tornare all’app Mempal.",
+            "Puoi chiudere questa scheda e tornare all’app simply.",
         (Locale::It, Key::OAuthDeniedTitle) => "Accesso annullato",
         (Locale::It, Key::OAuthDeniedBody) =>
-            "Puoi chiudere questa scheda. Torna all’app Mempal per riprovare.",
+            "Puoi chiudere questa scheda. Torna all’app simply per riprovare.",
         // Dialogs — IT
         (Locale::It, Key::LogoutTitle) => "Esci",
         (Locale::It, Key::LogoutMessage) => {
-            "Uscire da questo computer?\n\nIl Mempal e tutte le memorie restano al sicuro. \
+            "Uscire da questo computer?\n\nIl simply e tutte le memorie restano al sicuro. \
              Puoi ricollegarti in qualsiasi momento con indirizzo e password."
         }
         (Locale::It, Key::LogoutConfirm) => "Esci",
@@ -425,7 +425,7 @@ would send your new password unprotected."
         (Locale::It, Key::NotionSyncTitle) => "Sincronizzazione Notion",
         (Locale::It, Key::AppUpdateUpToDateTitle) => "Sei aggiornato",
         (Locale::It, Key::AppUpdateUpToDateMessage) => {
-            "Hai l'ultima versione di Mempal."
+            "Hai l'ultima versione di simply."
         }
         (Locale::It, Key::AppUpdateCheckFailedTitle) => "Impossibile controllare gli aggiornamenti",
         (Locale::It, Key::AppUpdateCheckFailedMessage) => {
@@ -433,7 +433,7 @@ would send your new password unprotected."
         }
         (Locale::It, Key::AppUpdateAvailableTitle) => "Aggiornamento disponibile",
         (Locale::It, Key::AppUpdateAvailableMessage) => {
-            "Mempal {version} è disponibile.\n\nAggiornare ora? L'app scaricherà l'aggiornamento e si riavvierà."
+            "simply {version} è disponibile.\n\nAggiornare ora? L'app scaricherà l'aggiornamento e si riavvierà."
         }
         (Locale::It, Key::AppUpdateWhatsNew) => "\n\nNovità:\n",
         (Locale::It, Key::AppUpdateNow) => "Aggiorna ora",
@@ -442,17 +442,17 @@ would send your new password unprotected."
         (Locale::It, Key::AppUpdateFailedMessage) => {
             "Qualcosa è andato storto durante l'installazione. L'app non è cambiata — riprova più tardi."
         }
-        (Locale::It, Key::WorkerUpdateTitle) => "Aggiorna il Mempal",
+        (Locale::It, Key::WorkerUpdateTitle) => "Aggiorna il simply",
         (Locale::It, Key::WorkerUpdateMessage) => {
-            "È disponibile una nuova versione del Mempal (versione {version}).\n\n\
+            "È disponibile una nuova versione del simply (versione {version}).\n\n\
              Aggiornare ora? Accederai a Cloudflare una volta. Memorie, password e strumenti collegati restano."
         }
         (Locale::It, Key::OpenDashboardFailed) => {
-            "Non è stato possibile aprire la dashboard del Mempal. Riprova con 'Apri la dashboard del mio Mempal'. Se ancora non si apre, riavvia l'app."
+            "Non è stato possibile aprire la dashboard del simply. Riprova con 'Apri la dashboard del mio simply'. Se ancora non si apre, riavvia l'app."
         }
-        (Locale::It, Key::OpenDashboardNotSetup) => "La configurazione non è ancora terminata. Torna all'app Mempal e completa la configurazione.",
+        (Locale::It, Key::OpenDashboardNotSetup) => "La configurazione non è ancora terminata. Torna all'app simply e completa la configurazione.",
         // Window / injected UI — IT
-        (Locale::It, Key::WindowSecondBrain) => "Mempal",
+        (Locale::It, Key::WindowSecondBrain) => "simply",
         (Locale::It, Key::WindowConnections) => "Connessioni",
         (Locale::It, Key::ConnectionsButtonLabel) => "Connessioni",
         (Locale::It, Key::ConnectionsButtonTooltip) => {
@@ -463,26 +463,26 @@ would send your new password unprotected."
             "Non sembra un indirizzo web completo. Incolla l'indirizzo completo dall'altro computer o dall'invito del team."
         }
         (Locale::It, Key::ErrorEmptyPassword) => {
-            "Inserisci la password del Mempal oppure il token di accesso del team presente nel tuo invito."
+            "Inserisci la password del simply oppure il token di accesso del team presente nel tuo invito."
         }
         (Locale::It, Key::ErrorWrongPassword) => {
-            "Questa password o questo token di accesso del team non funziona per questo Mempal. Controlla l'invito o la password e riprova."
+            "Questa password o questo token di accesso del team non funziona per questo simply. Controlla l'invito o la password e riprova."
         }
         (Locale::It, Key::ErrorNotABrain) => {
-            "Non abbiamo trovato un Mempal a quell'indirizzo. Controlla il link nell'invito o in Dettagli connessione, poi riprova."
+            "Non abbiamo trovato un simply a quell'indirizzo. Controlla il link nell'invito o in Dettagli connessione, poi riprova."
         }
         (Locale::It, Key::ErrorCantReach) => {
             "Impossibile raggiungere quell'indirizzo. Controlla il link e la connessione internet, poi riprova."
         }
-        (Locale::It, Key::ErrorSetupNotFinished) => "La configurazione non è ancora terminata. Torna all'app Mempal e completa la configurazione.",
+        (Locale::It, Key::ErrorSetupNotFinished) => "La configurazione non è ancora terminata. Torna all'app simply e completa la configurazione.",
         (Locale::It, Key::ErrorPasswordTooShort) => {
             "La password deve avere almeno {min} caratteri."
         }
         (Locale::It, Key::ErrorFriendlyRetry) => {
-            "La configurazione non è riuscita a terminare. Puoi riprovare; questa app non eliminerà i dati del Mempal già creati."
+            "La configurazione non è riuscita a terminare. Puoi riprovare; questa app non eliminerà i dati del simply già creati."
         }
         (Locale::It, Key::ErrorSecureStoreSetup) => {
-            "Il tuo Mempal è stato creato, ma questo computer non ha potuto salvare i suoi dettagli di connessione. Conserva indirizzo e password, poi collega di nuovo questo computer."
+            "Il tuo simply è stato creato, ma questo computer non ha potuto salvare i suoi dettagli di connessione. Conserva indirizzo e password, poi collega di nuovo questo computer."
         }
         (Locale::It, Key::ErrorSecureStoreConnect) => {
             "Il collegamento ha funzionato, ma questo computer non ha potuto salvarlo. Conserva indirizzo e password oppure il token di accesso del team, poi collegati di nuovo la prossima volta."
@@ -502,14 +502,14 @@ would send your new password unprotected."
             "Non è stato possibile aggiornare in sicurezza le impostazioni di Codex, quindi le abbiamo lasciate esattamente com'erano. Usa Copia link, poi incolla il link nelle impostazioni dei connettori di Codex."
         }
         (Locale::It, Key::ErrorCliConfigFailed) => {
-            "Non è stato possibile salvare i dettagli di connessione di questo computer per la CLI opzionale di Mempal. Il tuo Mempal funziona comunque nell'app."
+            "Non è stato possibile salvare i dettagli di connessione di questo computer per la CLI opzionale di simply. Il tuo simply funziona comunque nell'app."
         }
         (Locale::It, Key::ErrorClipboardFailed) => "Non è stato possibile copiare automaticamente. Seleziona il link e copialo tu.",
         (Locale::It, Key::ErrorOpenWindowFailed) => {
             "Non è stato possibile aprire la finestra di aggiornamento. Riprova da Connessioni."
         }
         (Locale::It, Key::ErrorCfNoAccount) => {
-            "Questo accesso Cloudflare non ha un account in cui sia possibile creare un Mempal. Crea o scegli un account Cloudflare, poi accedi di nuovo."
+            "Questo accesso Cloudflare non ha un account in cui sia possibile creare un simply. Crea o scegli un account Cloudflare, poi accedi di nuovo."
         }
         (Locale::It, Key::ErrorCfSignInFirst) => "Accedi prima a Cloudflare.",
         (Locale::It, Key::ErrorCfSignInExpired) => {
@@ -523,61 +523,61 @@ would send your new password unprotected."
             "Hai effettuato l'accesso, ma non è stato possibile leggere i tuoi account Cloudflare. Prova ad accedere di nuovo."
         }
         (Locale::It, Key::ErrorMigrationHalfSwitched) => {
-            "Il tuo Mempal è passato al nuovo modo di leggere, ma il passaggio non è \
+            "Il tuo simply è passato al nuovo modo di leggere, ma il passaggio non è \
 stato completato. I tuoi ricordi sono al sicuro e nulla è stato cancellato — riapri questa \
 finestra e continua, altrimenti la ricerca resterà incompleta."
         }
         (Locale::It, Key::ErrorUnknownEmbeddingModel) => {
-            "Questa app non può cambiare l'impostazione di ricerca corrente. Aggiorna il tuo Mempal, poi riprova."
+            "Questa app non può cambiare l'impostazione di ricerca corrente. Aggiorna il tuo simply, poi riprova."
         }
         (Locale::It, Key::ErrorNoOldIndexToFree) => {
             "Non ci sono vecchi dati di ricerca da liberare. Nulla è stato modificato."
         }
         (Locale::It, Key::ErrorCannotDeleteLiveIndex) => {
-            "Sono i dati di ricerca che il tuo Mempal sta usando in questo momento, \
+            "Sono i dati di ricerca che il tuo simply sta usando in questo momento, \
 quindi non possono essere liberati. Nulla è stato modificato."
         }
         (Locale::It, Key::ErrorBrainNeedsUpdateForMigration) => {
-            "Il tuo Mempal va aggiornato prima di poter cambiare il modo in cui legge \
+            "Il tuo simply va aggiornato prima di poter cambiare il modo in cui legge \
 i ricordi. Aggiornalo, poi riprova."
         }
         (Locale::It, Key::ErrorCfNoSubdomain) => {
-            "Non è stato possibile trovare un indirizzo web per questo account Cloudflare. Incolla invece l'indirizzo del tuo Mempal."
+            "Non è stato possibile trovare un indirizzo web per questo account Cloudflare. Incolla invece l'indirizzo del tuo simply."
         }
         (Locale::It, Key::ErrorCfDiscoverFailed) => {
-            "Non è stato possibile cercare in questo account Cloudflare in questo momento. Incolla invece l'indirizzo del tuo Mempal."
+            "Non è stato possibile cercare in questo account Cloudflare in questo momento. Incolla invece l'indirizzo del tuo simply."
         }
         (Locale::It, Key::ErrorChoosePasswordFirst) => "Scegli prima una password.",
         (Locale::It, Key::ErrorLinkNotAllowed) => "Questo link non può essere aperto da questa parte dell'app. Copialo e aprilo nel browser web.",
         (Locale::It, Key::ErrorOpenBrowserFailed) => "Non è stato possibile aprire il browser web. Aprilo tu, poi prova di nuovo l'accesso dall'app.",
-        (Locale::It, Key::ErrorReachBrain) => "Non è stato possibile raggiungere il tuo Mempal. Controlla la connessione internet e riprova.",
-        (Locale::It, Key::ErrorComputerNotSetup) => "Questo computer non è ancora collegato a un Mempal. Torna alla configurazione e scegli Crea o Collega.",
+        (Locale::It, Key::ErrorReachBrain) => "Non è stato possibile raggiungere il tuo simply. Controlla la connessione internet e riprova.",
+        (Locale::It, Key::ErrorComputerNotSetup) => "Questo computer non è ancora collegato a un simply. Torna alla configurazione e scegli Crea o Collega.",
         (Locale::It, Key::ErrorCustomDomain) => {
-            "Questo Mempal usa un indirizzo web che questa app non può aggiornare. Se lo hai configurato tu, aggiornalo dalla dashboard; altrimenti chiedi alla persona che lo ha configurato."
+            "Questo simply usa un indirizzo web che questa app non può aggiornare. Se lo hai configurato tu, aggiornalo dalla dashboard; altrimenti chiedi alla persona che lo ha configurato."
         }
         (Locale::It, Key::ErrorWrongCfAccount) => {
-            "Questo account Cloudflare non ospita questo Mempal. Accedi con l'account usato per crearlo. Se lo ha creato qualcun altro, chiedi a quella persona di aggiornarlo."
+            "Questo account Cloudflare non ospita questo simply. Accedi con l'account usato per crearlo. Se lo ha creato qualcun altro, chiedi a quella persona di aggiornarlo."
         }
         (Locale::It, Key::ErrorBrainRefusedPassword) => {
-            "Il tuo Mempal non ha accettato la password salvata su questo computer. Se la \
+            "Il tuo simply non ha accettato la password salvata su questo computer. Se la \
              password è stata cambiata su un altro dispositivo, usa quella."
         }
-        (Locale::It, Key::ErrorProvisioningDetail) => "La configurazione si è fermata durante la creazione del tuo Mempal. Riprova. Se continua a succedere, contatta il supporto e indica l'ora di questo tentativo.",
-        (Locale::It, Key::ErrorBrainHttpStatus) => "Il tuo Mempal non ha risposto come previsto. Riprova tra poco.",
-        (Locale::It, Key::ErrorBrainUnexpected) => "Il tuo Mempal ha inviato una risposta che questa app non può usare. Riprova tra poco.",
+        (Locale::It, Key::ErrorProvisioningDetail) => "La configurazione si è fermata durante la creazione del tuo simply. Riprova. Se continua a succedere, contatta il supporto e indica l'ora di questo tentativo.",
+        (Locale::It, Key::ErrorBrainHttpStatus) => "Il tuo simply non ha risposto come previsto. Riprova tra poco.",
+        (Locale::It, Key::ErrorBrainUnexpected) => "Il tuo simply ha inviato una risposta che questa app non può usare. Riprova tra poco.",
         (Locale::It, Key::ErrorNotionSyncFailed) => {
             "La sincronizzazione non è terminata. Riprova dalla dashboard."
         }
         (Locale::It, Key::ErrorRotateBlocked) => {
-            "Il tuo Mempal sta ricostruendo il modo in cui legge i tuoi ricordi, \
+            "Il tuo simply sta ricostruendo il modo in cui legge i tuoi ricordi, \
 quindi la sua password non può essere cambiata adesso."
         }
         (Locale::It, Key::ErrorRotateNeedsHttps) => {
-            "L'indirizzo del tuo Mempal deve iniziare con https://. Un indirizzo http:// \
+            "L'indirizzo del tuo simply deve iniziare con https://. Un indirizzo http:// \
 invierebbe la tua nuova password senza protezione."
         }
         (Locale::It, Key::ErrorRotateNotConfirmed) => {
-            "Il tuo Mempal non ha confermato la nuova password in tempo."
+            "Il tuo simply non ha confermato la nuova password in tempo."
         }
         (Locale::It, Key::ErrorRotateSecureStore) => {
             "La password è stata cambiata, ma non è stato possibile salvarla nell'archivio \
@@ -586,7 +586,7 @@ sicuro del dispositivo."
         (Locale::It, Key::ErrorNeedsHttps) => {
             "L'indirizzo inizia con http, non https. La password viaggerebbe senza crittografia. Controlla l'indirizzo: deve iniziare con https://."
         }
-        (Locale::It, Key::GuardExistingBrain) => "Abbiamo trovato il tuo Mempal esistente. Collegati con la sua password o con un token di accesso del team.",
+        (Locale::It, Key::GuardExistingBrain) => "Abbiamo trovato il tuo simply esistente. Collegati con la sua password o con un token di accesso del team.",
         (Locale::It, Key::GuardNameConflict) => {
             "Questo account Cloudflare contiene già {kind} con il nome richiesto dall'installer. Non è stato modificato nulla. Scegli un altro account oppure torna indietro."
         }

@@ -190,7 +190,7 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
       said.textContent = `You marked ${app.name} as working.`;
     });
     items.push(item(steps.length, "Did it reply with that sentence and an ID?", finished ? [] : [
-      h("p", { class: "row-sub" }, [`Then ${app.name} can save to your Mempal and read from it. If it can't find Mempal, go back to step ${signIn} and make sure you signed in.`]),
+      h("p", { class: "row-sub" }, [`Then ${app.name} can save to your simply memory and read from it. If it can't find simply, go back to step ${signIn} and make sure you signed in.`]),
       ...(at === steps.length ? [works] : []),
     ]));
 

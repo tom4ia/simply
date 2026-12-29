@@ -1,101 +1,129 @@
-/* Mempal's look for the web target, matched to the landing page: orange on
-   black, Inter Tight and Geist Mono. Loaded after style.css, and mostly a
-   change of tokens; the layout stays the original's. The landing has no light
-   theme, so neither does this. */
-@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* simply's look for the web target, matched to the landing page: ink on paper,
+   Geist and Geist Mono. Loaded after style.css, and mostly a change of tokens;
+   the layout stays the original's. The landing has no dark theme, so neither
+   does this. */
+@font-face { font-family: "Geist"; src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 /* Doubled so it also wins over the tokens in style.css's dark-mode block. */
 :root:root {
-  color-scheme: dark;
-  --bg: #07070a;
-  --bg-card: #0f0f14;
-  --bg-sunken: #0d0d12;
-  --charcoal: #0d0d12;
-  --surface-muted: #1d1d24;
-  --text-primary: #f3ede4;
-  --text-secondary: #a8a299;
-  --text-tertiary: #8d877e;
-  --line: rgba(255, 255, 255, .1);
-  --border: rgba(255, 255, 255, .1);
-  --border-soft: rgba(255, 255, 255, .08);
-  --border-strong: rgba(255, 255, 255, .16);
-  --border-hover: rgba(255, 255, 255, .3);
-  --brand-orange: #ff8a3d;
-  --accent: #ff8a3d;
-  --accent-btn: #ff8a3d;
-  --accent-press: #ffb27a;
-  --accent-ink: #ffb27a;
-  --accent-soft: rgba(255, 138, 61, .1);
-  --accent-strong: rgba(255, 138, 61, .16);
-  --action: #ff8a3d;
-  --action-hover: #ffa060;
-  --on-accent: #1a0c02;
-  --danger: #ff8379;
-  --danger-soft: rgba(255, 122, 111, .14);
-  --ok: #7ddfaa;
-  --ok-soft: rgba(75, 192, 135, .16);
-  --font-serif: "Inter Tight", system-ui, sans-serif;
-  --font-display: "Inter Tight", system-ui, sans-serif;
-  --font-sans: "Inter Tight", system-ui, sans-serif;
+  color-scheme: light;
+  --bg: #f8f8f6;
+  --bg-card: #fdfdfc;
+  --bg-sunken: #f1f1ee;
+  --charcoal: #f8f8f6;
+  --surface-muted: #ecece8;
+  --text-primary: #0a0a0a;
+  --text-secondary: #55585c;
+  --text-tertiary: #6e7277;
+  --line: #e6e6e3;
+  --border: #e6e6e3;
+  --border-soft: #e6e6e3;
+  --border-strong: #dcdcd8;
+  --border-hover: #a9abac;
+  --brand-orange: #0a0a0a;
+  --accent: #0a0a0a;
+  --accent-btn: #0a0a0a;
+  --accent-press: #0a0a0a;
+  --accent-ink: #0a0a0a;
+  --accent-soft: rgba(10, 10, 10, .05);
+  --accent-strong: rgba(10, 10, 10, .08);
+  --action: #0a0a0a;
+  --action-hover: #2b2b2a;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-soft: rgba(180, 35, 24, .08);
+  --ok: #146a42;
+  --ok-soft: rgba(20, 106, 66, .12);
+  --font-serif: "Geist", system-ui, sans-serif;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-sans: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
-  --focus-ring-dark: 0 0 0 2px #0d0d12, 0 0 0 4px var(--accent);
+  --focus-ring-dark: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --shadow-card: none;
   --shadow-sm: none;
+  --shadow-lift: none;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-panel: 18px;
+  --r-input: 14px;
+  --r-button: 999px;
   --preview-h: 36px;
-  /* The m mark stands where the other project's mascot did, at logo size. */
+  /* The mark stands where the other project's mascot did, at logo size. */
   --ridge-size: 76px;
 }
 
+body {
+  font-weight: 450;
+  letter-spacing: -.005em;
+}
+
 h1 {
-  font-weight: 600;
-  letter-spacing: -.035em;
+  font-weight: 525;
+  line-height: 1.08;
+  letter-spacing: -.018em;
+}
+
+button,
+.row-title,
+.url-label,
+.choice-card-title,
+.steprail-compact-label {
+  font-weight: 550;
+}
+
+.url-value {
+  border-radius: 10px;
+}
+
+/* Small text on the sunken strip needs the darker grey. */
+.steprail-compact-count {
+  color: var(--text-secondary);
 }
 
 body:has(.screen)::before {
   border-right-color: var(--line);
-  background: radial-gradient(circle at 40% 70%, rgba(255, 138, 61, .16), transparent 45%), #0d0d12;
+  background: var(--bg);
 }
 
+/* Also the save screen's button, which style.css paints red. */
 .btn-primary:not(:disabled) {
-  background: linear-gradient(180deg, #ffa060, #ff8a3d);
+  background: var(--action);
   border-color: transparent;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffb27a, #ffa060);
+  background: var(--action-hover);
+}
+
+.btn-secondary {
+  border-color: rgba(10, 10, 10, .13);
 }
 
 .btn-ghost:hover:not(:disabled) {
   background: var(--surface-muted);
 }
 
-/* White on this theme's light red or orange is too faint to read. */
-.btn-danger {
-  color: var(--on-accent);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: #ffa59d;
-}
-
-/* The original's tint is near-black, which vanishes on this card. */
+/* The original's tint is near-black at 6%, a shade off this card. */
 .badge:not(.on) {
   background: var(--surface-muted);
 }
 
-li.done .check-icon,
-li.error .check-icon {
-  color: var(--on-accent);
-}
-
-/* The logo is a mark, not a sticker: no disc. */
+/* The logo is a lockup, not a sticker: no disc, and as wide as it needs. */
 body:has(.screen) .brand,
 body.has-steprail:has(.screen) .brand {
+  width: auto;
   background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+
+body:has(.screen) .brand img,
+body.has-steprail:has(.screen) .brand img {
+  width: 106px;
+  height: auto;
 }
 
 .brand::after {
@@ -112,8 +140,8 @@ body.has-steprail:has(.screen) .brand {
   justify-content: center;
   min-height: var(--preview-h);
   padding: var(--s-1) var(--s-4);
-  background: #ffb27a;
-  color: #1a0c02;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.35;
@@ -165,17 +193,52 @@ body:has(.preview-bar) #app {
     padding-top: calc(104px + var(--preview-h));
   }
 
-  .steprail-item.is-done .steprail-mark,
+  /* The original's rail is light on ink; this one is ink on paper. */
   .steprail-item.is-current > * {
-    border-color: rgba(255, 138, 61, .45);
+    border-color: transparent;
+    color: var(--text-primary);
+  }
+
+  .steprail-item.is-current .steprail-mark {
+    color: var(--on-accent);
+  }
+
+  .steprail-item.is-current .steprail-mark .spinner {
+    border-color: rgba(255, 255, 255, .3);
+    border-top-color: var(--on-accent);
   }
 
   .steprail-item.is-todo > * {
-    color: rgba(255, 255, 255, .5);
+    color: var(--text-tertiary);
+  }
+
+  .steprail-item.is-done .steprail-mark {
+    border-color: var(--border-hover);
+  }
+
+  .steprail-item.is-done .steprail-label {
+    color: var(--text-primary);
   }
 
   .steprail-item.is-done .steprail-static .steprail-label {
-    color: rgba(255, 255, 255, .6);
+    color: var(--text-secondary);
+  }
+
+  button.steprail-jump:hover {
+    background: var(--surface-muted);
+    border-color: transparent;
+    color: var(--text-primary);
+  }
+
+  .steprail.is-paused .steprail-item.is-current > * {
+    background: var(--accent-soft);
+    border-color: var(--line);
+  }
+
+  .steprail.is-paused .steprail-item.is-current .steprail-mark {
+    background: none;
+    border-color: var(--border-hover);
+    color: var(--text-secondary);
   }
 }
 
