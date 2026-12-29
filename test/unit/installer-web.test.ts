@@ -13,7 +13,7 @@ import {
   generatePassword,
   strengthScore,
 } from "../../installer/src/platform/password";
-import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS } from "../../installer/src/web/apps";
+import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS, chatPrompt } from "../../installer/src/web/apps";
 
 const SRC = resolve(import.meta.dirname, "../../installer/src");
 const read = (rel: string) => readFileSync(resolve(SRC, rel), "utf8");
@@ -79,12 +79,22 @@ describe("the apps in the Tools step", () => {
   const names = (apps: { name: string }[]) => apps.map((a) => a.name);
   const ready = [...PERSONAL_AGENTS, ...CODING_TOOLS];
 
-  it("lists every app, with a guide only where the maker documents one", () => {
-    expect(names(PERSONAL_AGENTS)).toEqual(["Dots", "Grok Bot", "Claude Duet", "Manus", "ChatGPT", "Claude"]);
+  it("lists every app, and leaves only Instinct without a guide", () => {
+    expect(names(PERSONAL_AGENTS)).toEqual(["Dots", "Grok Bot", "Claude Duet", "Manus", "Pana", "Muse", "ChatGPT", "Claude"]);
     expect(names(CODING_TOOLS)).toEqual(["Claude Code", "Codex CLI", "Cursor", "Devin", "OpenCode"]);
-    expect(WAITING_APPS.map((a) => [a.name, a.status])).toEqual([
-      ["Muse", "unconfirmed"], ["Pana", "unconfirmed"], ["Instinct", "unsupported"],
-    ]);
+    expect(WAITING_APPS.map((a) => [a.name, a.status])).toEqual([["Instinct", "unsupported"]]);
+  });
+
+  it("connects Pana and Muse with one text built from the person's own link", () => {
+    const text = chatPrompt(LINK);
+    expect(text).toContain(`(Streamable HTTP): ${LINK}\n`);
+    expect(text).toContain("at https://mempal.sample.workers.dev/.well-known/oauth-authorization-server,");
+    expect(text).toContain("Never ask me for my Mempal password.");
+    for (const name of ["Pana", "Muse"]) {
+      const [first, signIn] = ready.find((a) => a.name === name)!.steps(LINK);
+      expect(first.action, name).toEqual({ kind: "copy", label: "Copy text", text });
+      expect(signIn.note, name).toContain("Never type your password in the chat.");
+    }
   });
 
   it("starts each guide with something to copy, signs in once, and ends with a test", () => {

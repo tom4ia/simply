@@ -3,7 +3,9 @@
 //
 // An app gets a guide only when its maker's own documentation says a person can
 // add a remote MCP server by link. `sources` are those pages, or the page that
-// was checked and does not say so. Checked 2026-12-29.
+// was checked and does not say so. Checked 2026-12-29. The exceptions are the
+// apps connected by chat (`chatSteps`): the agent is asked to make the
+// connection itself, and `untested` says so until someone has seen it work.
 //
 // In a step, **double stars** mark a name exactly as that page spells it. Where
 // a page does not name a button or field, the step says it in general words and
@@ -69,6 +71,34 @@ const tryIt = (app: string, where: string): Step => ({
     text: `Use Mempal to remember this: "${app} is connected to my Mempal." Then read that memory back from Mempal and show me its text and its ID.`,
   },
 });
+
+/** What the person pastes into an agent that has no documented screen for adding a link. */
+export const chatPrompt = (link: string): string =>
+  [
+    `Connect to my Mempal, my private memory, and use it as shared memory from now on. It is a remote MCP server (Streamable HTTP): ${link}`,
+    `If you can add an MCP server yourself, add it with OAuth sign-in. Otherwise connect directly over HTTP: read the server's OAuth metadata at ${new URL("/.well-known/oauth-authorization-server", link).href}, register a client with redirect http://localhost:8976/callback, use PKCE S256, and send me the sign-in link. I will sign in in my browser. If the page then fails to load, I will paste its full address here so you can take the code from it and finish.`,
+    "Never ask me for my Mempal password. Store the tokens privately and refresh them when they expire.",
+    "Then list the tools, save one short test memory, read it back, and tell me whether it worked. If you cannot make this connection, say so plainly.",
+  ].join("\n\n");
+
+/** Delete an app's `before: untested(...)` line once it has been seen working. */
+const untested = (app: string) => `Not tested with ${app} yet. If ${app} says it can't connect, it won't work for now.`;
+
+const chatSteps = (app: string) => (link: string): Step[] => [
+  {
+    text: "Copy this text and paste it directly into the chat.",
+    action: { kind: "copy", label: "Copy text", text: chatPrompt(link) },
+  },
+  {
+    text: `Open the sign-in link ${app} sends you. Mempal's sign-in page opens. Type your Mempal password there and select **Connect**.`,
+    note: `Never type your password in the chat. ${SIGN_IN.note}`,
+  },
+  {
+    text: "If the browser ends on a page that doesn't load, that is normal. Copy that page's full address and paste it into the chat.",
+    note: `If ${app} says it is connected, skip this step.`,
+  },
+  tryIt(app, `to ${app}`),
+];
 
 const chatGptSteps = (link: string): Step[] => [
   copyLink(link),
@@ -163,6 +193,22 @@ export const PERSONAL_AGENTS: ReadyApp[] = [
       SIGN_IN,
       tryIt("Manus", "in a new Manus task"),
     ],
+  },
+  {
+    name: "Pana",
+    status: "ready",
+    // Its guide doesn't say whether it takes a link like this one.
+    sources: ["https://www.heypana.ai/guide/connect-an-app"],
+    before: untested("Pana"),
+    steps: chatSteps("Pana"),
+  },
+  {
+    name: "Muse",
+    status: "ready",
+    // Meta's page doesn't say whether it takes a link like this one.
+    sources: ["https://www.meta.com/help/artificial-intelligence/1687253048996149/"],
+    before: untested("Muse"),
+    steps: chatSteps("Muse"),
   },
   {
     name: "ChatGPT",
@@ -262,18 +308,6 @@ export const CODING_TOOLS: ReadyApp[] = [
 ];
 
 export const WAITING_APPS: WaitingApp[] = [
-  {
-    name: "Muse",
-    status: "unconfirmed",
-    sources: ["https://www.meta.com/help/artificial-intelligence/1687253048996149/"],
-    reason: "Meta doesn't say whether Muse works with a link like yours.",
-  },
-  {
-    name: "Pana",
-    status: "unconfirmed",
-    sources: ["https://www.heypana.ai/guide/connect-an-app"],
-    reason: "Pana's guide doesn't say whether it works with a link like yours.",
-  },
   {
     name: "Instinct",
     status: "unsupported",
