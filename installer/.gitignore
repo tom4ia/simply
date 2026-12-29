@@ -4,3 +4,5 @@ dist-web/
 src-tauri/target/
 src-tauri/worker-dist/
 src-tauri/gen/
+# Local or deployment settings for the web build.
+.env.local

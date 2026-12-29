@@ -12,8 +12,8 @@
   "logpush": false,
   "vars": {
     // Exact origin of the installer site, no trailing slash.
-    "ALLOWED_ORIGIN": "",
+    "ALLOWED_ORIGIN": "https://onboarding.mempal-bc4.pages.dev",
     // Public identifier of our Cloudflare OAuth client. Not a secret.
-    "CF_OAUTH_CLIENT_ID": ""
+    "CF_OAUTH_CLIENT_ID": "a128aacd949e5068cb12e9bdb3ad459d"
   }
 }
