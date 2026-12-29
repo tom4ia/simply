@@ -207,7 +207,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
               "That password or team sign-in token does not work for this Mempal. Check the invitation or password and try again.",
           };
         case "notAMempal":
-          throw "We couldn't find a Mempal at that address. Check the link in your invitation or Connection details, then try again.";
+          throw "We couldn't find a Mempal at that address. Check the link in your invitation, or the address of your dashboard, then try again.";
         case "unreachable":
           throw "We couldn't reach that address. Check it and your internet connection, then try again.";
       }

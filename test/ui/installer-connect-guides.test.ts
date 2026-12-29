@@ -106,7 +106,7 @@ describe.skipIf(!chromePath())("the Tools step", () => {
       expect(await status(page, "Dots")).toBe("You marked it working");
       expect(await status(page, "ChatGPT")).toBe("Covered by Dots");
       expect(await status(page, "Claude")).toBe("Not started");
-      expect(await primary(page)).toEqual(["Continue to connection details"]);
+      expect(await primary(page)).toEqual(["Finish"]);
       await looksRight(page, `tools-5-done-${viewport}`);
       await press(page, "Show steps Dots");
       await press(page, "start again");

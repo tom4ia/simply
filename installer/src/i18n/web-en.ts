@@ -7,13 +7,15 @@ import type { Messages } from "./types";
 
 export const webEn: Messages = {
   ...en,
+  common: { ...en.common, continueToConnectionDetails: "Finish" },
+  steps: { ...en.steps, details: "Finish" },
   value: { ...en.value, statSetup: "No download" },
   connectExisting: {
     ...en.connectExisting,
     lede: "Paste the Mempal web address, then enter either its password or the team sign-in token from your invitation.",
     connect: "Connect",
     lostPassword: "Forgot your password?",
-    footnote: "Find the address in the invitation or confirmation email.",
+    footnote: "Find the address in your invitation, or in your browser's address bar when your dashboard is open.",
     signInFootnote:
       "For a Mempal you set up yourself, Cloudflare lets us look up its address. Cloudflare handles the sign-in; Mempal never sees your Cloudflare password. If someone invited you to their team, you do not need a Cloudflare account: choose 'I have an address or team sign-in token.'",
     pickLedeOne: "Choose it to continue, or enter an address from an invitation.",
@@ -84,7 +86,10 @@ export const webEn: Messages = {
   },
   details: {
     ...en.details,
-    allSetLede: "Save these two links if you plan to connect more devices or AI apps.",
+    allSetTitle: "You're all set",
+    allSetLede: "See and search your memories in your dashboard.",
+    allSetTeamLede: "Invite your team from the dashboard.",
+    openDashboard: "Open your dashboard",
   },
   tools: {
     ...en.tools,
@@ -104,7 +109,8 @@ export const webEn: Messages = {
     rotation: { intro: "Nothing is lost. A new password gets you back in." },
     details: {
       ...en.mascot.details,
-      allSetSolo: "You're all set. Save these two links before you close this page.",
+      allSetSolo: "That was the last step. Your Mempal is ready.",
+      allSetTeam: "That was the last step. Your team's Mempal is ready.",
     },
   },
 };

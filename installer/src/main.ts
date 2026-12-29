@@ -42,7 +42,7 @@ import {
   type StepId as RailStepId,
 } from "./steps";
 import { STAT_ICONS, STAT_KEYS, hasStats } from "./valuePanel";
-import { PREVIEW_DETAILS_NOTICE, WEB_RESET_MEMBER_NOTE, attribution } from "./web/rows";
+import { PREVIEW_DETAILS_NOTICE, WEB_RESET_MEMBER_NOTE, attribution, whereTheLinksAre } from "./web/rows";
 import { openDashboard, savedSession, webToolRows } from "./web/guide";
 import { WEB_TOOLS_INTRO } from "./web/apps";
 import "./style.css";
@@ -1606,6 +1606,7 @@ function progressScreen() {
         accountId: chosenAccount!.id,
         teamMode,
       });
+      details.installedHere = true;
       unlisten?.();
       toolsScreen();
     } catch (e) {
@@ -1695,7 +1696,7 @@ function detailsScreen() {
   star.addEventListener("click", () =>
     void invoke("open_external", { url: "https://github.com/tomascnavas/mempal" }),
   );
-  const cards = h("div", {}, detailCards(details!));
+  const cards = IS_WEB ? null : h("div", {}, detailCards(details!));
   const team = teamMode ? teamCard(connectionRole) : null;
   show(
     brand(),
@@ -1708,10 +1709,12 @@ function detailsScreen() {
     // Before the URL cards: it is the one thing a team owner is expected to do
     // next, and the links below it are for keeping, not acting on.
     ...(team ? [team] : []),
-    cards,
-    h("div", { class: "actions-spread" }, [copyBothButton(details!), emailButton(details!)]),
+    ...(cards
+      ? [cards, h("div", { class: "actions-spread" }, [copyBothButton(details!), emailButton(details!)])]
+      : []),
     h("div", { class: "spacer" }),
     done,
+    IS_WEB ? whereTheLinksAre(details!) : "",
     star,
     IS_WEB ? attribution() : "",
   );
@@ -1723,7 +1726,7 @@ function detailsScreen() {
       key: "mascot.details.allSetSolo",
       text: t("mascot.details.allSetSolo"),
       state: "celebrating",
-      anchor: () => cards,
+      anchor: () => cards ?? done,
       persist: "once",
       hero: true,
     });
