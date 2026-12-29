@@ -23,11 +23,12 @@ const OAUTH_PAGE_STYLES = `
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
     .brand-lockup { display: block; width: 131px; height: 33px; margin-bottom: 28px; }
     h1 { font-family: var(--font-display); font-size: 24px; font-weight: 525; letter-spacing: -0.02em; margin-bottom: 9px; text-align: center; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     p { font-size: 14px; color: var(--muted); margin-bottom: 34px; text-align: center; line-height: 1.6; max-width: 300px; }
     form { width: 100%; display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
     input { width: 100%; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; font-family: var(--font-sans); font-size: 15px; color: var(--ink); outline: none; transition: border-color 0.18s, box-shadow 0.18s; }
     input::placeholder { color: var(--muted); }
-    button { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--on-action); border: none; border-radius: 999px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 0.15s var(--ease); }
+    button { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--on-action); border: none; border-radius: 999px; font-family: var(--font-sans); font-size: 15px; font-weight: 550; cursor: pointer; transition: background-color 0.15s var(--ease); }
     button:hover { background: var(--action-hover); }
     :is(input, button):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
     .auth-error { font-size: 13px; color: var(--danger); text-align: center; margin-top: 10px; min-height: 18px; }
@@ -56,8 +57,8 @@ export function oauthPageHtml(title: string, body: string): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8f8f6" />
+  <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
   <title>${escapeHtml(title)}</title>
   <style>${OAUTH_PAGE_STYLES}</style>
 </head>
@@ -73,7 +74,7 @@ export function oauthPageHtml(title: string, body: string): string {
 // Hosted OAuth login page. Self-contained (no CDN) so auth works in any browser session.
 export function loginHtml(error?: string): string {
   return oauthPageHtml("simply", `
-    <h1>simply</h1>
+    <h1 class="visually-hidden">simply</h1>
     <p>Enter your Bearer token to connect to your personal memory layer. This is the password you chose when you set up simply.</p>
     <form method="POST">
       <input type="password" name="password" placeholder="Bearer token (your setup password)" autofocus autocomplete="current-password" />

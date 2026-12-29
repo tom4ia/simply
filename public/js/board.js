@@ -654,7 +654,7 @@ const GRAPH_SVG_NS = 'http://www.w3.org/2000/svg'
  * (unlike the chart's source palette): every node and ring draws neutral at
  * rest, so identity comes from the label, not a color that would fail a
  * colorblind reader on an arbitrary tag. Clicking a label is the one place
- * brand orange enters this panel, as a deliberate, user-driven exception.
+ * the accent enters this panel, as a deliberate, user-driven exception.
  *
  * Built with createElementNS/createElement + appendChild rather than one
  * innerHTML string (like boardPanel, for the same reason) so every node,

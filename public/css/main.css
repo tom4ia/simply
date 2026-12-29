@@ -98,12 +98,12 @@
         --on-accent: #ffffff;
 
         /* chart / data series */
-        --data: #a3a6a9;
+        --data: #8a8d91;
         --s1: #0a0a0a;
-        --s2: #2a78d6;
-        --s3: #008300;
-        --s4: #4a3aa7;
-        --s5: #a3a6a9;
+        --s2: #74777a;
+        --s3: #34373a;
+        --s4: #929598;
+        --s5: #535659;
 
         /* type: names kept for compatibility; Geist is the one face now */
         --font-serif: 'Geist', system-ui, sans-serif;
@@ -196,12 +196,12 @@
         --danger: #ff8a7a;
         --danger-soft: rgba(255, 138, 122, 0.14);
 
-        --data: #6f7275;
+        --data: #7d8083;
         --s1: #f8f8f6;
-        --s2: #5aa0f2;
-        --s3: #3fb554;
-        --s4: #9a8cf0;
-        --s5: #6f7275;
+        --s2: #7f8285;
+        --s3: #c3c5c7;
+        --s4: #636669;
+        --s5: #a0a3a6;
 
         --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
         --shadow-float: 0 24px 50px rgba(0, 0, 0, 0.55);
@@ -336,7 +336,7 @@
 
       /* The lockup image (.auth-lockup) already carries the wordmark
          visually; this heading stays for its accessible name rather than
-         showing "Mempal" twice. */
+         showing "simply" twice. */
       #auth-overlay h1 {
         position: absolute;
         width: 1px;
@@ -399,7 +399,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 550;
         cursor: pointer;
         transition: background-color var(--dur-feedback) var(--ease-standard);
       }
@@ -421,9 +421,9 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        height: 60px;
+        min-height: 60px;
         box-sizing: border-box;
-        padding: 8px 12px 8px 20px;
+        padding: 10px 12px 10px 20px;
         border-bottom: 1px solid var(--line);
         background: var(--bg);
         flex-shrink: 0;
@@ -471,7 +471,7 @@
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: var(--good);
+        background: var(--text-primary);
         flex-shrink: 0;
       }
 
@@ -810,7 +810,7 @@
       }
 
       /* The assistant's answer: paper, a hairline border and the system's
-         answer-card shadow, DM Sans rather than the earlier literary serif
+         answer-card shadow, Geist rather than the earlier literary serif
          voice reserved for headings and numerals now. */
       .ex-a {
         max-width: 92%;
@@ -1000,7 +1000,7 @@
         color: var(--text-primary);
         font-family: var(--font-sans);
         font-size: 12.5px;
-        font-weight: 500;
+        font-weight: 550;
         padding: 0 12px;
         transition: background-color var(--dur-feedback) var(--ease-standard);
       }
@@ -1497,7 +1497,7 @@
         color: var(--text-secondary);
         font-family: var(--font-sans);
         font-size: 13px;
-        font-weight: 500;
+        font-weight: 550;
         transition:
           background-color var(--dur-state) var(--ease-standard),
           color var(--dur-state) var(--ease-standard);
@@ -1902,7 +1902,7 @@
         max-height: 90vh;
       }
 
-      /* Sheet and dialog titles: Sora 17px as h2, per the system's panel
+      /* Sheet and dialog titles: Geist 17px as h2, per the system's panel
          anatomy (confirm, append, edit, view, menu, integrations, patterns
          and stale sheets all promoted from h3, same ids). */
       .confirm-sheet h2,
@@ -2036,7 +2036,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 13.5px;
-        font-weight: 500;
+        font-weight: 550;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -2090,7 +2090,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 14.5px;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--text-primary);
         cursor: pointer;
         transition: background-color var(--dur-feedback) var(--ease-standard);
@@ -2111,7 +2111,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 14.5px;
-        font-weight: 600;
+        font-weight: 550;
         color: var(--on-accent);
         cursor: pointer;
         transition: opacity 0.15s;
@@ -2130,7 +2130,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 14.5px;
-        font-weight: 600;
+        font-weight: 550;
         color: var(--on-accent);
         cursor: pointer;
         transition: background-color var(--dur-feedback) var(--ease-standard);
@@ -2490,11 +2490,12 @@
 
       .about-credits a {
         color: var(--accent-ink);
-        text-decoration: none;
+        text-decoration: underline;
+        text-underline-offset: 2px;
       }
 
       .about-credits a:hover {
-        text-decoration: underline;
+        text-decoration-thickness: 2px;
       }
 
       /* ── v2.3 settings sheet: grouped by what the thing is ───────────────
@@ -2822,7 +2823,7 @@
         color: var(--on-accent);
         font-family: var(--font-sans);
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 550;
         cursor: pointer;
       }
 
@@ -2906,7 +2907,7 @@
       /* Browsers do not inherit font-family into form controls: a <button>,
          <select>, <input> or <textarea> falls back to a system font unless you
          say otherwise. Half the controls in this app — 207 of 416 — were
-         rendering in Arial next to DM Sans copy, which is most of why the
+         rendering in Arial next to Geist copy, which is most of why the
          interface read as unfinished.
 
          font-family only, not the `font` shorthand: size, weight and
@@ -2921,7 +2922,7 @@
 
       .digest-btn {
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--text-primary);
         background: transparent;
         border: 1px solid var(--line);
@@ -3188,7 +3189,7 @@
         align-items: center;
         gap: 10px;
         height: 40px;
-        padding: 0 10px 0 22px;
+        padding: 0 14px;
         border: 0;
         border-radius: var(--r-button);
         background: none;
@@ -3218,20 +3219,6 @@
       .sb-tab.active {
         background: var(--surface-muted);
         color: var(--text-primary);
-      }
-
-      /* The accent dot marking the active screen, mirroring the mockup's
-         .rail-link[aria-current]::before. */
-      .sb-tab.active::before {
-        content: '';
-        position: absolute;
-        left: 8px;
-        top: 50%;
-        width: 6px;
-        height: 6px;
-        margin-top: -3px;
-        border-radius: 50%;
-        background: var(--accent-ink);
       }
 
       .sb-footer {
@@ -3551,7 +3538,7 @@
       .cite:hover {
         background: var(--accent);
         /* --on-accent, not a hardcoded white: --accent turns pale in dark
-           theme, and white-on-pale-orange measures about 2:1. */
+           theme, and white on paper-white would vanish. */
         color: var(--on-accent);
       }
 
@@ -3987,17 +3974,17 @@
         align-items: center;
         gap: 12px;
         font-family: var(--font-display);
-        font-size: 32px;
-        font-weight: 500;
-        letter-spacing: -0.03em;
+        font-size: clamp(32px, 3.4vw, 46px);
+        font-weight: 525;
+        line-height: 1.08;
+        letter-spacing: -0.018em;
         color: var(--text-primary);
         margin: 0;
       }
 
+      /* The mark in the sidebar is identity enough; the greeting stands alone. */
       .home-mark {
-        color: var(--accent);
-        font-size: 24px;
-        display: inline-flex;
+        display: none;
       }
 
       .home-sub {
@@ -4015,11 +4002,11 @@
         gap: 12px;
         min-height: 64px;
         margin-top: 20px;
-        padding: 10px 10px 10px 20px;
+        padding: 10px 10px 10px 26px;
         background: var(--bg-card);
         border: 1px solid var(--border-input);
-        border-radius: var(--r-panel);
-        box-shadow: var(--shadow-card);
+        border-radius: 34px;
+        box-shadow: 0 12px 32px -16px rgba(10, 10, 10, 0.1);
         transition: border-color var(--dur-feedback) var(--ease-standard);
       }
 
@@ -4059,7 +4046,7 @@
         padding: 0 10px;
         font-family: var(--font-sans);
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--text-primary);
         white-space: nowrap;
         cursor: pointer;
@@ -4105,7 +4092,7 @@
 
       /* #screen-home scoped: #screen-home .send-btn above (line ~1026) is an ID
          selector and would otherwise win over a plain `.composer .send-btn`,
-         leaving the composer's button transparent instead of the action-orange
+         leaving the composer's button transparent instead of the action ink
          square the mockup shows. */
       #screen-home .composer .send-btn {
         width: 42px;
@@ -4121,7 +4108,7 @@
 
       #screen-home .composer .send-btn i {
         /* --on-accent, not a hardcoded white: --action goes pale in dark
-           theme, and white-on-pale-orange measures about 2:1. */
+           theme, and white on paper-white would vanish. */
         color: var(--on-accent);
       }
 
@@ -4232,6 +4219,11 @@
         border: 1px solid var(--line);
         border-radius: var(--r-card);
         background: var(--surface-muted);
+      }
+
+      /* On this screen the mark sits outside the padded list, so it brings its own gutter. */
+      #coach-memories {
+        margin: 10px 18px 0;
       }
 
       .coach-mark-title {
@@ -5204,6 +5196,11 @@
 
       .card-select input[type='checkbox']:checked::after {
         transform: scale(1);
+      }
+
+      /* The dark theme's ticked box is paper-white, so its tick goes ink. */
+      html[data-theme='dark'] .card-select input[type='checkbox']:checked::after {
+        background: var(--on-accent);
       }
 
       .card-select input[type='checkbox']:focus-visible {

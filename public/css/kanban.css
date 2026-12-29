@@ -82,7 +82,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--surface-muted);
+  background: var(--bg);
   border: 1px solid var(--border-card);
   border-radius: var(--r-card);
   scroll-snap-align: start;
@@ -110,7 +110,7 @@
 .kanban-count {
   font-size: 12px;
   color: var(--text-secondary);
-  background: var(--bg);
+  background: var(--surface-muted);
   border-radius: 999px;
   padding: 1px 7px;
 }
@@ -126,7 +126,7 @@
 }
 
 .kanban-add-btn:hover {
-  background: var(--bg);
+  background: var(--surface-muted);
   color: var(--text-primary);
 }
 
