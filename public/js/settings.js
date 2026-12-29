@@ -1,10 +1,29 @@
 function openMenu() {
   document.getElementById('menu-sheet').classList.add('open')
+  renderConnectionLinks()
   loadMenuStats()
   loadProfileName()
 }
 function closeMenu() {
   document.getElementById('menu-sheet').classList.remove('open')
+}
+
+/** The dashboard is served by the Mempal itself, so its origin is the address. */
+function renderConnectionLinks() {
+  document.getElementById('mempal-address').textContent = window.location.origin
+  document.getElementById('connection-link').textContent = `${window.location.origin}/mcp`
+}
+
+async function copyConnectionLink(id) {
+  const link = document.getElementById(id)
+  try {
+    await navigator.clipboard.writeText(link.textContent)
+    showToast(t('links.copied'))
+  } catch {
+    // Selected, so copying it by hand is one key press or tap away.
+    window.getSelection().selectAllChildren(link)
+    showToast(t('links.copyFailed'))
+  }
 }
 
 async function loadProfileName() {

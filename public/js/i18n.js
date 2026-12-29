@@ -565,6 +565,15 @@ const I18N_EN = {
     more: 'Show more',
     loadFailed: 'Could not load the trash: {message}',
   },
+  links: {
+    address: 'Mempal address',
+    addressHelp: 'Your private page, where you see and search your memories',
+    connection: 'Connection link',
+    connectionHelp: 'Paste it into an AI app to connect it',
+    copy: 'Copy',
+    copied: 'Link copied',
+    copyFailed: "Copying didn't work. The link is selected, so you can copy it yourself.",
+  },
   settingsPanel: {
     menuGroup: 'Settings',
     menuItem: 'History and trash',
@@ -2003,6 +2012,15 @@ const I18N_IT = {
     more: 'Mostra altri',
     loadFailed: 'Impossibile caricare il cestino: {message}',
   },
+  links: {
+    address: 'Indirizzo di Mempal',
+    addressHelp: 'La tua pagina privata, dove vedi e cerchi i tuoi ricordi',
+    connection: 'Link di connessione',
+    connectionHelp: "Incollalo in un'app di IA per collegarla",
+    copy: 'Copia',
+    copied: 'Link copiato',
+    copyFailed: 'Copia non riuscita. Il link è selezionato, così puoi copiarlo tu.',
+  },
   settingsPanel: {
     menuGroup: 'Impostazioni',
     menuItem: 'Cronologia e cestino',
@@ -3353,6 +3371,15 @@ const I18N_ES = {
     empty: 'La papelera está vacía.',
     more: 'Ver más',
     loadFailed: 'No se ha podido cargar la papelera: {message}',
+  },
+  links: {
+    address: 'Dirección de Mempal',
+    addressHelp: 'Tu página privada, donde ves y buscas tus recuerdos',
+    connection: 'Enlace de conexión',
+    connectionHelp: 'Pégalo en una app de IA para conectarla',
+    copy: 'Copiar',
+    copied: 'Enlace copiado',
+    copyFailed: 'No se ha podido copiar. El enlace está seleccionado para que lo copies tú.',
   },
   settingsPanel: {
     menuGroup: 'Ajustes',
