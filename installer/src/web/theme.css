@@ -70,6 +70,15 @@ body:has(.screen)::before {
   background: var(--surface-muted);
 }
 
+/* White on this theme's light red or orange is too faint to read. */
+.btn-danger {
+  color: var(--on-accent);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #ffa59d;
+}
+
 /* The original's tint is near-black, which vanishes on this card. */
 .badge:not(.on) {
   background: var(--surface-muted);

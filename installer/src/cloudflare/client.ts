@@ -11,6 +11,8 @@ export class CfError extends Error {
   constructor(
     readonly kind: CfErrorKind,
     message: string,
+    /** An attempt may have taken effect although its answer was lost or unreadable. */
+    readonly unsure = false,
   ) {
     super(message);
   }
@@ -51,6 +53,7 @@ export class CfClient {
     token = this.options.token,
   ): Promise<T | null> {
     const { bridge, fetch, sleep } = this.options;
+    let unsure = false;
     for (let attempt = 1; ; attempt++) {
       const last = attempt >= MAX_ATTEMPTS;
       try {
@@ -59,19 +62,21 @@ export class CfClient {
         if (typeof payload === "string") headers["Content-Type"] = "application/json";
         const response = await fetch(`${bridge}/api${path}`, { method, headers, body: payload });
         if (response.status === 401 || response.status === 403) {
-          throw new CfError("unauthorized", "Cloudflare refused the sign-in");
+          throw new CfError("unauthorized", "Cloudflare refused the sign-in", unsure);
         }
         const envelope = (await response.json().catch(() => null)) as Envelope<T> | null;
         // Workers assets endpoints leave `success` out, so only `false` is a failure.
         if (envelope && response.ok && envelope.success !== false && !envelope.errors?.length) {
           return envelope.result ?? null;
         }
+        unsure ||= response.status >= 500 || (response.ok && !envelope);
         if (last || (response.status !== 429 && response.status < 500)) {
-          throw new CfError("api", envelope?.errors?.[0]?.message ?? `HTTP ${response.status}`);
+          throw new CfError("api", envelope?.errors?.[0]?.message ?? `HTTP ${response.status}`, unsure);
         }
       } catch (error) {
         if (error instanceof CfError) throw error;
-        if (last) throw new CfError("network", "Could not reach Cloudflare");
+        unsure = true;
+        if (last) throw new CfError("network", "Could not reach Cloudflare", unsure);
       }
       await sleep(800 * attempt * attempt);
     }
@@ -233,6 +238,13 @@ export class CfClient {
       form.append("worker.js", new Blob([code], { type: "application/javascript+module" }), "worker.js");
       return form;
     });
+  }
+
+  /** Replaces the Mempal's password and nothing else. It takes effect a little later. */
+  async putPassword(script: string, password: string): Promise<void> {
+    await this.send("PUT", this.account(`/workers/scripts/${script}/secrets`), () =>
+      JSON.stringify({ name: "AUTH_TOKEN", text: password, type: "secret_text" }),
+    );
   }
 
   async setCron(script: string, crons: string[]): Promise<void> {

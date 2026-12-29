@@ -8,6 +8,10 @@ import { PERSONAL_AGENTS, STATUS_LABEL, type AgentApp } from "./apps";
 export const PREVIEW_DETAILS_NOTICE =
   "These are sample links. Nothing was installed, so they do not open or connect to anything.";
 
+/** Under "Forgot your password?": a team member has no password here to reset. */
+export const WEB_RESET_MEMBER_NOTE =
+  "Joined someone else's team? You can't reset it here. Ask the person who invited you for a new sign-in token.";
+
 /** The name the server gets inside each app's own list. */
 const SERVER_NAME = "mempal";
 

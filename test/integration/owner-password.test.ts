@@ -92,6 +92,24 @@ describe("changing the password", () => {
     expect(await list(env, "old")).toBe(401);
   });
 
+  it("keeps every saved memory, under the same account", async () => {
+    const old = deploy("old");
+    const save = await worker.fetch(new Request("http://localhost/capture", {
+      method: "POST",
+      headers: { Authorization: "Bearer old", "Content-Type": "application/json" },
+      body: JSON.stringify({ content: "The spare key is under the blue pot", source: "test" }),
+    }), old, ctx);
+    expect(save.status).toBe(200);
+    const read = async (env: Env, token: string) => (await call(env, "/list", token)).json();
+    const before = await read(old, "old");
+    expect(JSON.stringify(before)).toContain("blue pot");
+    const account = await ensureTenantBootstrap(old);
+
+    const env = deploy("new");
+    expect(await read(env, "new")).toEqual(before);
+    expect(await ensureTenantBootstrap(env)).toEqual(account);
+  });
+
   it("recovers if an instance still running the old version records the old password again", async () => {
     const oldEnv = deploy("old"), env = deploy("new");
     expect(await list(oldEnv, "old")).toBe(200);

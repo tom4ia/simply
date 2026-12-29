@@ -20,7 +20,9 @@ import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import worker from "../../src/index";
 import { apiHandler } from "../../src/mcp/handler";
 import { defaultHandler } from "../../src/routes";
+import { resetDatabaseInit } from "../../src/db/init";
 import { makeTestEnv } from "../helpers/make-env";
+import { makeSqliteD1 } from "../helpers/sqlite-d1";
 import {
   MAX_FAILED_RUNS,
   MAX_REWRITES_PER_RUN,
@@ -103,7 +105,7 @@ async function connect(f: Fetcher, env: Env) {
   const tok = await token(f, env, { grant_type: "authorization_code", code, redirect_uri: REDIRECT, client_id, code_verifier: VERIFIER });
   expect(tok.status).toBe(200);
   const body = await tok.json() as { access_token: string; refresh_token: string };
-  return { client_id, refresh_token: body.refresh_token };
+  return { client_id, refresh_token: body.refresh_token, access_token: body.access_token };
 }
 
 function token(f: Fetcher, env: Env, params: Record<string, string>) {
@@ -183,6 +185,38 @@ describe("OAuth connections outlive the old 90-day client window", () => {
     await Promise.all(pending);
     expect(store.get(`client:${client_id}`)!.expiration).toBeUndefined();
     expect(store.has(OAUTH_NO_EXPIRY_MIGRATION_KEY)).toBe(true);
+  });
+});
+
+describe("changing the brain password", () => {
+  it("leaves a signed-in app connected: its access and its refresh both keep working", async () => {
+    // A real database, because every MCP request looks up the account behind it.
+    resetDatabaseInit();
+    const sqlite = makeSqliteD1();
+    try {
+      env = { ...env, DB: sqlite.db as unknown as Env["DB"] };
+      const mcp = async (bearer: string) => (await worker.fetch(new Request(`${ORIGIN}/mcp`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+      }), env, ctx)).status;
+      const { client_id, refresh_token, access_token } = await connect(worker, env);
+      const oldPassword = env.AUTH_TOKEN;
+      const connected = await mcp(access_token);
+      expect(connected).not.toBe(401);
+      expect(await mcp(oldPassword)).toBe(connected);
+
+      env = { ...env, AUTH_TOKEN: "a different password" };
+      expect(await mcp(access_token)).toBe(connected);
+      const refreshed = await token(worker, env, { grant_type: "refresh_token", refresh_token, client_id });
+      expect(refreshed.status).toBe(200);
+      expect(await mcp(((await refreshed.json()) as { access_token: string }).access_token)).toBe(connected);
+      // An app that was given the password itself is the one that stops.
+      expect(await mcp(oldPassword)).toBe(401);
+    } finally {
+      sqlite.close();
+      resetDatabaseInit();
+    }
   });
 });
 

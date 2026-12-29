@@ -28,6 +28,7 @@ import {
   ROTATION_STEP_IDS,
   type ChangePasswordKey,
   type RecheckResult,
+  type RotateError,
   type RotateOutcome,
   type RotationStepId,
 } from "./rotation-state";
@@ -41,7 +42,7 @@ import {
   type StepId as RailStepId,
 } from "./steps";
 import { STAT_ICONS, STAT_KEYS, hasStats } from "./valuePanel";
-import { PREVIEW_DETAILS_NOTICE, attribution, webToolRows } from "./web/rows";
+import { PREVIEW_DETAILS_NOTICE, WEB_RESET_MEMBER_NOTE, attribution, webToolRows } from "./web/rows";
 import { WEB_TOOLS_INTRO } from "./web/apps";
 import "./style.css";
 
@@ -870,9 +871,9 @@ function unlockBrainScreen(
     errorMsg ? notice(errorMsg) : "",
     h("div", { class: "field-stack" }, [password]),
     connect,
-    back,
-    // Changing a password is management, not onboarding: desktop only for now.
-    IS_WEB ? "" : lost,
+    // On the web this is the first thing a locked-out person looks for, so it
+    // sits with the field it is about.
+    ...(IS_WEB ? [lost, back] : [back, lost]),
     memberHelp,
   );
   // Row D, or the member-aware wrong-credential error (plan §4.4/§4.5) - never
@@ -955,11 +956,16 @@ function manualEntryScreen(
   const lost = h("button", { class: "btn-ghost btn-stack" }, [
     t("connectExisting.lostPassword"),
   ]);
-  lost.addEventListener("click", () => {
+  lost.addEventListener("click", async () => {
     beginRotation();
     rotationExit = () => manualEntryScreen(errorMsg, address.value, tone);
     rotationTypedAddress = address.value.trim();
-    lostPasswordIntroScreen(null);
+    // The web target signs in once, to make the change, so an address it can
+    // use as it stands skips the search.
+    const known = IS_WEB
+      ? await invoke<string>("validate_brain_address", { address: address.value }).catch(() => null)
+      : null;
+    lostPasswordIntroScreen(known);
   });
 
   // Same wrong-credential branch as `unlockBrainScreen` (#P0-2): a member's
@@ -1004,6 +1010,7 @@ function manualEntryScreen(
     errorMsg ? notice(errorMsg, tone) : "",
     h("div", { class: "field-stack" }, [address, password]),
     connect,
+    IS_WEB ? lost : "",
     back,
     h("p", { class: "footnote" }, [t("connectExisting.footnote")]),
     IS_WEB ? "" : lost,
@@ -2045,6 +2052,7 @@ function cloudflareWaitingScreen(lede: string) {
         t("cloudflare.watchingSignIn"),
       ]),
     ]),
+    cancelSignInButton(),
   );
 }
 
@@ -2105,7 +2113,9 @@ function lostPasswordIntroScreen(address: string | null, errorMsg?: string) {
   rotationAddress = address;
   rotationBack = () => lostPasswordIntroScreen(address);
 
-  const signedIn = signedInToCloudflare();
+  // The web target gives its access back after every use, so with the address
+  // known it signs in at the end, for the change itself (`runRotation`).
+  const signedIn = IS_WEB ? address !== null : signedInToCloudflare();
   // With the brain already known there is nothing left to look for; otherwise
   // the scan runs first and the picker chooses.
   const proceed = () => (address ? choosePasswordScreen() : void lostDiscovery());
@@ -2131,12 +2141,17 @@ function lostPasswordIntroScreen(address: string | null, errorMsg?: string) {
       t(signedIn ? "changePassword.lostBodySignedIn" : "changePassword.lostBodySignIn"),
     ]),
     keyNotice(t("changePassword.lostNotice")),
+    IS_WEB ? h("p", { class: "footnote" }, [WEB_RESET_MEMBER_NOTE]) : "",
     errorMsg ? notice(errorMsg) : "",
     primary,
     back,
     // What granting Cloudflare access means, unchanged: nothing about changing
     // a password alters that bargain.
-    signedIn ? "" : h("p", { class: "footnote" }, [t("connectExisting.signInFootnote")]),
+    signedIn && !IS_WEB
+      ? ""
+      : h("p", { class: "footnote" }, [
+          t(IS_WEB ? "changePassword.signInFootnote" : "connectExisting.signInFootnote"),
+        ]),
   );
   // Row G (plan §4.4): one line, then silent - no other screen in this flow
   // calls ridgeSay, by design (plan §4.7's delight budget: rotation gets less
@@ -2305,13 +2320,16 @@ function lostAddressScreen(
 function choosePasswordScreen() {
   currentScreen = choosePasswordScreen;
   setRail("rotation");
+  // Readable text, so the browser must not treat it as such: spell checkers can
+  // send what they check to a server.
+  const secretField = { type: "text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false" };
   const pw = h("input", {
-    type: "text",
+    ...secretField,
     placeholder: t("password.placeholder"),
     "aria-label": t("password.placeholder"),
   });
   const confirm = h("input", {
-    type: "text",
+    ...secretField,
     placeholder: t("password.confirmPlaceholder"),
     "aria-label": t("password.confirmPlaceholder"),
   });
@@ -2444,8 +2462,10 @@ function savePasswordScreen() {
   // btn-danger is a small pill everywhere else in the app; here it is the
   // screen's primary, so it borrows the setup buttons' metrics. Its label is
   // itself the acknowledgement, matching the one other place in the app where
-  // that is true (freeing the old search index).
-  const confirm = h("button", { class: "btn-primary btn-danger" }, [
+  // that is true (freeing the old search index). Not on the web, where the
+  // danger colour only showed on hover, which a phone keeps after a tap: there
+  // it is an ordinary next step and looks like one.
+  const confirm = h("button", { class: IS_WEB ? "btn-primary" : "btn-primary btn-danger" }, [
     t("changePassword.saveConfirm"),
   ]);
   confirm.addEventListener("click", () => void runRotation());
@@ -2476,7 +2496,9 @@ const ROTATION_STEP_LABELS: Record<RotationStepId, ChangePasswordKey> = {
 };
 
 function rotationSteps(): { id: StepId; label: string }[] {
-  return ROTATION_STEP_IDS.map((id) => ({ id, label: t(ROTATION_STEP_LABELS[id]) }));
+  // A page saves nothing on this computer.
+  const ids = ROTATION_STEP_IDS.filter((id) => !IS_WEB || id !== "local");
+  return ids.map((id) => ({ id, label: t(ROTATION_STEP_LABELS[id]) }));
 }
 
 /** Step state lives outside the render so a locale change redraws the checklist
@@ -2516,6 +2538,17 @@ function rotationProgressScreen() {
 }
 
 async function runRotation() {
+  if (IS_WEB) {
+    // Straight from the click, or the browser blocks the window. Every attempt
+    // signs in: the access was given back when the last one ended.
+    currentScreen = () => cloudflareWaitingScreen(t("changePassword.waitingLede"));
+    currentScreen();
+    try {
+      accounts = await invoke<Account[]>("connect_cloudflare");
+    } catch (e) {
+      return rotationFailed({ stage: "notSent", detail: String(e) });
+    }
+  }
   rotationStepStatus.clear();
   rotationProgressScreen();
   const unlisten = await listen<StepEvent>("setup-progress", (e) => {
@@ -2539,21 +2572,24 @@ async function runRotation() {
     else rotateDoneScreen();
   } catch (e) {
     unlisten();
-    const failure = rotateErrorOf(e);
-    if (failure.stage === "unconfirmed") rotationMayBeLive = true;
-    switch (screenForFailure(failure.stage, rotationMayBeLive)) {
-      case "failLocal":
-        rotateFailLocalScreen(null, failure.detail);
-        break;
-      case "failUnsure":
-        rotateFailUnsureScreen(failure.detail);
-        break;
-      case "blocked":
-        rotateBlockedScreen(failure.detail);
-        break;
-      default:
-        rotateFailNotSentScreen(failure.detail);
-    }
+    rotationFailed(rotateErrorOf(e));
+  }
+}
+
+function rotationFailed(failure: RotateError) {
+  if (failure.stage === "unconfirmed") rotationMayBeLive = true;
+  switch (screenForFailure(failure.stage, rotationMayBeLive)) {
+    case "failLocal":
+      rotateFailLocalScreen(null, failure.detail);
+      break;
+    case "failUnsure":
+      rotateFailUnsureScreen(failure.detail);
+      break;
+    case "blocked":
+      rotateBlockedScreen(failure.detail);
+      break;
+    default:
+      rotateFailNotSentScreen(failure.detail);
   }
 }
 
@@ -2679,6 +2715,11 @@ function rotateFailUnsureScreen(detail: string, recheck?: RecheckResult) {
         "recheck_password",
         recheckArgs(rotationPassword, rotationAddress),
       );
+      if (live && IS_WEB) {
+        // Nothing is left to save on this computer, so this was the last step.
+        rotationMayBeLive = false;
+        return rotateDoneScreen();
+      }
       result = live ? "confirmed" : "notLive";
     } catch {
       result = "unreachable";
@@ -2709,7 +2750,7 @@ function rotateFailUnsureScreen(detail: string, recheck?: RecheckResult) {
     // Not decoration: nothing local was written, so this machine still holds a
     // password that may now be dead, and the window with the live one is about
     // to be closed.
-    h("p", { class: "footnote" }, [t("changePassword.failUnsureFootnote")]),
+    IS_WEB ? "" : h("p", { class: "footnote" }, [t("changePassword.failUnsureFootnote")]),
   );
   // Spotlights the password card first, per plan §4.5 - the line's own text
   // says to save it before anything else, so the ring goes where the text
@@ -2796,8 +2837,17 @@ function rotateDoneScreen(revealed = false) {
   ]);
   reveal.addEventListener("click", () => rotateDoneScreen(!revealed));
 
-  const open = h("button", { class: "btn-primary" }, [t("details.openDashboard")]);
-  open.addEventListener("click", () => void invoke("open_dashboard"));
+  const open = h("button", { class: "btn-primary" }, [
+    t(IS_WEB ? "common.continue" : "details.openDashboard"),
+  ]);
+  open.addEventListener("click", async () => {
+    if (!IS_WEB) return void invoke("open_dashboard");
+    // Setup carries on where the forgotten password stopped it.
+    open.disabled = true;
+    open.textContent = t("common.checking");
+    details = await invoke<ConnectionDetails>("get_connection_details");
+    await existingTeamScreen(details.workerUrl, rotationPassword.trim(), () => rotateDoneScreen());
+  });
 
   show(
     brand(),
@@ -2816,7 +2866,8 @@ function rotateDoneScreen(revealed = false) {
       // on every one of them trains people to skip the block - including the
       // person it was written for.
       keyNotice(t("changePassword.doneLeak")),
-      h("div", { class: "row-actions" }, [disconnect]),
+      // The control it opens is in the desktop app.
+      IS_WEB ? "" : h("div", { class: "row-actions" }, [disconnect]),
     ]),
     // Collapsed by default, so it is not sitting in a window someone walked
     // away from - but still reachable, which is what the save gate promised.

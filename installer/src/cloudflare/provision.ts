@@ -3,10 +3,10 @@
  * src-tauri/src/cf/provision.rs and discover.rs: same order, same guards, and
  * every create is preceded by a look, so a retry never duplicates anything.
  */
-import type { ProvisionStep } from "../platform/backend";
+import type { ProvisionStep, ResetStep } from "../platform/backend";
 import type { WorkerBundle, WorkerManifest } from "./bundle";
 import { CfError, type Binding, type CfClient, type Sleep } from "./client";
-import { checkCapture, checkHealth, turnOnTeamMode, type Answer } from "./mempal";
+import { checkCapture, checkHealth, probeExisting, turnOnTeamMode, type Answer } from "./mempal";
 
 /** Not the desktop app's "second-brain-oauth": that name is the original project's. */
 export const KV_TITLE = "mempal-oauth";
@@ -247,4 +247,25 @@ export async function provision(input: ProvisionInput): Promise<string> {
     }
   });
   return url;
+}
+
+/**
+ * Waits until the Mempal accepts its new password. Until the change reaches
+ * every Cloudflare location, a refusal is the expected answer. A Mempal whose
+ * search is unwell still counts: the question is only whether the password works.
+ */
+export async function confirmPassword(
+  input: { url: string; password: string; fetch: typeof fetch; sleep: Sleep },
+  onStep: (step: ResetStep) => void,
+): Promise<boolean> {
+  onStep({ step: "confirm", status: "running" });
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    if ((await probeExisting(input.fetch, input.url, input.password)) === "valid") {
+      onStep({ step: "confirm", status: "done" });
+      return true;
+    }
+    if (attempt < ATTEMPTS) await input.sleep(WAIT_MS);
+  }
+  onStep({ step: "confirm", status: "error" });
+  return false;
 }

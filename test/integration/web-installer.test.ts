@@ -243,6 +243,148 @@ describe("connecting a Mempal that exists", () => {
   });
 });
 
+describe("a forgotten password", () => {
+  const NEW = "a brand new password";
+  let url: string;
+
+  beforeEach(async () => {
+    const owner = cf.backend();
+    await owner.signIn();
+    url = (await install(owner)).workerUrl;
+    cf.upstream = [];
+    cf.mempalCalls = [];
+    cf.revoked = [];
+    steps = [];
+  });
+
+  const reset = async (address = url, password = NEW, backend = cf.backend()) => {
+    await backend.signIn();
+    await backend.resetPassword(address, password, (s) => steps.push(`${s.step}:${s.status}`));
+    return backend;
+  };
+  const writes = () => cf.upstream.filter((u) => u.method !== "GET" && u.url.includes("/client/v4/"));
+  const failSecret = (answer: () => Response | "lost") => {
+    cf.intercept = (method, path) => (method === "PUT" && path.endsWith("/secrets") ? answer() : undefined);
+  };
+  const refusal = (status: number, message = "no") =>
+    Response.json({ success: false, errors: [{ code: 1, message }] }, { status });
+
+  it("is replaced in place, with one write, and leaves everything else alone", async () => {
+    const before = cf.scripts.get("mempal")!.bindings.filter((b) => b.name !== "AUTH_TOKEN");
+    const backend = await reset(url, `  ${NEW} `);
+
+    expect(cf.password).toBe(NEW);
+    expect(writes().map((u) => [u.method, new URL(u.url).pathname.split(ACCOUNT)[1]])).toEqual([
+      ["PUT", "/workers/scripts/mempal/secrets"],
+    ]);
+    expect(cf.scripts.get("mempal")!.bindings.filter((b) => b.name !== "AUTH_TOKEN")).toEqual(before);
+    expect(cf.memories).toEqual(["Mempal setup complete"]);
+    expect(cf.mempalCalls).toEqual(["GET /health"]);
+    expect(steps).toEqual(["secret:running", "secret:done", "confirm:running", "confirm:done"]);
+    expect(cf.revoked).toEqual(["token-2"]);
+    expect(backend.connection()).toEqual({ workerUrl: url, mcpUrl: `${url}/mcp`, teamMode: false });
+    await expect(cf.backend().connectExisting(url, PASSWORD)).rejects.toMatchObject({ errorKey: "ErrorWrongPassword" });
+  });
+
+  it("never puts the password in an address", async () => {
+    await reset(url, "recognisable-secret");
+    expect(cf.upstream.map((u) => u.url).join()).not.toContain("recognisable");
+    expect(cf.mempalCalls.join()).not.toContain("recognisable");
+  });
+
+  it("waits while the old password is still in force", async () => {
+    cf.settling = 5;
+    await reset();
+    expect(cf.mempalCalls).toHaveLength(6);
+  });
+
+  it("says it may already be in use when the Mempal never accepts it, and can be checked later", async () => {
+    cf.settling = 1000;
+    await expect(reset()).rejects.toMatchObject({ stage: "unconfirmed" });
+    expect(steps.at(-1)).toBe("confirm:error");
+    expect(cf.revoked).toEqual(["token-2"]);
+    await expect(cf.backend().connectExisting(url, NEW)).rejects.toMatchObject({ errorKey: "ErrorWrongPassword" });
+    cf.settling = 0;
+    await expect(cf.backend().connectExisting(url, NEW)).resolves.toBeTruthy();
+  });
+
+  it("refuses a short password before calling Cloudflare", async () => {
+    const backend = cf.backend();
+    await backend.signIn();
+    cf.upstream = [];
+    await expect(backend.resetPassword(url, "  elevenchars  ", () => undefined)).rejects.toEqual({
+      stage: "notSent",
+      detail: "Use at least 12 characters.",
+    });
+    expect(cf.upstream).toEqual([]);
+  });
+
+  it("changes nothing without a sign-in", async () => {
+    await expect(cf.backend().resetPassword(url, NEW, () => undefined)).rejects.toMatchObject({ stage: "notSent" });
+    const denied = cf.backend({ authorize: () => Promise.reject("Cloudflare sign-in was not completed. Try again.") });
+    await expect(reset(url, NEW, denied)).rejects.toMatch(/not completed/);
+    expect(writes()).toEqual([]);
+  });
+
+  it("changes nothing when Cloudflare denies the write", async () => {
+    for (const status of [401, 403]) {
+      failSecret(() => refusal(status));
+      await expect(reset()).rejects.toMatchObject({ stage: "notSent", detail: expect.stringMatching(/did not allow/) });
+    }
+    expect(cf.password).toBe(PASSWORD);
+    expect(steps.at(-1)).toBe("secret:error");
+    expect(cf.tokens.size).toBe(0);
+  });
+
+  it("repeats Cloudflare's reason when it rejects the write", async () => {
+    failSecret(() => refusal(400, "Not deployed"));
+    await expect(reset()).rejects.toEqual({ stage: "notSent", detail: 'Cloudflare said: "Not deployed"' });
+    expect(cf.password).toBe(PASSWORD);
+  });
+
+  it("does not claim the old password still works when the answer was lost", async () => {
+    failSecret(() => "lost");
+    await expect(reset()).rejects.toMatchObject({ stage: "unconfirmed" });
+    expect(cf.password).toBe(NEW);
+
+    // Lost first, refused on the retry: the first may still have landed.
+    let calls = 0;
+    failSecret(() => (++calls === 1 ? "lost" : refusal(401)));
+    await expect(reset()).rejects.toMatchObject({ stage: "unconfirmed" });
+  });
+
+  it("knows nothing was sent when the lookup before it failed", async () => {
+    cf.intercept = (_method, path) => (path.endsWith("/workers/scripts") ? refusal(500) : undefined);
+    await expect(reset()).rejects.toMatchObject({ stage: "notSent" });
+    expect(writes()).toEqual([]);
+  });
+
+  it("only touches the Mempal at that address, in whichever account holds it", async () => {
+    cf.accounts = [{ id: "b".repeat(32), name: "Empty" }, ...cf.accounts];
+    await reset();
+    expect(cf.password).toBe(NEW);
+    cf.upstream = [];
+
+    await expect(reset("https://mempal.someone-else.workers.dev")).rejects.toMatchObject({
+      stage: "notSent",
+      detail: expect.stringMatching(/didn't find this Mempal/),
+    });
+    await expect(reset("https://memory.example.com")).rejects.toMatchObject({ stage: "notSent" });
+    cf.scripts.set("mempal", { bindings: [{ type: "kv_namespace", name: "X" }] });
+    await expect(reset()).rejects.toMatchObject({ detail: expect.stringMatching(/didn't find this Mempal/) });
+    expect(writes()).toEqual([]);
+  });
+
+  it("explains the manual way for an address it cannot reach", () => {
+    const { resettableAddress } = cf.backend();
+    expect(resettableAddress("mempal.acme.workers.dev/mcp")).toBe("https://mempal.acme.workers.dev");
+    for (const other of ["https://memory.example.com", "https://other.acme.workers.dev", "https://mempal.workers.dev"]) {
+      expect(() => resettableAddress(other), other).toThrow(/Cloudflare dashboard/);
+    }
+    expect(() => resettableAddress("")).toThrow(/complete web address/);
+  });
+});
+
 describe("a page that closes midway", () => {
   it("gives the access back", async () => {
     const backend = cf.backend();
