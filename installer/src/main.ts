@@ -42,7 +42,7 @@ import {
   type ScreenName,
   type StepId as RailStepId,
 } from "./steps";
-import { SOURCE_LABEL_KEYS, STAT_ICONS, STAT_KEYS, isLongQuote, quoteFor } from "./valuePanel";
+import { SCREEN_STATS, STAT_ICONS, STAT_KEYS } from "./valuePanel";
 import "./style.css";
 
 interface Account {
@@ -222,48 +222,10 @@ function refreshStepRail() {
   else if (next) screen.prepend(next);
 }
 
-// ── The value panel ─────────────────────────────────────────────────────────
-//
-// One testimonial, at the top of the screen and at the size of a headline, on
-// every screen that is asking the user for something rather than reporting on
-// itself. Which quote a screen gets is pure data in `valuePanel.ts`;
-// everything below is the render, and it is deliberately inert - no buttons,
-// no links, nothing focusable, nothing that moves.
-//
-// A figure, a blockquote and a figcaption, because that is what this is. The
-// old gutter card was `aria-hidden`: it was ambient decoration and announcing
-// it would have interrupted the field the user was in. Above the task it is
-// content, so it is named instead - and `show()` still puts focus on the
-// heading, so the band is behind the reader rather than in front of them.
+// ── The value strip ─────────────────────────────────────────────────────────
 
-function valuePanel(): HTMLElement | null {
-  const quote = quoteFor(railScreen);
-  if (!quote) return null;
-
-  const panel = h("figure", { class: "value-panel", "aria-label": t("value.label") }, [
-    h("div", { class: "value-quote-wrap" }, [
-      // Typographic furniture, not punctuation: the words are stored without
-      // it, every locale draws the same mark, and a reader would otherwise
-      // hear an opening quote that never closes.
-      h("span", { class: "value-mark", "aria-hidden": "true" }, ["“"]),
-      // `lang` on the quote and not on the band: the testimonials are English
-      // in both locales, so an Italian reader's synthesiser has to switch
-      // voice for these words and back again for the furniture around them.
-      h("blockquote", { class: "value-quote", lang: "en" }, [quote.text]),
-    ]),
-    h("figcaption", { class: "value-attrib" }, [
-      h("strong", { class: "value-author" }, [quote.author]),
-      h("span", { class: "value-source" }, [t(SOURCE_LABEL_KEYS[quote.source])]),
-    ]),
-  ]);
-  if (isLongQuote(quote)) panel.classList.add("is-long");
-  return panel;
-}
-
-/// The three facts, as the foot of the composition rather than as a footnote
-/// to the quote: they answer "what does this cost me" for the whole screen,
-/// not for the testimonial, and under the task is where that question is
-/// actually being asked. Drawn only where the band is drawn.
+/// The three facts under the task: they answer "what does this cost me" where
+/// that question is being asked. Which screens show them is in `valuePanel.ts`.
 function valueStats(): HTMLElement {
   const stats = h("p", { class: "value-stats" });
   for (const key of STAT_KEYS) {
@@ -286,23 +248,12 @@ function show(...nodes: (Node | string)[]) {
   // canvas it stands on is drawn by `body::before`, and its width has to
   // change with it.
   document.body.classList.toggle("has-steprail", rail !== null);
-  // The band is part of the rail's layout - the wide composition, the task
-  // column with Ridge's gutter kept clear beside it - so it is drawn only
-  // where that layout is. Without the rail the column is right-aligned
-  // against the window edge and there is nothing to span. Both of the ways
-  // that happens (a launch mode, or a screen and path that cannot co-occur)
-  // already have no quote or no rail, so this costs nothing and makes the
-  // geometry an invariant rather than a coincidence.
-  //
-  // Above the task and, for the stat strip, below all of it: the quote is the
-  // reason to answer the screen, so it comes before the question, and the
-  // three facts close the composition rather than interrupting it.
-  const value = rail ? valuePanel() : null;
+  // The strip is part of the rail's layout, so it is drawn only with the rail.
+  const stats = rail !== null && SCREEN_STATS[railScreen];
   const screen = h("div", { class: "screen", tabindex: "-1" }, [
     ...(rail ? [rail] : []),
-    ...(value ? [value] : []),
     ...nodes,
-    ...(value ? [valueStats()] : []),
+    ...(stats ? [valueStats()] : []),
   ]);
   app.replaceChildren(screen);
   // The rail comes before the heading in reading order, which is right for a
@@ -1692,7 +1643,7 @@ function detailsScreen() {
   done.addEventListener("click", () => void invoke("open_dashboard"));
   const star = h("button", { class: "text-link", type: "button" }, [t("details.starOnGitHub")]);
   star.addEventListener("click", () =>
-    void invoke("open_external", { url: "https://github.com/rahilp/second-brain-cloudflare" }),
+    void invoke("open_external", { url: "https://github.com/tomascnavas/mempal" }),
   );
   const cards = h("div", {}, detailCards(details!));
   const team = teamMode ? teamCard(connectionRole) : null;

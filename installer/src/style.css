@@ -2265,126 +2265,18 @@ body.has-steprail .ridge-bubble {
   max-width: 220px;
 }
 
-/* The editorial band ────────────────────────────────────────────────────────
-   One testimonial, above the task, at the size of a headline (main.ts
-   valuePanel, valuePanel.ts).
-
-   It used to be a 340px card pinned to the bottom-right corner that faded out
-   whenever Ridge spoke. That is the quietest place a window has, and this is
-   the one piece of the screen written to convince somebody, so it now opens
-   the composition instead: a kicker, an oversized quotation mark, the words at
-   between 22 and 44px of Georgia, the author at a size that reads as a byline,
-   and a rule under all of it before the task starts.
-
-   Three things carry the responsive behaviour, and all three are the same
-   idea - the band is the first thing to give way when the window shrinks,
-   because it is the only thing on screen nobody has to act on:
-
-   1. `--value-quote` scales with the *smaller* of the window's width and its
-      height. Width alone would set 44px type in a 1440x600 window and push
-      the button the user came for off the bottom; the `vh` term is what makes
-      a short window a short band.
-   2. `--value-rhythm` collapses the padding and the margin around the rule on
-      the same clock, so the band loses its air before it loses its size.
-   3. `.is-long` drops the three testimonials that would otherwise take an
-      extra line down one step (`LONG_QUOTE_CHARS` in valuePanel.ts).
-
-   The band is `--band-w` wide inside a task column that is narrower than
-   that, so it deliberately overflows to the right. That is the whole trick:
-   `.screen` stays the column Ridge measures himself against, and only these
-   two elements reach across the canvas.
-
-   The rule that used to fade this out whenever Ridge spoke is gone: he stands
-   beside the task, under the band's rule, and the one window short enough for
-   his bubble to reach the band's own line is handled where the rest of the
-   short-window behaviour is, at the foot of this file. */
+/* The value strip ──────────────────────────────────────────────────────────
+   Three facts under the task (main.ts valueStats, valuePanel.ts). It is
+   `--band-w` wide inside a narrower task column, so it overflows to the right
+   on purpose: `.screen` stays the column Ridge measures himself against.
+   `--value-rhythm` shrinks its margin with the window height. */
 body.has-steprail:has(.screen) {
-  --value-quote: clamp(22px, min(3.6vw, 5vh), 44px);
-  /* The hanging indent the quotation mark sits in. */
-  --value-indent: clamp(34px, 4.6vw, 56px);
   --value-rhythm: clamp(12px, 3vh, 32px);
 }
 
-/* Absent by default rather than shown by default: the band belongs to the
-   rail's layout, and outside it - a launch mode, the details screen - there
-   is no composition for it to open. `display: none` takes it out of the
-   layout and the accessibility tree together. */
-.value-panel,
+/* Absent by default: outside the rail's layout there is nothing to close. */
 .value-stats {
   display: none;
-}
-
-body.has-steprail:has(.screen) .value-panel {
-  display: block;
-  width: var(--band-w);
-  margin: 0 0 var(--value-rhythm);
-  padding: var(--s-5);
-  background: var(--surface-muted);
-  border: 0;
-  border-radius: var(--r-card);
-}
-
-body.has-steprail:has(.screen) .value-panel.is-long {
-  --value-quote: clamp(20px, min(3.15vw, 4.4vh), 40px);
-}
-
-.value-quote-wrap {
-  position: relative;
-  padding-left: var(--value-indent);
-}
-
-/* The only piece of brand on the band, and it is punctuation. Absolutely
-   positioned so the quote's first line starts at the same left edge as its
-   second: a mark in the flow would indent one line and hang the rest. */
-.value-mark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-size: calc(var(--value-quote) * 2.3);
-  line-height: 0.8;
-}
-
-.value-quote {
-  margin: 0;
-  /* A measure, not the window. Past this a line is long enough that the eye
-     loses the start of the next one, and the band is 1000px wide before it
-     gets there. */
-  max-width: 940px;
-  color: var(--text-primary);
-  font-family: var(--font-serif);
-  font-size: var(--value-quote);
-  font-weight: 400;
-  line-height: 1.14;
-  letter-spacing: -0.019em;
-  text-wrap: pretty;
-}
-
-.value-attrib {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-3);
-  margin: clamp(8px, 1.8vh, 18px) 0 0 var(--value-indent);
-}
-
-/* Named at a size somebody would sign with. The quote is only worth its space
-   if a real person said it, so the name is the second-largest thing in the
-   band rather than a caption under it. */
-.value-author {
-  color: var(--text-primary);
-  font-size: clamp(15px, calc(var(--value-quote) * 0.53), 22px);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.014em;
-  /* Two of the eight are Reddit handles with no spaces in them. */
-  overflow-wrap: anywhere;
-}
-
-.value-source {
-  color: var(--text-secondary);
-  font-size: var(--fs-xs);
 }
 
 /* The three facts, closing the composition.
@@ -2419,17 +2311,12 @@ body.has-steprail:has(.screen) .value-stats {
 /* ── Short windows ───────────────────────────────────────────────────────────
    The app opens at 940x700 and its minimum is 760x560 (src-tauri/windows.rs),
    so on the two sizes that matter most the window is shorter than the content
-   would like. The band's own type and rhythm already scale with `vh`; this is
+   would like. The strip's margin already scales with `vh`; this is
    the rest of the composition doing the same thing, in two steps.
 
-   The order things give way in is the order they matter in. Air goes first -
-   the gaps between blocks, the padding inside the controls, the display size
-   of the heading. Then, below 620px, the two pieces of the band that are
-   furniture rather than testimony: the kicker line (the oversized quotation
-   mark already says what it says) and the three facts. The quote, the author,
-   the fields, the notice, the primary button and the way back are never
-   touched - a window at its minimum still shows a real person's words and
-   still shows every control that gets the user out of the screen. */
+   Air goes first - the gaps between blocks, the padding inside the controls,
+   the display size of the heading. Then, below 620px, the three facts. The
+   fields, the notice, the primary button and the way back are never touched. */
 @media (max-height: 720px) {
   body.has-steprail:has(.screen) {
     --fs-display: 30px;
@@ -2481,29 +2368,7 @@ body.has-steprail:has(.screen) .value-stats {
 }
 
 @media (max-height: 620px) {
-  /* The one place the band gives up the full width, and it is Ridge's doing.
-     He stands beside the task and his bubble opens above his head; on a
-     window this short the task is high enough that the top of that bubble
-     reaches the band's last line. Everywhere else it clears it - at 940x700
-     the bubble passes under the attribution with room to spare, and only the
-     hairline runs behind it.
-
-     Padding rather than a narrower band: the rule still spans the whole
-     canvas, so the composition keeps its width, and only the words step out
-     of the column he can climb into. `--task-inset` is exactly that column,
-     which is why the two are the same number. */
-  body.has-steprail:has(.screen) .value-panel {
-    padding-right: var(--task-inset);
-  }
-
-  /* The kicker names what the oversized quotation mark and the byline under
-     it have already made obvious, and it costs a line of its own. */
-  body.has-steprail:has(.screen) .value-kicker {
-    display: none;
-  }
-
-  /* The three facts are ours rather than a user's, they repeat on every
-     screen, and they are the one block here that nothing depends on. At the
+  /* The three facts repeat on every screen and nothing depends on them. At the
      window's minimum height that makes them the right thing to spend. */
   body.has-steprail:has(.screen) .value-stats {
     display: none;

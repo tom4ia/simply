@@ -520,6 +520,8 @@ describe("tool definitions have a single source of truth", () => {
 });
 
 /**
+ * The table now lives in docs/UPSTREAM_README.md; Mempal's own README has none.
+ *
  * The README's "Memory tools" table is the first thing a new user reads, and it
  * is the one place the tool list is written out by hand. It described six tools
  * for the whole of v3's development while the server exposed twelve — `share`,
@@ -527,7 +529,7 @@ describe("tool definitions have a single source of truth", () => {
  * because nothing was looking.
  */
 describe("README's memory-tools table matches the server", () => {
-  const README = resolve(import.meta.dirname, "../../README.md");
+  const README = resolve(import.meta.dirname, "../../docs/UPSTREAM_README.md");
 
   it("names every tool the MCP server exposes, and no others", () => {
     const readme = readFileSync(README, "utf8");
