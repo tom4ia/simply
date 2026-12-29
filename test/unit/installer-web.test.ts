@@ -35,11 +35,21 @@ describe("the host adapter", () => {
 
 describe("the preview", () => {
   it("has no network, storage or logging call to leak a password through", () => {
-    for (const f of ["web.ts", "preview.ts", "password.ts"]) {
-      expect(read(`platform/${f}`), f).not.toMatch(
+    const web = read("platform/web.ts");
+    const live = web.slice(web.indexOf("function liveBackend()"), web.indexOf("const backend: CloudflareBackend"));
+    expect(live).toContain("createBackend(");
+    const sources = { web: web.replace(live, ""), preview: read("platform/preview.ts"), password: read("platform/password.ts") };
+    for (const [name, source] of Object.entries(sources)) {
+      expect(source, name).not.toMatch(
         /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|console\./,
       );
     }
+  });
+
+  it("is what gets built until every live setting is present", () => {
+    const web = read("platform/web.ts");
+    expect(web).toContain("IS_PREVIEW = !(clientId && scopes && bridge)");
+    expect(web).toContain("IS_PREVIEW ? previewBackend : liveBackend()");
   });
 });
 

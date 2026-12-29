@@ -105,5 +105,7 @@ export const previewBackend: CloudflareBackend = {
     return sampleDetails(false);
   },
 
+  async setTeamMode() {},
+
   dashboardUrl: () => null,
 };

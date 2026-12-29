@@ -10,6 +10,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["worker-configuration.d.ts", "src/**/*.ts", "test/**/*.ts", "vitest.setup.ts"],
+  "include": ["worker-configuration.d.ts", "src/**/*.ts", "bridge/**/*.ts", "test/**/*.ts", "vitest.setup.ts"],
   "exclude": ["node_modules"]
 }

@@ -1,11 +1,7 @@
 /**
- * What a browser install needs from Cloudflare, and the seam a real one plugs
- * into: implement this interface, use it in `web.ts`, and set `IS_PREVIEW` to
- * false. The screens do not change.
- *
- * A real `signIn` is an OAuth + PKCE redirect. The page unloads, so that
- * implementation also has to restore the wizard on return, and ask for the
- * password again rather than store it.
+ * What a browser install needs from Cloudflare. Two implementations: the real
+ * one (`../cloudflare/backend.ts`) and the preview stub (`preview.ts`).
+ * `web.ts` picks one at build time; the screens do not change.
  */
 export interface Account {
   id: string;
@@ -43,6 +39,8 @@ export interface CloudflareBackend {
   ): Promise<InstallDetails>;
   discover(accountId: string): Promise<{ name: string; url: string }[]>;
   connectExisting(address: string, password: string): Promise<InstallDetails>;
+  /** Turns team mode on for the Mempal just connected. */
+  setTeamMode(teamMode: boolean): Promise<void>;
   /** The installed dashboard, or null when there is none to open. */
   dashboardUrl(): string | null;
 }

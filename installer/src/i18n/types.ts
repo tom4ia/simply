@@ -218,6 +218,7 @@ export type Messages = {
     existingTitle: string;
     existingLede: string;
     existingFootnote: string;
+    ownerNote: string;
   };
   connectExisting: {
     title: string;

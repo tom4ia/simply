@@ -5,12 +5,33 @@ import type { Platform } from "./types";
 import type { CloudflareBackend, ProvisionStep } from "./backend";
 import { checkPassword, generatePassword, MIN_PASSWORD_LENGTH } from "./password";
 import { announce, previewBackend } from "./preview";
+import { createBackend } from "../cloudflare/backend";
+import { loadBundle } from "../cloudflare/bundle";
+import { cancelSignIn, signInWindow } from "../cloudflare/popup";
+
+// Set at build time (installer/.env.example). None of these are secret.
+const clientId = import.meta.env.VITE_CF_OAUTH_CLIENT_ID ?? "";
+const scopes = import.meta.env.VITE_CF_OAUTH_SCOPES ?? "";
+const bridge = (import.meta.env.VITE_BRIDGE_URL ?? "").replace(/\/+$/, "");
 
 export const IS_WEB = true as boolean;
-/** True while `backend` is the stub. A real backend sets this to false. */
-export const IS_PREVIEW = true as boolean;
+/** True until every setting above is present: the stub installs nothing. */
+export const IS_PREVIEW = !(clientId && scopes && bridge) as boolean;
 
-const backend: CloudflareBackend = previewBackend;
+function liveBackend(): CloudflareBackend {
+  const live = createBackend({
+    bridge,
+    authorize: () => signInWindow({ clientId, scopes, redirectUri: `${window.location.origin}/oauth/callback` }),
+    loadBundle: () => loadBundle(window.fetch.bind(window)),
+    fetch: window.fetch.bind(window),
+    sleep: (ms) => new Promise((done) => window.setTimeout(done, ms)),
+  });
+  // Leaving midway gives the Cloudflare access back too.
+  window.addEventListener("pagehide", () => live.abandon((url, body) => navigator.sendBeacon(url, body)));
+  return live;
+}
+
+const backend: CloudflareBackend = IS_PREVIEW ? previewBackend : liveBackend();
 
 /** Page memory only: never stored, logged or sent by this file. */
 let password = "";
@@ -60,6 +81,7 @@ const commands: Record<string, Handler> = {
   },
 
   connect_cloudflare: () => backend.signIn(),
+  cancel_sign_in: () => cancelSignIn(),
   start_provisioning: async (a) => {
     const details = await backend.provision(
       { accountId: String(a.accountId), teamMode: a.teamMode === true, password },
@@ -70,7 +92,7 @@ const commands: Record<string, Handler> = {
   },
   discover_brains: (a) => backend.discover(String(a.accountId)),
   connect_existing: (a) => backend.connectExisting(String(a.address), String(a.password)),
-  set_team_mode: () => undefined,
+  set_team_mode: (a) => backend.setTeamMode(a.teamMode === true),
 
   copy_text: (a) => copyText(String(a.text)),
   open_external: (a) => openExternal(String(a.url)),

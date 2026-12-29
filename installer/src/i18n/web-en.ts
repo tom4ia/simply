@@ -29,7 +29,8 @@ export const webEn: Messages = {
     ...en.cloudflare,
     lede: "Cloudflare will host this new Mempal in an account you control. Sign in to an existing Cloudflare account, or create a free one.",
     signIn: "Sign in with Cloudflare",
-    footnote: "Cloudflare handles the sign-in. Mempal never sees your Cloudflare password.",
+    footnote:
+      "Cloudflare handles the sign-in, and Mempal never sees your Cloudflare password. We use the access only for this setup, give it back when setup ends, and keep no record of you.",
     waitingTitle: "Finish signing in with Cloudflare",
     waitingLede: "Complete the sign-in or account creation. Setup continues here when it is finished.",
   },
