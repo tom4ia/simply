@@ -18,7 +18,7 @@ describe("living-thread tokens", () => {
     expect(val(light, "--text-secondary")).toBe("#61646c");
     expect(val(light, "--surface-muted")).toBe("#f3f4f6");
     expect(val(light, "--line")).toBe("#e2e4e8");
-    expect(val(light, "--brand-orange")).toBe("#fd540a");
+    expect(val(light, "--brand-orange")).toBe("#ff8a3d");
     expect(val(light, "--action")).toBe("#cc4109");
     expect(val(light, "--accent-ink")).toBe("#bd410e");
   });

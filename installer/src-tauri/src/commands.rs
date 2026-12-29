@@ -1364,6 +1364,7 @@ pub fn copy_text(text: String, app: AppHandle) -> Result<(), String> {
 pub fn open_external(url: String, app: AppHandle) -> Result<(), String> {
     let allowed = url.starts_with("https://chatgpt.com/")
         || url.starts_with("https://claude.ai/")
+        || url.starts_with("https://github.com/tomascnavas/")
         || url.starts_with("https://github.com/rahilp/")
         || url.starts_with("https://community.obsidian.md/")
         || url.starts_with("obsidian://")
