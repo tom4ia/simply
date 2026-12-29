@@ -285,7 +285,7 @@ installer/
 └── dist/                 # built UI (gitignored)
 ```
 
-## Web target (preview)
+## Web target
 
 The same setup screens, in a normal browser:
 
@@ -297,10 +297,14 @@ npm run build:web    # static site in installer/dist-web
 ```
 
 Every host call goes through `src/platform/`: `desktop.ts` passes them to Tauri,
-`web.ts` handles them in the browser. For now the web target installs nothing.
-It uses the stub in `src/platform/preview.ts`, which makes no network requests,
-and a bar saying so stays on every screen. A real installer implements
-`CloudflareBackend` (`src/platform/backend.ts`) and replaces the stub in `web.ts`.
+`web.ts` handles them in the browser.
 
-Add `?preview=one-account`, `sign-in-error`, `failed`, `conflict` or `existing`
+Without the three settings in `.env.example` this builds a preview: the stub in
+`src/platform/preview.ts` makes no network requests, and a bar saying so stays on
+every screen. With them it installs for real, using `src/cloudflare/` (a port of
+`src-tauri/src/cf/`) and the bridge in [`../bridge`](../bridge/README.md).
+Tokens, passwords and progress live in page memory only, so closing the page
+halfway leaves what was created behind, and the next visit reports a name conflict.
+
+In the preview, add `?preview=one-account`, `sign-in-error`, `failed`, `conflict` or `existing`
 to the address to see the screens a normal run does not reach.
