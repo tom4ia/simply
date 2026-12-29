@@ -21,7 +21,7 @@ const OAUTH_PAGE_STYLES = `
     body { background: var(--bg); font-family: var(--font-sans); color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
     .auth-card { width: 100%; max-width: 400px; padding: 40px 32px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); border-radius: 28px; display: flex; flex-direction: column; align-items: center; animation: fade-in 0.5s var(--ease); }
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-    .brand-lockup { display: block; width: 132px; height: 33px; margin-bottom: 28px; }
+    .brand-lockup { display: block; width: 131px; height: 33px; margin-bottom: 28px; }
     h1 { font-family: var(--font-display); font-size: 24px; font-weight: 525; letter-spacing: -0.02em; margin-bottom: 9px; text-align: center; }
     p { font-size: 14px; color: var(--muted); margin-bottom: 34px; text-align: center; line-height: 1.6; max-width: 300px; }
     form { width: 100%; display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
@@ -37,7 +37,7 @@ const OAUTH_PAGE_STYLES = `
 
 export const OAUTH_BRAND_LOCKUP = `<picture>
       <source srcset="/brand-lockup-reverse.svg" media="(prefers-color-scheme: dark)" />
-      <img class="brand-lockup" src="/brand-lockup.svg" alt="simply" width="132" height="33" />
+      <img class="brand-lockup" src="/brand-lockup.svg" alt="simply" width="131" height="33" />
     </picture>`;
 
 // Ampersand first so the entities introduced below survive later passes.
