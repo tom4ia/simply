@@ -118,7 +118,8 @@ describe.skipIf(!chromePath())("the Tools step", () => {
       const page = await toTools(viewport);
       for (const app of ["Pana", "Muse"]) {
         await press(page, `Connect ${app}`);
-        expect(await run(page, 'document.querySelector(".guide .notice").textContent')).toContain(`Not tested with ${app} yet`);
+        // A real Pana has connected with these steps. Nobody has seen Muse do it yet.
+        expect(await run(page, 'document.querySelector(".guide .notice")?.textContent ?? ""')).toMatch(app === "Muse" ? /^Not tested with Muse yet/ : /^$/);
         expect(await run(page, 'document.querySelector(".guide-value").textContent')).toBe(chatPrompt(LINK));
         expect(await primary(page)).toEqual(["Copy text"]);
         await copy(page, "Copy text", "Done, next step");

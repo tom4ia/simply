@@ -197,9 +197,8 @@ export const PERSONAL_AGENTS: ReadyApp[] = [
   {
     name: "Pana",
     status: "ready",
-    // Its guide doesn't say whether it takes a link like this one.
+    // Its guide doesn't say whether it takes a link like this one. A real Pana has connected with these steps.
     sources: ["https://www.heypana.ai/guide/connect-an-app"],
-    before: untested("Pana"),
     steps: chatSteps("Pana"),
   },
   {
