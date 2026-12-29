@@ -303,8 +303,17 @@ Without the three settings in `.env.example` this builds a preview: the stub in
 `src/platform/preview.ts` makes no network requests, and a bar saying so stays on
 every screen. With them it installs for real, using `src/cloudflare/` (a port of
 `src-tauri/src/cf/`) and the bridge in [`../bridge`](../bridge/README.md).
-Tokens, passwords and progress live in page memory only, so closing the page
+Tokens, passwords and install progress live in page memory only, so closing the page
 halfway leaves what was created behind, and the next visit reports a name conflict.
+
+The Tools step is `src/web/guide.ts`, and every step it shows is in `src/web/apps.ts`
+beside the maker's page it comes from. Its place is kept in the tab's session storage
+(the Mempal's address and the ticks, never a password), because a phone may drop the
+tab while the other app is in front. An app counts as working only when the person
+says so: an installed Mempal has no call that lists its connections.
+
+`test/ui/installer-*.test.ts` walk these screens in a real browser. Set
+`INSTALLER_SHOTS` to a folder to save pictures along the way.
 
 In the preview, add `?preview=one-account`, `sign-in-error`, `failed`, `conflict`, `existing`, `reset-failed` or `reset-unsure`
 to the address to see the screens a normal run does not reach.

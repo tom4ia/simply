@@ -179,6 +179,102 @@ body:has(.preview-bar) #app {
   }
 }
 
+/* ── Connect guides ── the Tools step's list, with one guide open in place. */
+.app + .app {
+  border-top: 0.5px solid var(--border);
+}
+
+/* Scrolled to, they stop clear of the top edge and of the preview bar on it. */
+.app,
+.apps .row,
+.guide-step {
+  scroll-margin: calc(var(--preview-h) + var(--s-3)) 0 var(--s-3);
+}
+
+.apps .row-actions > button {
+  width: auto;
+  min-width: 96px;
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.guide {
+  padding: var(--s-2) var(--s-1) var(--s-5);
+}
+
+.guide ol {
+  list-style: none;
+}
+
+.guide-step {
+  display: flex;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+}
+
+.guide-step .steprail-mark {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--text-secondary);
+}
+
+/* Round like the rail's, with the touch area every other button has. */
+button.steprail-mark::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.guide-step.is-done .steprail-mark {
+  color: var(--accent);
+}
+
+.guide-step.is-current .steprail-mark {
+  background: var(--accent-btn);
+  border-color: transparent;
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.guide-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.guide-text {
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.guide-step.is-current .guide-text,
+.guide-text strong {
+  color: var(--text-primary);
+}
+
+.guide-step.is-current .guide-text {
+  font-weight: 500;
+}
+
+/* Whole, not scrolled sideways: a person checks what they are about to paste. */
+.guide-value {
+  margin-top: var(--s-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.guide-body > button {
+  width: auto;
+  margin-top: var(--s-3);
+}
+
+.guide-failed:empty {
+  display: none;
+}
+
 /* ── Phone ── the desktop window never goes below 760px, so this is the one
    layout the original does not have. The gutter it keeps open for the guide
    goes back to the task, and the guide sits under the task, in the flow, where
@@ -222,6 +318,16 @@ body:has(.preview-bar) #app {
 
   .row-actions > button {
     flex: 1;
+  }
+
+  /* One short button: it stays beside the name. */
+  .apps .row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .guide-body > button {
+    width: 100%;
   }
 
   .actions-spread {
