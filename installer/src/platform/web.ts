@@ -1,0 +1,102 @@
+// The browser half of the adapter. It owns what a browser can do by itself
+// (clipboard, links, the password held in page memory) and hands everything
+// that touches a Cloudflare account to a `CloudflareBackend`.
+import type { Platform } from "./types";
+import type { CloudflareBackend, ProvisionStep } from "./backend";
+import { checkPassword, generatePassword, MIN_PASSWORD_LENGTH } from "./password";
+import { announce, previewBackend } from "./preview";
+
+export const IS_WEB = true as boolean;
+/** True while `backend` is the stub. A real backend sets this to false. */
+export const IS_PREVIEW = true as boolean;
+
+const backend: CloudflareBackend = previewBackend;
+
+/** Page memory only: never stored, logged or sent by this file. */
+let password = "";
+
+const listeners = new Map<string, Set<(event: { payload: never }) => void>>();
+
+function emit(event: string, payload: unknown): void {
+  for (const handler of listeners.get(event) ?? []) handler({ payload: payload as never });
+}
+
+async function copyText(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Older browsers, and pages not served over https.
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;opacity:0";
+    document.body.append(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    if (!copied) throw new Error("copy failed");
+  }
+}
+
+function openExternal(url: string): void {
+  if (url.startsWith("mailto:")) window.location.href = url;
+  else window.open(url, "_blank", "noopener,noreferrer");
+}
+
+type Handler = (args: Record<string, unknown>) => unknown;
+
+const commands: Record<string, Handler> = {
+  set_locale: () => undefined,
+  get_app_state: () => ({ mode: "setup", dryRun: false }),
+
+  check_password: (a) => checkPassword(String(a.password)),
+  generate_password: () => generatePassword(),
+  submit_password: (a) => {
+    const trimmed = String(a.password).trim();
+    if (trimmed.length < MIN_PASSWORD_LENGTH) {
+      throw `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+    }
+    password = trimmed;
+  },
+
+  connect_cloudflare: () => backend.signIn(),
+  start_provisioning: async (a) => {
+    const details = await backend.provision(
+      { accountId: String(a.accountId), teamMode: a.teamMode === true, password },
+      (step: ProvisionStep) => emit("setup-progress", step),
+    );
+    password = "";
+    return details;
+  },
+  discover_brains: (a) => backend.discover(String(a.accountId)),
+  connect_existing: (a) => backend.connectExisting(String(a.address), String(a.password)),
+  set_team_mode: () => undefined,
+
+  copy_text: (a) => copyText(String(a.text)),
+  open_external: (a) => openExternal(String(a.url)),
+  open_dashboard: () => {
+    const url = backend.dashboardUrl();
+    if (url) openExternal(url);
+    else announce("Preview: there is no dashboard to open, because nothing was installed.");
+  },
+};
+
+export const invoke: Platform["invoke"] = async <T>(
+  command: string,
+  args: Record<string, unknown> = {},
+): Promise<T> => {
+  const run = commands[command];
+  if (!run) throw new Error(`"${command}" is only available in the desktop app.`);
+  return (await run(args)) as T;
+};
+
+export const listen: Platform["listen"] = async (event, handler) => {
+  const set = listeners.get(event) ?? new Set();
+  listeners.set(event, set);
+  set.add(handler as never);
+  return () => void set.delete(handler as never);
+};
+
+export const setWindowTitle: Platform["setWindowTitle"] = async (title) => {
+  document.title = title;
+};

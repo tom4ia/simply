@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "dev:web": "vite --config vite.web.config.ts",
+    "build:web": "tsc --noEmit && vite build --config vite.web.config.ts",
+    "preview:web": "vite preview --config vite.web.config.ts --port 1431 --strictPort",
     "bundle-worker": "node scripts/bundle-worker.mjs",
     "tauri": "tauri",
     "icons": "tauri icon ../public/icon.png"

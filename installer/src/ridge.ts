@@ -10,6 +10,7 @@
 // outside a webview, so anything worth a test has to be reachable without one.
 import { h } from "./shared";
 import { t } from "./i18n";
+import { IS_WEB } from "./platform";
 import { RIDGE_SVG } from "./ridge-svg";
 import {
   RidgeLineKind, parseSeenSet, serializeSeenSet, hasSeen, withSeen, isFieldFocused,
@@ -323,7 +324,7 @@ export function mount(): void {
   rootEl = h("div", { class: "ridge", "data-ridge-phase": "hidden", "data-ridge-state": "idle" });
 
   figureEl = h("button", { class: "ridge-figure", "aria-hidden": "true", tabindex: "-1" });
-  figureEl.innerHTML = RIDGE_SVG;
+  figureEl.innerHTML = IS_WEB ? '<img src="/logo.svg" alt="">' : RIDGE_SVG;
   figureEl.addEventListener("click", () => ridgeDismiss());
 
   bubbleTextEl = h("p", { class: "ridge-bubble__text", "aria-live": "polite", "aria-atomic": "true" }, [

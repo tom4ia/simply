@@ -1,12 +1,15 @@
 import { en } from "./en";
 import { it } from "./it";
 import type { Locale, Messages } from "./types";
-import { invoke } from "@tauri-apps/api/core";
+import { IS_WEB, invoke } from "../platform";
+import { webEn } from "./web-en";
 
 export const LOCALE_STORAGE_KEY = "sb-locale";
 export const LOCALE_CHANGE_EVENT = "sb-locale-change";
 
-const catalogs: Record<Locale, Messages> = { en, it };
+const catalogs: Record<Locale, Messages> = IS_WEB
+  ? { en: webEn, it: webEn }
+  : { en, it };
 
 let currentLocale: Locale = "en";
 
@@ -17,6 +20,8 @@ function syncLocaleToRust(locale: Locale): void {
 }
 
 function readStoredLocale(): Locale {
+  // The web target is English only for now.
+  if (IS_WEB) return "en";
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
     if (stored === "en" || stored === "it") return stored;
