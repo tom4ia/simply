@@ -206,6 +206,15 @@ body:has(.screen) #app {
 .screen {
   width: 100%;
   max-width: 520px;
+}
+
+/* The entrance runs on the screen's children, never on `.screen` itself.
+   `fade-in` uses a transform, and a transformed element is the containing
+   block for its `position: fixed` descendants - so for the 450ms it runs, the
+   logo would be drawn on top of the text and the rail at the content column's
+   left edge, and then both would snap back. The rail is left out altogether: it
+   does not re-enter on every screen change, because it did not leave. */
+.screen > *:not(.steprail) {
   animation: fade-in 0.45s var(--ease);
 }
 
@@ -1954,22 +1963,6 @@ body.settings-page #app {
      cream/dark-orange pairing is built for a paper surface and disappears
      against ink. Same two-stop shape, same accent. */
   --focus-ring-dark: 0 0 0 2px #171615, 0 0 0 4px var(--accent);
-}
-
-/* The screen's entrance animation moves to its children while the rail is up.
-   `fade-in` uses a transform, and a transformed element is the containing
-   block for its `position: fixed` descendants - so for the 450ms it runs, a
-   rail asking for `left: 0` would be drawn at the content column's left edge
-   and then snap back. Animating each child instead is visually identical (they
-   all run on the same clock) and leaves the rail, which is shell rather than
-   screen, out of it entirely: it does not re-enter on every screen change,
-   because it did not leave. */
-body.has-steprail .screen {
-  animation: none;
-}
-
-body.has-steprail .screen > *:not(.steprail) {
-  animation: fade-in 0.45s var(--ease);
 }
 
 .steprail-list {

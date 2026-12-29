@@ -71,8 +71,7 @@ body:has(.screen)::before {
 }
 
 /* White on this theme's light red or orange is too faint to read. */
-.btn-danger,
-.btn-primary.btn-danger {
+.btn-danger {
   color: var(--on-accent);
 }
 
