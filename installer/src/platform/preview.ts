@@ -106,7 +106,11 @@ export const previewBackend: CloudflareBackend = {
     return sampleDetails(false);
   },
 
-  resettableAddress: () => SAMPLE_URL,
+  // Nothing typed is refused, as in the real one, so the search screens show too.
+  resettableAddress(address) {
+    if (!address.trim()) throw "Enter your Mempal's address.";
+    return SAMPLE_URL;
+  },
 
   async resetPassword(_address, _password, onStep) {
     onStep({ step: "secret", status: "running" });

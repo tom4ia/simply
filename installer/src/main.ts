@@ -2462,8 +2462,10 @@ function savePasswordScreen() {
   // btn-danger is a small pill everywhere else in the app; here it is the
   // screen's primary, so it borrows the setup buttons' metrics. Its label is
   // itself the acknowledgement, matching the one other place in the app where
-  // that is true (freeing the old search index).
-  const confirm = h("button", { class: "btn-primary btn-danger" }, [
+  // that is true (freeing the old search index). Not on the web, where the
+  // danger colour only showed on hover, which a phone keeps after a tap: there
+  // it is an ordinary next step and looks like one.
+  const confirm = h("button", { class: IS_WEB ? "btn-primary" : "btn-primary btn-danger" }, [
     t("changePassword.saveConfirm"),
   ]);
   confirm.addEventListener("click", () => void runRotation());
