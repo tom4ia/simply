@@ -1,6 +1,6 @@
 # OpenCode plugin
 
-Connects an [OpenCode](https://opencode.ai) V2 session to your Second Brain:
+Connects an [OpenCode](https://opencode.ai) V2 session to your Mempal:
 recall before the first model call, and save the conversation when the session
 goes quiet or ends.
 

@@ -57,12 +57,12 @@ const OLD_NAME: &str = "second-brain.log.old";
 fn log_dir() -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     {
-        dirs::home_dir().map(|h| h.join("Library").join("Logs").join("Second Brain"))
+        dirs::home_dir().map(|h| h.join("Library").join("Logs").join("Mempal"))
     }
     #[cfg(target_os = "windows")]
     {
         // %LOCALAPPDATA%, where Tauri's own log plugin puts them too.
-        dirs::cache_dir().map(|d| d.join("Second Brain").join("logs"))
+        dirs::cache_dir().map(|d| d.join("Mempal").join("logs"))
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {

@@ -1,4 +1,4 @@
-//! Installs the `brain` command for the "Second Brain CLI" row, without the
+//! Installs the `brain` command for the "Mempal CLI" row, without the
 //! person needing Node.js, npm or a terminal.
 //!
 //! The command is the npm package [`CLI_PACKAGE`]. It is installed into a
@@ -55,7 +55,7 @@ pub const RECORD_KEY: &str = "brain-command";
 
 /// Marks a launcher as ours. A file called `brain` without it is somebody
 /// else's and is never replaced.
-const LAUNCHER_MARK: &str = "Second Brain app launcher";
+const LAUNCHER_MARK: &str = "Mempal app launcher";
 
 // ── Where it lives ──────────────────────────────────────────────────────────
 

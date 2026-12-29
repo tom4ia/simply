@@ -101,7 +101,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const ageDays = (createdAt) => Math.floor((Date.now() - createdAt) / DAY_MS);
 const clip = (s, n) => (s || "").slice(0, n);
 
-console.log(`Second Brain — GET ${path}`);
+console.log(`Mempal — GET ${path}`);
 console.log(`  ${baseUrl}`);
 console.log("=".repeat(60));
 

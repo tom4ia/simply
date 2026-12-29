@@ -1,4 +1,4 @@
-//! Second Brain desktop app.
+//! Mempal desktop app.
 //!
 //! Two modes of one app:
 //!   * first run  → the setup flow (webview UI in src/, provisioning in Rust)
@@ -143,7 +143,7 @@ fn confirm_logout(app: &AppHandle) {
 /// for Keychain access on macOS. Dry-run always launches into the setup flow, so
 /// the loaded value was discarded anyway — the old `match` paid a credential
 /// prompt for a result it threw away, which made `SECOND_BRAIN_DRY_RUN=1`
-/// unusable for demoing on a machine that already has a Second Brain.
+/// unusable for demoing on a machine that already has a Mempal.
 fn load_setup_unless_dry_run(
     dry_run: bool,
     load: impl FnOnce() -> Option<SetupInfo>,
@@ -314,7 +314,7 @@ pub fn run() {
             });
 
             // Mode selection. Dry-run always shows setup so the flow can be
-            // demoed even on a machine that already has a Second Brain.
+            // demoed even on a machine that already has a Mempal.
             match load_setup_unless_dry_run(dry_run, secure_store::load_setup) {
                 Some(info) => {
                     windows::open_wrapper_window(&handle, &info.worker_url, &info.auth_token)?;

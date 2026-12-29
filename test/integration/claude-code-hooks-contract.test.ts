@@ -142,7 +142,7 @@ describe("session-start.js", () => {
   it("makes a recall request GET /recall accepts, and prints framed context", async () => {
     const r = await runHook("session-start.js", startPayload());
     expect(r.code).toBe(0);
-    expect(r.stdout.startsWith("[Second Brain] Context recalled")).toBe(true);
+    expect(r.stdout.startsWith("[Mempal] Context recalled")).toBe(true);
     expect(r.stdout).not.toContain("Bearer");
     expect(r.stdout.trimStart().startsWith("{")).toBe(false);
 
@@ -239,7 +239,7 @@ describe("session-start.js", () => {
     behaviour.unknownProject = true;
     const r = await runHook("session-start.js", startPayload());
     expect(r.code).toBe(0);
-    expect(r.stdout.startsWith("[Second Brain] Context recalled")).toBe(true);
+    expect(r.stdout.startsWith("[Mempal] Context recalled")).toBe(true);
     const recalls = captured.filter(c => c.url.startsWith("/recall?"));
     expect(recalls).toHaveLength(2);
     expect(new URL(`http://x${recalls[0].url}`).searchParams.get("project")).toBeTruthy();
@@ -250,7 +250,7 @@ describe("session-start.js", () => {
     behaviour.badProject = true;
     const r = await runHook("session-start.js", startPayload());
     expect(r.code).toBe(0);
-    expect(r.stdout.startsWith("[Second Brain] Context recalled")).toBe(true);
+    expect(r.stdout.startsWith("[Mempal] Context recalled")).toBe(true);
     const recalls = captured.filter(c => c.url.startsWith("/recall?"));
     expect(recalls).toHaveLength(2);
     expect(new URL(`http://x${recalls[1].url}`).searchParams.get("project")).toBeNull();
@@ -269,7 +269,7 @@ describe("session-start.js", () => {
     const r = await runHook("session-start.js", startPayload());
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: HTTP 401 unauthorized/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: HTTP 401 unauthorized/);
   });
 
   it("skips resume and fork, runs on compact", async () => {
@@ -365,7 +365,7 @@ describe("session-end.js", () => {
     // Point at a closed port so the POST fails at the network layer.
     const r = await runHook("session-end.js", endPayload(transcript), { SECOND_BRAIN_URL: "http://127.0.0.1:1" });
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/^\[Second Brain\] session capture failed:/);
+    expect(r.stderr).toMatch(/^\[Mempal\] session capture failed:/);
   });
 
   it("still exits within its own timeout when the Worker is slow", async () => {

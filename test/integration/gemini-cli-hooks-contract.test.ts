@@ -103,7 +103,7 @@ describe("gemini-cli-hooks/session-start.js", () => {
     expect(Object.keys(parsed.hookSpecificOutput).sort()).toEqual(["additionalContext", "hookEventName"]);
     expect(parsed.hookSpecificOutput.hookEventName).toBe("SessionStart");
     expect(typeof parsed.hookSpecificOutput.additionalContext).toBe("string");
-    expect(parsed.hookSpecificOutput.additionalContext).toContain("[Second Brain] Context recalled");
+    expect(parsed.hookSpecificOutput.additionalContext).toContain("[Mempal] Context recalled");
     expect(parsed.hookSpecificOutput.additionalContext).toContain("a remembered thing");
     expect(parsed.hookSpecificOutput.additionalContext).not.toContain("Bearer");
     expect(parsed.hookSpecificOutput.additionalContext).not.toContain("test-token");
@@ -139,12 +139,12 @@ describe("gemini-cli-hooks/session-start.js", () => {
     expect(r.stdout).toBe("");
   });
 
-  it("reports a rejected token: exit 1, [Second Brain] stderr, no stdout, no secrets", async () => {
+  it("reports a rejected token: exit 1, [Mempal] stderr, no stdout, no secrets", async () => {
     behaviour.recallStatus = 401;
     const r = await runHook(payload());
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: HTTP 401/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: HTTP 401/);
     expect(r.stderr).not.toContain("test-token");
     expect(r.stderr).not.toContain("Bearer");
   });
@@ -154,7 +154,7 @@ describe("gemini-cli-hooks/session-start.js", () => {
     const r = await runHook(payload(), { SECOND_BRAIN_URL: "http://127.0.0.1:1" });
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed:/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed:/);
     expect(Date.now() - started).toBeLessThan(8000);
   }, 10000);
 
@@ -182,6 +182,6 @@ describe("gemini-cli-hooks/session-start.js", () => {
     expect(elapsed).toBeLessThan(4000);
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: no reply within [0-3]\.\ds/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: no reply within [0-3]\.\ds/);
   }, 15000);
 });
