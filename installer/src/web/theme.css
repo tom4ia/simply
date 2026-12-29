@@ -15,7 +15,7 @@
   --surface-muted: #ecece8;
   --text-primary: #0a0a0a;
   --text-secondary: #55585c;
-  --text-tertiary: #6e7277;
+  --text-tertiary: #6a6e73;
   --line: #e6e6e3;
   --border: #e6e6e3;
   --border-soft: #e6e6e3;
@@ -66,6 +66,9 @@ h1 {
 }
 
 button,
+.btn-ghost,
+.rail-btn,
+.account-list button,
 .row-title,
 .url-label,
 .choice-card-title,
@@ -191,6 +194,13 @@ body:has(.preview-bar) #app {
 
   body:has(.preview-bar) .steprail {
     padding-top: calc(104px + var(--preview-h));
+  }
+
+  h1 {
+    max-width: none;
+    font-size: 42px;
+    line-height: 1.04;
+    text-wrap: balance;
   }
 
   /* The original's rail is light on ink; this one is ink on paper. */

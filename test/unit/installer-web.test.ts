@@ -104,7 +104,9 @@ describe("the apps in the Tools step", () => {
       expect(first?.kind === "copy" && first.text, app.name).toContain(LINK);
       expect(steps.filter((s) => s.text.includes("sign-in page opens")), app.name).toHaveLength(1);
       const last = steps.at(-1)!.action;
-      expect(last?.kind === "copy" && last.text, app.name).toMatch(/^Use simply (\(the “mempal” server\) )?to remember this: .* and its ID\.$/);
+      expect(last?.kind === "copy" && last.text, app.name).toMatch(
+        /^Use simply (\(the “mempal” server\) )?to remember this: "[^"]+ is connected to my simply memory\." Then read that memory back from simply and show me its text and its ID\.$/,
+      );
     }
   });
 

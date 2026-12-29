@@ -167,13 +167,13 @@ export const en: Messages = {
     },
     model: {
       label: "Which AI model to use",
-      desc: "Used for sorting, summarizing, and spotting contradictions in your memories. It is not used for search itself or for the insights simply draws between memories, which have their own model below. Every model here runs on your own Cloudflare account.",
+      desc: "Used for sorting, summarizing, and spotting contradictions in your memories. It is not used for search itself or for the insights simply memory draws between memories, which have their own model below. Every model here runs on your own Cloudflare account.",
       sizeNote: "Larger models write better summaries and cost more neurons. Smaller ones are faster and cheaper.",
       neuronsNote: "Neurons are Cloudflare's usage unit for AI. Your plan includes a daily allowance.",
     },
     insightModel: {
       label: "Which AI model draws insights",
-      desc: "Used only when simply compares two memories and writes an insight about how they connect. The model above handles sorting, summarizing, and spotting contradictions.",
+      desc: "Used only when simply memory compares two memories and writes an insight about how they connect. The model above handles sorting, summarizing, and spotting contradictions.",
       sizeNote: "Larger models draw sharper insights and cost more neurons. Smaller ones are faster and cheaper.",
       defaultNote: "Comparing two memories is a harder judgment than summarizing one, so this defaults to a larger model than the one above. Since the comparison itself is short, it costs about the same.",
     },
@@ -595,7 +595,7 @@ export const en: Messages = {
     recheckConfirmed:
       "Your simply memory answers to the new password, so that part is done. This " +
       "computer hasn't saved it yet. Try again to finish, and nothing on your " +
-      "simply changes.",
+      "simply memory changes.",
     recheckUnconfirmed:
       "Your simply memory still doesn't answer to the new password. It may need " +
       "another moment, or the change may not have landed. Trying again settles " +
