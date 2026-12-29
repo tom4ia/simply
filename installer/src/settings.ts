@@ -11,8 +11,7 @@
 // Edits are STAGED, not written on change. These settings alter how recall
 // behaves, so a mis-click must not silently retune the user's brain - nothing
 // reaches the Worker until Save, and Cancel discards the batch.
-import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { invoke, setWindowTitle } from "./platform";
 import { h } from "./shared";
 import { LOCALE_CHANGE_EVENT, getLocale, initI18n, t } from "./i18n";
 import { roleFromDetailsProbe, type ConnectionRole } from "./connection-role";
@@ -1255,7 +1254,7 @@ function countEdits(id: SectionId): number {
 async function boot(): Promise<void> {
   initI18n();
   document.title = t("settingsPanel.title");
-  void getCurrentWindow().setTitle(t("settingsPanel.title"));
+  void setWindowTitle(t("settingsPanel.title"));
   app.replaceChildren(h("p", { class: "settings-lede" }, [t("settingsPanel.saving")]));
   try {
     saved = await invoke<SettingsView>("get_brain_settings");
@@ -1289,7 +1288,7 @@ window.addEventListener("beforeunload", event => {
 
 window.addEventListener(LOCALE_CHANGE_EVENT, () => {
   document.title = t("settingsPanel.title");
-  void getCurrentWindow().setTitle(t("settingsPanel.title"));
+  void setWindowTitle(t("settingsPanel.title"));
   render();
 });
 void boot();

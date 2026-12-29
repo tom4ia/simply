@@ -210,6 +210,12 @@ export const STAT_ICONS: Record<(typeof STAT_KEYS)[number], IconName> = {
 };
 
 /**
+ * The web target has no quotes but keeps the facts, on the three screens where
+ * someone is still deciding.
+ */
+const STAT_SCREENS: readonly ScreenName[] = ["welcome", "audience", "cloudflare"];
+
+/**
  * Where a quote stops being one confident line and starts being a paragraph.
  *
  * The band's type scales with the window, but three of the eight testimonials
@@ -223,6 +229,11 @@ export const LONG_QUOTE_CHARS = 115;
 /** Whether a quote renders at the smaller of the band's two type steps. */
 export function isLongQuote(quote: Quote): boolean {
   return quote.text.length > LONG_QUOTE_CHARS;
+}
+
+/** Whether a screen draws the stat line when there is no quote above it. */
+export function hasStats(screen: ScreenName): boolean {
+  return STAT_SCREENS.includes(screen);
 }
 
 /** The quote a screen shows, or `null` when it shows no panel. */

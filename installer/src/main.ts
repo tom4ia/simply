@@ -1,8 +1,7 @@
 // The first-run setup flow. Six screens, one action each; every technical
 // resource is described in plain language only. All real work happens in the
 // Rust core - this file renders state and forwards clicks.
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { IS_PREVIEW, IS_WEB, invoke, listen, setWindowTitle } from "./platform";
 import {
   ConnectionDetails,
   ToolStatus,
@@ -17,7 +16,6 @@ import {
   toolRows,
 } from "./shared";
 import { PROBE_TIMEOUT_MS, fetchRoleProbe, roleFromProbe, type ConnectionRole } from "./connection-role";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getLocale, initI18n, LOCALE_CHANGE_EVENT, t } from "./i18n";
 import {
   blockedCopy,
@@ -42,7 +40,8 @@ import {
   type ScreenName,
   type StepId as RailStepId,
 } from "./steps";
-import { SOURCE_LABEL_KEYS, STAT_ICONS, STAT_KEYS, isLongQuote, quoteFor } from "./valuePanel";
+import { SOURCE_LABEL_KEYS, STAT_ICONS, STAT_KEYS, hasStats, isLongQuote, quoteFor } from "./valuePanel";
+import { PREVIEW_DETAILS_NOTICE, attribution, webToolRows } from "./web/rows";
 import "./style.css";
 
 interface Account {
@@ -237,6 +236,8 @@ function refreshStepRail() {
 // heading, so the band is behind the reader rather than in front of them.
 
 function valuePanel(): HTMLElement | null {
+  // The testimonials are about the project Mempal is built on, not Mempal.
+  if (IS_WEB) return null;
   const quote = quoteFor(railScreen);
   if (!quote) return null;
 
@@ -298,11 +299,12 @@ function show(...nodes: (Node | string)[]) {
   // reason to answer the screen, so it comes before the question, and the
   // three facts close the composition rather than interrupting it.
   const value = rail ? valuePanel() : null;
+  const stats = value !== null || (IS_WEB && rail !== null && hasStats(railScreen));
   const screen = h("div", { class: "screen", tabindex: "-1" }, [
     ...(rail ? [rail] : []),
     ...(value ? [value] : []),
     ...nodes,
-    ...(value ? [valueStats()] : []),
+    ...(stats ? [valueStats()] : []),
   ]);
   app.replaceChildren(screen);
   // The rail comes before the heading in reading order, which is right for a
@@ -320,7 +322,7 @@ function show(...nodes: (Node | string)[]) {
 }
 
 function brand(): HTMLElement {
-  return h("div", { class: "brand" }, [h("img", { src: "/brain.png", alt: "" })]);
+  return h("div", { class: "brand" }, [h("img", { src: IS_WEB ? "/logo.svg" : "/brain.png", alt: "" })]);
 }
 
 function welcomeScreen() {
@@ -343,13 +345,16 @@ function welcomeScreen() {
     start,
     existing,
     h("p", { class: "footnote" }, [t("welcome.footnote")]),
+    IS_WEB ? attribution() : "",
   );
 
   // Row 1b is the safety line (plan §4.4) - it outranks the greeting and ships
   // every visit. Row 1 only plays the first time this device has ever seen it;
   // on every later visit 1b fires immediately, with no wait for a line that
   // has already been said.
-  const showGuard = () =>
+  const showGuard = () => {
+    // The timer outlives the screen: its button is gone if the user moved on.
+    if (!start.isConnected) return;
     ridgeSay({
       key: "mascot.welcome.guard",
       text: t("mascot.welcome.guard"),
@@ -357,10 +362,12 @@ function welcomeScreen() {
       anchor: () => start,
       persist: "always",
     });
+  };
   if (hasSeenLine("mascot.welcome.intro")) {
     showGuard();
   } else {
     welcomeIntroTimer = window.setTimeout(() => {
+      if (!start.isConnected) return;
       ridgeSay({
         key: "mascot.welcome.intro",
         text: t("mascot.welcome.intro"),
@@ -453,6 +460,8 @@ async function deriveConnectionRole(
  * have shipped.
  */
 async function brainReportsMembers(brainUrl: string, brainPassword: string): Promise<boolean> {
+  // A preview must not send a typed password anywhere, even to a real address.
+  if (IS_PREVIEW) return false;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
   try {
@@ -890,7 +899,8 @@ function unlockBrainScreen(
     h("div", { class: "field-stack" }, [password]),
     connect,
     back,
-    lost,
+    // Changing a password is management, not onboarding: desktop only for now.
+    IS_WEB ? "" : lost,
     memberHelp,
   );
   // Row D, or the member-aware wrong-credential error (plan §4.4/§4.5) - never
@@ -1022,7 +1032,7 @@ function manualEntryScreen(
     connect,
     back,
     h("p", { class: "footnote" }, [t("connectExisting.footnote")]),
-    lost,
+    IS_WEB ? "" : lost,
     memberHelp,
   );
   if (isCredentialError(errorMsg)) {
@@ -1662,10 +1672,11 @@ function progressScreen() {
 async function toolsScreen() {
   currentScreen = () => void toolsScreen();
   setRail("tools");
-  const tools = await invoke<ToolStatus>("detect_tools");
+  // A browser cannot see or configure apps on this computer.
+  const tools = IS_WEB ? null : await invoke<ToolStatus>("detect_tools");
   const next = h("button", { class: "btn-primary" }, [t("common.continueToConnectionDetails")]);
   next.addEventListener("click", detailsScreen);
-  const rows = toolRows(details!, tools);
+  const rows = tools ? toolRows(details!, tools) : webToolRows(details!);
   show(
     brand(),
     h("h1", {}, [t("tools.title")]),
@@ -1692,7 +1703,11 @@ function detailsScreen() {
   done.addEventListener("click", () => void invoke("open_dashboard"));
   const star = h("button", { class: "text-link", type: "button" }, [t("details.starOnGitHub")]);
   star.addEventListener("click", () =>
-    void invoke("open_external", { url: "https://github.com/rahilp/second-brain-cloudflare" }),
+    void invoke("open_external", {
+      url: IS_WEB
+        ? "https://github.com/tomascnavas/mempal"
+        : "https://github.com/rahilp/second-brain-cloudflare",
+    }),
   );
   const cards = h("div", {}, detailCards(details!));
   const team = teamMode ? teamCard(connectionRole) : null;
@@ -1700,6 +1715,7 @@ function detailsScreen() {
     brand(),
     h("h1", {}, [t("details.allSetTitle")]),
     h("p", { class: "lede" }, [t(teamMode ? "details.allSetTeamLede" : "details.allSetLede")]),
+    IS_PREVIEW ? notice(PREVIEW_DETAILS_NOTICE, "info") : "",
     // Before the URL cards: it is the one thing a team owner is expected to do
     // next, and the links below it are for keeping, not acting on.
     ...(team ? [team] : []),
@@ -1708,6 +1724,7 @@ function detailsScreen() {
     h("div", { class: "spacer" }),
     done,
     star,
+    IS_WEB ? attribution() : "",
   );
   // Rows 7 / 7b / 7c (plan §4.4). 7c (member) is talking, deliberately NOT
   // celebrating - the clearest opposite-behaviour case: an owner built
@@ -2907,7 +2924,7 @@ async function passwordChangedElsewhereScreen(errorMsg?: string) {
 
 function applyWindowTitle() {
   document.title = t("common.appTitle");
-  void getCurrentWindow().setTitle(t("common.appTitle"));
+  void setWindowTitle(t("common.appTitle"));
 }
 
 async function boot() {

@@ -1,8 +1,7 @@
 // Helpers shared by the setup flow (main.ts) and the Connection details
 // window (details.ts). The webview only ever handles URLs and booleans -
 // tokens stay in the Rust core.
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { invoke, listen } from "./platform";
 import { t } from "./i18n";
 import { teamCardKeys, type ConnectionRole } from "./connection-role";
 

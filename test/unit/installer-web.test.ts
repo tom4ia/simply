@@ -1,0 +1,64 @@
+/**
+ * The installer's web target (`installer/vite.web.config.ts`): the same screens
+ * as the desktop app behind one host adapter. What is pinned here is what a
+ * reviewer cannot see on screen: that Tauri stays behind the adapter, and that
+ * the preview has no way to send anything.
+ */
+import { describe, it, expect } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  MIN_PASSWORD_LENGTH,
+  checkPassword,
+  generatePassword,
+  strengthScore,
+} from "../../installer/src/platform/password";
+
+const SRC = resolve(import.meta.dirname, "../../installer/src");
+const read = (rel: string) => readFileSync(resolve(SRC, rel), "utf8");
+const files = (readdirSync(SRC, { recursive: true }) as string[])
+  .map((f) => f.replaceAll("\\", "/"))
+  .filter((f) => f.endsWith(".ts"));
+
+describe("the host adapter", () => {
+  it("is the only place Tauri is imported", () => {
+    const importers = files.filter((f) => /from "@tauri-apps\//.test(read(f)));
+    expect(importers).toEqual(["platform/desktop.ts"]);
+  });
+
+  it("exports the same names from both hosts", () => {
+    const names = (f: string) =>
+      [...read(f).matchAll(/^export const (\w+)/gm)].map((m) => m[1]).sort();
+    expect(names("platform/web.ts")).toEqual(names("platform/desktop.ts"));
+  });
+});
+
+describe("the preview", () => {
+  it("has no network, storage or logging call to leak a password through", () => {
+    for (const f of ["web.ts", "preview.ts", "password.ts"]) {
+      expect(read(`platform/${f}`), f).not.toMatch(
+        /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|console\./,
+      );
+    }
+  });
+});
+
+describe("the browser password helpers", () => {
+  it("generates the desktop app's format", () => {
+    const a = generatePassword();
+    expect(a).toMatch(/^([a-hjkmnp-z2-9]{5}-){3}[a-hjkmnp-z2-9]{5}$/);
+    expect(a).not.toBe(generatePassword());
+    expect(a.length).toBeGreaterThanOrEqual(MIN_PASSWORD_LENGTH);
+    expect(strengthScore(a)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("does not call an easy password good", () => {
+    for (const weak of ["aaaaaaaaaaaa", "password1234", "123456789012", "qwertyqwerty"]) {
+      expect(strengthScore(weak), weak).toBeLessThan(3);
+    }
+  });
+
+  it("never claims a breach lookup ran", () => {
+    expect(checkPassword("anything at all").online).toBe(false);
+  });
+});

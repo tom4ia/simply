@@ -1,8 +1,7 @@
 // The "Connection details" window - where the URLs live forever after setup.
 // Opened from the app menu or tray. Also lets the user connect a new tool
 // later without re-running setup.
-import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { invoke, setWindowTitle } from "./platform";
 import {
   ConnectionDetails,
   ToolStatus,
@@ -35,7 +34,7 @@ async function boot() {
   } catch {
     const renderNotSetup = () => {
       document.title = t("details.title");
-      void getCurrentWindow().setTitle(t("details.title"));
+      void setWindowTitle(t("details.title"));
       app.replaceChildren(
         h("div", { class: "screen" }, [
           settingsSection(() => renderNotSetup()),
@@ -171,7 +170,7 @@ async function boot() {
 
   const render = () => {
     document.title = t("details.title");
-    void getCurrentWindow().setTitle(t("details.title"));
+    void setWindowTitle(t("details.title"));
 
     const rail = h("nav", { class: "rail" });
     const sections: { id: SectionId; label: string }[] = [
