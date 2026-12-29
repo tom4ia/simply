@@ -15,8 +15,11 @@ import vm from "node:vm";
 import { installI18n } from "./_i18n-harness";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const SOURCE = readFileSync(resolve(ROOT, "public/js/download-app.js"), "utf8");
-const RELEASES_PAGE = "https://github.com/rahilp/second-brain-cloudflare/releases/latest";
+const SHIPPED = readFileSync(resolve(ROOT, "public/js/download-app.js"), "utf8");
+// Mempal has no desktop release yet, so the shipped file keeps the button off.
+// Everything below tests how it behaves once that switch is turned on.
+const SOURCE = SHIPPED.replace("const SB_DESKTOP_RELEASED = false", "const SB_DESKTOP_RELEASED = true");
+const RELEASES_PAGE = "https://github.com/tomascnavas/mempal/releases/latest";
 
 type Anchor = {
   id: string; className: string; href: string; target: string;
@@ -30,6 +33,7 @@ function run(opts: {
   desktop?: boolean;
   footer?: boolean;
   existing?: boolean;
+  source?: string;
   fetchImpl?: unknown;
 }) {
   const prepended: Anchor[] = [];
@@ -57,12 +61,24 @@ function run(opts: {
   if (opts.desktop) sandbox.SB_DESKTOP = true;
   vm.createContext(sandbox);
   installI18n(sandbox as any, "en");
-  vm.runInContext(SOURCE + "\n;renderDownloadButton();", sandbox);
+  vm.runInContext((opts.source ?? SOURCE) + "\n;renderDownloadButton();", sandbox);
   return { prepended, sandbox };
 }
 
 const MAC = { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" };
 const WIN = { platform: "Win32", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" };
+
+describe("download button — no desktop release", () => {
+  it("shows nothing and calls nothing as shipped", () => {
+    expect(SOURCE).not.toBe(SHIPPED);
+    for (const os of [MAC, WIN]) {
+      const fetchImpl = vi.fn();
+      const { prepended } = run({ ...os, footer: true, fetchImpl, source: SHIPPED });
+      expect(prepended).toHaveLength(0);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    }
+  });
+});
 
 describe("download button — OS detection", () => {
   it("offers the Apple icon on macOS", () => {
@@ -164,7 +180,7 @@ describe("download button — resilience", () => {
   });
 
   it("upgrades the href to the exact installer once the API answers", async () => {
-    const dmg = "https://github.com/rahilp/second-brain-cloudflare/releases/download/installer-v1.1.0/Second.Brain_1.1.0_universal.dmg";
+    const dmg = "https://github.com/tomascnavas/mempal/releases/download/installer-v1.1.0/Second.Brain_1.1.0_universal.dmg";
     const fetchImpl = vi.fn(async () => ({
       ok: true,
       json: async () => ({

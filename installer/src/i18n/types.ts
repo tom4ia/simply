@@ -186,19 +186,8 @@ export type Messages = {
     /** The narrow-window row, which replaces the list with a position. */
     compact: string;
   };
-  /**
-   * The editorial band above the task (`valuePanel.ts`). Furniture only: the
-   * testimonials themselves are other people's published words and stay in
-   * English in both locales, so nothing here is a quote.
-   */
+  /** The value strip under the task (`valuePanel.ts`). */
   value: {
-    /** The kicker line over the pull quote. */
-    editorialHeading: string;
-    /** The accessible name of the quote as a figure. */
-    label: string;
-    /** Where a quote was published. Proper nouns, so both read the same. */
-    sourceProductHunt: string;
-    sourceReddit: string;
     /**
      * The three facts in the foot strip, read left to right. Kept as three keys
      * so the separator between them stays with the CSS rather than with the

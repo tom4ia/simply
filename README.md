@@ -17,14 +17,26 @@ Your MCP endpoint is `https://YOUR-WORKER-URL/mcp`. Use OAuth where the client s
 
 ## Deploy from the command line
 
+You need Node.js 22 or later and a Cloudflare account.
+
 ```bash
-npm install
-npx wrangler d1 create mempal-db
-npx wrangler vectorize create mempal-vectors --dimensions=384 --metric=cosine
-npx wrangler kv namespace create OAUTH_KV
-npx wrangler deploy
-npx wrangler secret put AUTH_TOKEN
+git clone https://github.com/tomascnavas/mempal.git
+cd mempal
+npm ci
+npx wrangler login
+npm run vectors:create
+cp .dev.vars.example .dev.vars
 ```
+
+Open `.dev.vars` and set `AUTH_TOKEN` to the password you want. Git ignores this file. Then deploy:
+
+```bash
+npx wrangler deploy --secrets-file .dev.vars
+```
+
+- `vectors:create` makes the `mempal-vectors` index and the `workspace_id` metadata index that search filters on.
+- The deploy creates the `mempal-db` database and the KV namespace, so you don't create them yourself. If it asks about the KV namespace, choose **Create new**.
+- The first deploy needs `--secrets-file` because `AUTH_TOKEN` is required and can't be set before the Worker exists. Later deploys only need `npx wrangler deploy`.
 
 ## Credits and license
 
