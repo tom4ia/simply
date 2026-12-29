@@ -13,6 +13,7 @@ import {
   generatePassword,
   strengthScore,
 } from "../../installer/src/platform/password";
+import { PERSONAL_AGENTS } from "../../installer/src/web/apps";
 
 const SRC = resolve(import.meta.dirname, "../../installer/src");
 const read = (rel: string) => readFileSync(resolve(SRC, rel), "utf8");
@@ -70,5 +71,19 @@ describe("the browser password helpers", () => {
 
   it("never claims a breach lookup ran", () => {
     expect(checkPassword("anything at all").online).toBe(false);
+  });
+});
+
+describe("the personal agents in the Tools step", () => {
+  const named = (status: string) => PERSONAL_AGENTS.filter((a) => a.status === status).map((a) => a.name);
+
+  it("offers steps only where the maker documents them, and names the rest", () => {
+    expect(named("ready")).toEqual(["Dots", "Grok Bot", "Claude Duet", "Manus", "ChatGPT", "Claude"]);
+    expect(named("unconfirmed")).toEqual(["Muse", "Pana"]);
+    expect(named("unsupported")).toEqual(["Instinct"]);
+  });
+
+  it("gives an app that is not ready nothing to open", () => {
+    for (const app of PERSONAL_AGENTS) expect("open" in app, app.name).toBe(app.status === "ready");
   });
 });

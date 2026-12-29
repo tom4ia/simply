@@ -70,6 +70,11 @@ body:has(.screen)::before {
   background: var(--surface-muted);
 }
 
+/* The original's tint is near-black, which vanishes on this card. */
+.badge:not(.on) {
+  background: var(--surface-muted);
+}
+
 li.done .check-icon,
 li.error .check-icon {
   color: var(--on-accent);

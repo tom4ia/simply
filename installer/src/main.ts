@@ -42,6 +42,7 @@ import {
 } from "./steps";
 import { STAT_ICONS, STAT_KEYS, hasStats } from "./valuePanel";
 import { PREVIEW_DETAILS_NOTICE, attribution, webToolRows } from "./web/rows";
+import { WEB_TOOLS_INTRO } from "./web/apps";
 import "./style.css";
 
 interface Account {
@@ -1670,7 +1671,7 @@ async function toolsScreen() {
   // and this wave's file ownership doesn't extend to changing it.
   ridgeSay({
     key: "mascot.tools.intro",
-    text: t("mascot.tools.intro"),
+    text: IS_WEB ? WEB_TOOLS_INTRO : t("mascot.tools.intro"),
     state: "talking",
     anchor: () => rows,
     persist: "once",
