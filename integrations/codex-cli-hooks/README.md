@@ -1,6 +1,6 @@
 # Codex CLI hooks
 
-Two hooks that connect a Codex CLI session to your Second Brain: one recalls
+Two hooks that connect a Codex CLI session to your Mempal: one recalls
 project context when a session opens, one saves the tail of the conversation
 when it closes.
 
@@ -223,7 +223,7 @@ kept as one file in `~/.cache/second-brain/capture-spool/codex/`: a 0700
 directory the hook creates and checks is yours and not a symlink, each file
 0600, written to a temporary name and renamed into place. The "kept" line
 prints only after that file exists; if it cannot be written safely you see
-`Second Brain: could not save this session, and could not keep it on this
+`Mempal: could not save this session, and could not keep it on this
 computer to retry. This capture is lost.` instead. At most 20 files or 5 MB
 are kept, oldest dropped first.
 
@@ -245,14 +245,14 @@ convention as every other adapter in this repo:
 
 | Line | Meaning |
 |---|---|
-| `[Second Brain] recall failed: HTTP 401 unauthorized - token rejected…` | the token is wrong or was rotated - re-run `install.sh` |
-| `[Second Brain] recall failed: HTTP 404 - is SECOND_BRAIN_URL / workerUrl the Worker origin?` | the URL points at something that is not the Worker root |
-| `[Second Brain] recall failed: no reply within 15s` | the Worker did not answer in time |
-| `[Second Brain] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
-| `Second Brain: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.` | the free plan's daily D1 cap is spent; the capture is spooled, not lost |
-| `Second Brain: could not save this session right now. Capture kept on this computer to retry.` | a network error or a 5xx; also spooled |
+| `[Mempal] recall failed: HTTP 401 unauthorized - token rejected…` | the token is wrong or was rotated - re-run `install.sh` |
+| `[Mempal] recall failed: HTTP 404 - is SECOND_BRAIN_URL / workerUrl the Worker origin?` | the URL points at something that is not the Worker root |
+| `[Mempal] recall failed: no reply within 15s` | the Worker did not answer in time |
+| `[Mempal] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
+| `Mempal: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.` | the free plan's daily D1 cap is spent; the capture is spooled, not lost |
+| `Mempal: could not save this session right now. Capture kept on this computer to retry.` | a network error or a 5xx; also spooled |
 
-These last two are not the `[Second Brain] session capture failed: …` line
+These last two are not the `[Mempal] session capture failed: …` line
 below, and do not set a non-zero exit code: a spooled capture is a handled,
 recoverable condition, not a hard failure. A 401/403 still uses the old line
 and exit code, since retrying it would not help.
@@ -300,7 +300,7 @@ behaviour:
    `~/.codex/hooks.json` gets the expected `SessionStart`/`SessionEnd` entries.
 2. Start a real Codex CLI session in a git checkout with a remote. Confirm
    recalled context actually appears before your first prompt (or check
-   stderr for a `[Second Brain]` failure line).
+   stderr for a `[Mempal]` failure line).
 3. Have a real conversation with at least one substantial (40+ character)
    message, then end the session by whichever action fires Codex's
    `SessionEnd` hook.

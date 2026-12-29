@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Wires up Second Brain for Claude Code and Codex CLI in one shot:
+  Wires up Mempal for Claude Code and Codex CLI in one shot:
     - installs or updates global system instructions in ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md
     - registers the /mcp endpoint as an MCP server via OAuth (no token ever stored here)
 
@@ -17,7 +17,7 @@ $ErrorActionPreference = "Stop"
 $RawBase = "https://raw.githubusercontent.com/rahilp/second-brain-cloudflare/main"
 
 if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-  $WorkerUrl = Read-Host "Enter your Second Brain worker URL (e.g. https://your-worker.workers.dev)"
+  $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
 }
 
 $WorkerUrl = $WorkerUrl.TrimEnd("/")
@@ -48,7 +48,7 @@ $InstructionBlockHelper = Resolve-InstructionBlockHelper
 $RemoveTempHelper = $InstructionBlockHelper -ne (Join-Path $PSScriptRoot "instruction-block.mjs")
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  Write-Error "node is required to install or update Second Brain instructions."
+  Write-Error "node is required to install or update Mempal instructions."
   exit 1
 }
 
@@ -86,7 +86,7 @@ function Apply-Instructions {
     }
     "appended-legacy-kept" {
       Write-Host "[$Label] Appended instructions to $TargetFile"
-      Write-Host "[$Label] An older Second Brain block is still in that file. We could not tell where it ended, so nothing was deleted - please remove the old copy by hand."
+      Write-Host "[$Label] An older Mempal block is still in that file. We could not tell where it ended, so nothing was deleted - please remove the old copy by hand."
     }
     "appended" {
       Write-Host "[$Label] Appended instructions to $TargetFile"

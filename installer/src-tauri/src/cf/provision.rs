@@ -38,7 +38,7 @@ pub enum Step {
     // stay a static bullet for the whole run, and "Finishing up" describes the
     // last stage of a deploy rather than the two distinct things that can fail
     // here — the write going out, and the brain accepting what was written.
-    /// The secret PUT — "Sending the change to your Second Brain"
+    /// The secret PUT — "Sending the change to your Mempal"
     Secret,
     /// Polling `/health` with the new password — "Waiting for it to take effect"
     Confirm,
@@ -153,14 +153,14 @@ pub enum ProvisionPreflight {
 pub enum ProvisionError {
     #[error(transparent)]
     Api(#[from] CfApiError),
-    #[error("the new Second Brain deployed but isn't answering its health check yet")]
+    #[error("the new Mempal deployed but isn't answering its health check yet")]
     HealthCheckFailed,
     /// The brain came up and *refused* the password the app sent it — every
     /// health attempt spent on [`CfApiError::WorkerAuthRejected`]. A different
     /// failure from never coming up at all, and it needs a different answer from
     /// the person reading the screen: re-authorising Cloudflare cannot fix it,
     /// and neither can waiting longer.
-    #[error("your Second Brain refused the password the app sent it")]
+    #[error("your Mempal refused the password the app sent it")]
     WorkerAuthRejected,
     #[error("the end-to-end write test failed")]
     CaptureFailed,
@@ -169,7 +169,7 @@ pub enum ProvisionError {
     /// The stored address is not a workers.dev address, so there is no script
     /// name to deploy to. Distinct from a generic failure because retrying
     /// cannot help.
-    #[error("this Second Brain is on its own web address, so the app can't update it")]
+    #[error("this Mempal is on its own web address, so the app can't update it")]
     NotAWorkersDevAddress,
 }
 
@@ -419,7 +419,7 @@ async fn ensure_workspace_metadata_index<B: Backend>(
 
 /// Refuses to provision over any object using one of this installer's fixed
 /// names unless the conventional script's control-plane bindings prove that it
-/// is already a Second Brain.
+/// is already a Mempal.
 ///
 /// All fixed-name reads happen before a decision is returned. The only allowed
 /// residue is an exact object recorded by this process for this account; an

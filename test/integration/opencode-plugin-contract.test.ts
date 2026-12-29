@@ -165,7 +165,7 @@ describe("session-recall.cjs", () => {
       source: "startup",
     });
     expect(r.code, r.stderr).toBe(0);
-    expect(r.stdout).toContain("[Second Brain] Context recalled");
+    expect(r.stdout).toContain("[Mempal] Context recalled");
     expect(r.stdout).toContain("a remembered thing");
     expect(r.stderr).toBe("");
 
@@ -184,7 +184,7 @@ describe("session-recall.cjs", () => {
     });
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toMatch(/^\[Second Brain\] recall failed: HTTP 401/);
+    expect(r.stderr).toMatch(/^\[Mempal\] recall failed: HTTP 401/);
     expect(r.stderr).not.toContain("test-token");
   });
 
@@ -377,7 +377,7 @@ describe("check.cjs", () => {
     });
     expect(r.code, r.stderr).toBe(0);
     expect(r.stdout).toContain("Worker 4.0.7");
-    expect(r.stdout).toContain("[Second Brain] Context recalled");
+    expect(r.stdout).toContain("[Mempal] Context recalled");
   });
 });
 
@@ -470,7 +470,7 @@ describe("the plugin's default child-process path", () => {
       };
       await hooks.get("context")!(event);
       expect(event.system).toHaveLength(1);
-      expect(event.system[0].text).toContain("[Second Brain] Context recalled");
+      expect(event.system[0].text).toContain("[Mempal] Context recalled");
       expect(event.system[0].text).toContain("a remembered thing");
     } finally {
       await cleanup();
