@@ -275,6 +275,18 @@ button.steprail-mark::after {
   display: none;
 }
 
+/* ── Finish ── */
+.links {
+  margin-top: var(--s-4);
+}
+
+.links summary {
+  padding: var(--s-3) 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
 /* ── Phone ── the desktop window never goes below 760px, so this is the one
    layout the original does not have. The gutter it keeps open for the guide
    goes back to the task, and the guide sits under the task, in the flow, where

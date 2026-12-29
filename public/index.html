@@ -819,6 +819,23 @@
 
         <div class="menu-group">
           <div class="menu-group-label" data-i18n="menu.groupConnections">Connections</div>
+          <!-- Filled by renderConnectionLinks() from this page's own origin. -->
+          <div class="connection-link">
+            <div class="connection-link-label" id="mempal-address-label" data-i18n="links.address">Mempal address</div>
+            <p class="digest-note" data-i18n="links.addressHelp">Your private page, where you see and search your memories</p>
+            <div class="team-actions-row">
+              <code id="mempal-address"></code>
+              <button class="digest-btn" type="button" onclick="copyConnectionLink('mempal-address')" aria-describedby="mempal-address-label" data-i18n="links.copy">Copy</button>
+            </div>
+          </div>
+          <div class="connection-link">
+            <div class="connection-link-label" id="connection-link-label" data-i18n="links.connection">Connection link</div>
+            <p class="digest-note" data-i18n="links.connectionHelp">Paste it into an AI app to connect it</p>
+            <div class="team-actions-row">
+              <code id="connection-link"></code>
+              <button class="digest-btn" type="button" onclick="copyConnectionLink('connection-link')" aria-describedby="connection-link-label" data-i18n="links.copy">Copy</button>
+            </div>
+          </div>
           <button class="menu-item" onclick="openIntegrations()"><i class="ti ti-plug"></i> <span data-i18n="menu.integrations">Integrations</span></button>
         </div>
 
