@@ -7,6 +7,7 @@
  *     logging is off in wrangler.jsonc;
  *   - it is not an open proxy: only the calls in ALLOWED are relayed, for one
  *     Worker name and one index name, and nothing can be deleted through it;
+ *   - the only secret it can set by itself is the Mempal's password;
  *   - it answers only the installer's own origin;
  *   - it never talks to an installed Mempal, so no memory passes through it.
  */
@@ -19,7 +20,7 @@ const API = "https://api.cloudflare.com/client/v4";
 const TOKEN_URL = "https://dash.cloudflare.com/oauth2/token";
 const REVOKE_URL = "https://dash.cloudflare.com/oauth2/revoke";
 
-const MAX_OAUTH_BODY = 8 * 1024;
+const MAX_SMALL_BODY = 8 * 1024;
 const MAX_API_BODY = 30 * 1024 * 1024;
 
 /** The only Worker and index the installer touches (wrangler.jsonc at the root). */
@@ -35,6 +36,7 @@ interface Rule {
 
 const account = (rest: string) => new RegExp(`^/accounts/[0-9a-f]{32}${rest}$`);
 const PER_PAGE = /^\d{1,3}$/;
+const SECRETS = account(`/workers/scripts/${SCRIPT}/secrets`);
 
 export const ALLOWED: readonly Rule[] = [
   { method: "GET", path: /^\/accounts$/, query: { per_page: PER_PAGE } },
@@ -43,6 +45,8 @@ export const ALLOWED: readonly Rule[] = [
   { method: "GET", path: account("/workers/scripts") },
   { method: "GET", path: account(`/workers/scripts/${SCRIPT}/settings`) },
   { method: "PUT", path: account(`/workers/scripts/${SCRIPT}`) },
+  // Changing a forgotten password. The body is checked too: see passwordBody.
+  { method: "PUT", path: SECRETS },
   { method: "PUT", path: account(`/workers/scripts/${SCRIPT}/schedules`) },
   { method: "POST", path: account(`/workers/scripts/${SCRIPT}/subdomain`) },
   { method: "POST", path: account(`/workers/scripts/${SCRIPT}/assets-upload-session`) },
@@ -85,10 +89,10 @@ function reply(status: number, body: BodyInit | null, origin: string | null, typ
 const refuse = (status: number, message: string, origin: string | null) =>
   reply(status, JSON.stringify({ success: false, errors: [{ code: status, message }], result: null }), origin);
 
-async function oauthBody(request: Request): Promise<Record<string, unknown> | null> {
-  if (Number(request.headers.get("Content-Length") ?? 0) > MAX_OAUTH_BODY) return null;
+async function smallJson(request: Request): Promise<Record<string, unknown> | null> {
+  if (Number(request.headers.get("Content-Length") ?? 0) > MAX_SMALL_BODY) return null;
   const text = await request.text();
-  if (text.length > MAX_OAUTH_BODY) return null;
+  if (text.length > MAX_SMALL_BODY) return null;
   try {
     const body: unknown = JSON.parse(text);
     return typeof body === "object" && body !== null ? (body as Record<string, unknown>) : null;
@@ -102,7 +106,7 @@ const postForm = (url: string, fields: Record<string, string>) =>
 
 /** Swaps the one-time code for an access token. The PKCE verifier proves who asked. */
 async function exchange(request: Request, env: BridgeEnv, origin: string): Promise<Response> {
-  const body = await oauthBody(request);
+  const body = await smallJson(request);
   const { code, code_verifier: verifier } = body ?? {};
   if (typeof code !== "string" || !code || typeof verifier !== "string" || !/^[\w.~-]{43,128}$/.test(verifier)) {
     return refuse(400, "Bad sign-in request", origin);
@@ -122,10 +126,17 @@ async function exchange(request: Request, env: BridgeEnv, origin: string): Promi
 }
 
 async function revoke(request: Request, env: BridgeEnv, origin: string): Promise<Response> {
-  const body = await oauthBody(request);
+  const body = await smallJson(request);
   if (typeof body?.token !== "string" || !body.token) return refuse(400, "Bad revoke request", origin);
   const upstream = await postForm(REVOKE_URL, { token: body.token, client_id: env.CF_OAUTH_CLIENT_ID });
   return upstream.ok ? reply(204, null, origin) : refuse(502, "Cloudflare did not confirm the revocation", origin);
+}
+
+/** The secrets call names its secret in the body, so only the password's name gets through. */
+async function passwordBody(request: Request): Promise<string | null> {
+  const { name, text, type } = (await smallJson(request)) ?? {};
+  if (name !== "AUTH_TOKEN" || type !== "secret_text" || typeof text !== "string" || text.length < 12) return null;
+  return JSON.stringify({ name, text, type });
 }
 
 async function relay(request: Request, url: URL, origin: string): Promise<Response> {
@@ -135,6 +146,12 @@ async function relay(request: Request, url: URL, origin: string): Promise<Respon
   if (!authorization?.startsWith("Bearer ")) return refuse(401, "Sign in first", origin);
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_API_BODY) return refuse(413, "Too large", origin);
 
+  let body: BodyInit | null | undefined = request.method === "GET" ? undefined : request.body;
+  if (request.method === "PUT" && SECRETS.test(target)) {
+    body = await passwordBody(request);
+    if (body === null) return refuse(400, "Only the Mempal password can be set", origin);
+  }
+
   // Built from scratch: no cookie, address or other browser header goes along.
   const headers = new Headers({ Authorization: authorization });
   const type = request.headers.get("Content-Type");
@@ -142,7 +159,7 @@ async function relay(request: Request, url: URL, origin: string): Promise<Respon
   const upstream = await fetch(`${API}${target}`, {
     method: request.method,
     headers,
-    body: request.method === "GET" ? undefined : request.body,
+    body,
     redirect: "manual",
   });
   return reply(upstream.status, upstream.body, origin, upstream.headers.get("Content-Type") ?? "application/json");

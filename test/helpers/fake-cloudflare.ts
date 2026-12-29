@@ -162,6 +162,12 @@ export class FakeCloudflare {
         this.scripts.set("mempal", metadata);
         return ok({});
       }
+      case "PUT /workers/scripts/mempal/secrets": {
+        const { name, text, type } = await body();
+        const bindings = this.scripts.get("mempal")!.bindings.filter((b) => b.name !== name);
+        this.scripts.set("mempal", { ...this.scripts.get("mempal"), bindings: [...bindings, { type, name, text }] });
+        return ok({ name, type });
+      }
       case "PUT /workers/scripts/mempal/schedules":
         this.cron = ((await request.json()) as { cron: string }[]).map((c) => c.cron);
         return ok({});

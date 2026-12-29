@@ -2,7 +2,7 @@
 // (clipboard, links, the password held in page memory) and hands everything
 // that touches a Cloudflare account to a `CloudflareBackend`.
 import type { Platform } from "./types";
-import type { CloudflareBackend, ProvisionStep } from "./backend";
+import type { CloudflareBackend, ProvisionStep, ResetStep } from "./backend";
 import { checkPassword, generatePassword, MIN_PASSWORD_LENGTH } from "./password";
 import { announce, previewBackend } from "./preview";
 import { createBackend } from "../cloudflare/backend";
@@ -92,6 +92,27 @@ const commands: Record<string, Handler> = {
   },
   discover_brains: (a) => backend.discover(String(a.accountId)),
   connect_existing: (a) => backend.connectExisting(String(a.address), String(a.password)),
+  get_connection_details: () => {
+    const connection = backend.connection();
+    if (!connection) throw "No Mempal is connected.";
+    return connection;
+  },
+  validate_brain_address: (a) => backend.resettableAddress(String(a.address)),
+  // Same names and answers as the desktop core. A page has none of the three
+  // places on a computer that `RotateOutcome` reports, so none can have failed.
+  rotate_password: async (a) => {
+    await backend.resetPassword(String(a.address), String(a.newPassword), (step: ResetStep) => emit("setup-progress", step));
+    return { keychain: true, cliConfig: null, dashboard: true };
+  },
+  recheck_password: async (a) => {
+    try {
+      await backend.connectExisting(String(a.address), String(a.password));
+      return true;
+    } catch (error) {
+      if ((error as { errorKey?: unknown }).errorKey === "ErrorWrongPassword") return false;
+      throw error;
+    }
+  },
   set_team_mode: (a) => backend.setTeamMode(a.teamMode === true),
 
   copy_text: (a) => copyText(String(a.text)),

@@ -42,7 +42,7 @@ export function readCallback(search: string): CallbackMessage {
   return { state: query.get("state"), code: query.get("code"), error: query.get("error") };
 }
 
-export const DENIED = "Cloudflare sign-in was not completed. Nothing was changed. Try again.";
+export const DENIED = "Cloudflare sign-in was not completed. Try again.";
 
 /** The code, or null for an answer to some other sign-in. Throws when this one was refused. */
 export function codeFrom(message: CallbackMessage, state: string): string | null {

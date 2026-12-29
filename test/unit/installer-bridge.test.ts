@@ -50,6 +50,12 @@ describe("what it relays", () => {
       ["DELETE", at("/d1/database/x")],
       ["PUT", at("/workers/scripts/another-worker")],
       ["GET", at("/workers/scripts/mempal")],
+      ["GET", at("/workers/scripts/mempal/secrets")],
+      ["POST", at("/workers/scripts/mempal/secrets")],
+      ["DELETE", at("/workers/scripts/mempal/secrets/AUTH_TOKEN")],
+      ["PUT", at("/workers/scripts/mempal/secrets/AUTH_TOKEN")],
+      ["PUT", at("/workers/scripts/another-worker/secrets")],
+      ["PUT", at("/workers/scripts/mempal/secrets"), "x=1"],
       ["POST", at("/d1/database/some-id/query")],
       ["POST", at("/d1/database/some-id/export")],
       ["GET", at("/storage/kv/namespaces/x/keys")],
@@ -71,6 +77,30 @@ describe("what it relays", () => {
   it("can never delete, and never reads a database", () => {
     expect(ALLOWED.map((r) => r.method)).not.toContain("DELETE");
     expect(ALLOWED.some((r) => r.path.test(at("/d1/database/some-id/query")))).toBe(false);
+  });
+
+  it("sets the Mempal's password and no other secret", async () => {
+    cf.scripts.set("mempal", { bindings: [] });
+    const put = (body: string) => call(`/api${at("/workers/scripts/mempal/secrets")}`, { method: "PUT", body });
+    const good = { name: "AUTH_TOKEN", text: "a new password", type: "secret_text" };
+    for (const body of [
+      "",
+      "[]",
+      "not json",
+      JSON.stringify([good]),
+      JSON.stringify({ ...good, name: "OTHER" }),
+      JSON.stringify({ ...good, type: "plain_text" }),
+      JSON.stringify({ ...good, text: "short" }),
+      JSON.stringify({ ...good, text: 123456789012 }),
+      JSON.stringify({ ...good, text: "x".repeat(9000) }),
+    ]) {
+      expect((await put(body)).status, body.slice(0, 80)).toBe(400);
+    }
+    expect(cf.upstream).toEqual([]);
+
+    expect((await put(JSON.stringify({ ...good, extra: "dropped" }))).status).toBe(200);
+    expect(cf.scripts.get("mempal")!.bindings).toEqual([good]);
+    expect(cf.upstream.map((u) => u.url).join()).not.toContain("password");
   });
 
   it("stays on Cloudflare's API whatever the path says", async () => {

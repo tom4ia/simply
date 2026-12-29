@@ -1,14 +1,14 @@
 # Installer bridge
 
-Browsers cannot call the Cloudflare API, so the web installer (`../installer`, web target) sends its calls through this Worker. It is used only while someone is installing or looking up their Mempal.
+Browsers cannot call the Cloudflare API, so the web installer (`../installer`, web target) sends its calls through this Worker. It is used only while someone is installing or looking up their Mempal, or replacing its password.
 
 What it promises, and where the code keeps it (`src/index.ts`, checked by `test/unit/installer-bridge.test.ts`):
 
-- **Nothing is stored or logged.** It has no storage, makes no log calls, and request logging is off in `wrangler.jsonc`. Keep it off: request addresses contain account ids. The access token and the new Mempal's password pass through during an install and are not kept.
-- **It is not an open proxy.** Only the calls in `ALLOWED` are relayed, for the Worker `mempal` and the index `mempal-vectors`. Nothing can be deleted, and no database or key-value content can be read.
+- **Nothing is stored or logged.** It has no storage, makes no log calls, and request logging is off in `wrangler.jsonc`. Keep it off: request addresses contain account ids. The access token and the Mempal's new password pass through during an install or a password reset and are not kept.
+- **It is not an open proxy.** Only the calls in `ALLOWED` are relayed, for the Worker `mempal` and the index `mempal-vectors`. The secrets call accepts one secret, the Mempal's password (`AUTH_TOKEN`), and can only replace it: secrets cannot be listed or removed. Nothing can be deleted, and no database or key-value content can be read.
 - **One site only.** Any `Origin` other than `ALLOWED_ORIGIN` is refused. This stops other websites, not scripts, which can fake the header but would still need their own Cloudflare access.
 - **No memories.** The page talks to the installed Mempal directly.
-- **Access is given back.** The page revokes its token when setup ends, fails, or the page closes. No refresh token is requested, so an unrevoked token expires by itself.
+- **Access is given back.** The page revokes its token when setup or a password reset ends, fails, or the page closes. No refresh token is requested, so an unrevoked token expires by itself.
 
 ## Going live
 

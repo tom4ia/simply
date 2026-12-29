@@ -2,14 +2,16 @@
  * The real `CloudflareBackend`. Everything it holds (the access token, what it
  * created, the password of the Mempal in use) lives in this page's memory.
  *
- * The access is given back as soon as an install or a search ends, whichever
+ * The access is given back as soon as an install, a search or a reset ends, whichever
  * way it ends, so trying again starts with a new sign-in.
  */
 import type { Account, CloudflareBackend, InstallDetails } from "../platform/backend";
+import { MIN_PASSWORD_LENGTH } from "../platform/password";
+import type { RotateError, RotateStage } from "../rotation-state";
 import type { WorkerBundle } from "./bundle";
 import { CfClient, CfError, type Sleep } from "./client";
-import { normalizeAddress, probeExisting, turnOnTeamMode } from "./mempal";
-import { discover, preflight, provision, type Created, type ResourceKind } from "./provision";
+import { normalizeAddress, probeExisting, resettableAddress, turnOnTeamMode } from "./mempal";
+import { confirmPassword, discover, preflight, provision, type Created, type ResourceKind } from "./provision";
 
 export interface BackendOptions {
   bridge: string;
@@ -27,6 +29,11 @@ export interface LiveBackend extends CloudflareBackend {
 
 const EXPIRED = "Your Cloudflare sign-in expired. Please sign in again.";
 const SIGN_IN_FIRST = "Please sign in to Cloudflare first.";
+
+const NOT_IN_ACCOUNT =
+  "We didn't find this Mempal in the Cloudflare account you signed in to. Sign in to the account that hosts it. If someone invited you to their team, ask them for a new sign-in token instead.";
+
+const resetError = (stage: RotateStage, detail: string): RotateError => ({ stage, detail });
 
 const RESOURCE_LABEL: Record<ResourceKind, string> = {
   memoryStorage: "memory storage",
@@ -65,6 +72,20 @@ export function createBackend(options: BackendOptions): LiveBackend {
   const use = (url: string, password: string, teamMode: boolean): InstallDetails => {
     current = { url, password };
     return { workerUrl: url, mcpUrl: `${url}/mcp`, teamMode };
+  };
+
+  /** The signed-in account that really holds the Mempal at `url`, by its bindings and not its name alone. */
+  const accountHolding = async (url: string, manifest: WorkerBundle["manifest"]) => {
+    let problem: unknown;
+    for (const { id } of accounts) {
+      try {
+        if ((await discover(client(id), manifest)).some((found) => found.url === url)) return id;
+      } catch (error) {
+        // An account without a web address throws a string: it holds no Mempal.
+        if (error instanceof Error) problem = error;
+      }
+    }
+    throw problem ?? NOT_IN_ACCOUNT;
   };
 
   return {
@@ -191,6 +212,46 @@ export function createBackend(options: BackendOptions): LiveBackend {
           throw "We couldn't reach that address. Check it and your internet connection, then try again.";
       }
     },
+
+    resettableAddress,
+
+    async resetPassword(address, typed, onStep) {
+      const password = typed.trim();
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        throw resetError("notSent", `Use at least ${MIN_PASSWORD_LENGTH} characters.`);
+      }
+      if (!token) throw resetError("notSent", SIGN_IN_FIRST);
+      let url: string;
+      let sent = false;
+      onStep({ step: "secret", status: "running" });
+      try {
+        url = resettableAddress(address);
+        const { manifest } = await options.loadBundle();
+        const accountId = await accountHolding(url, manifest);
+        sent = true;
+        await client(accountId).putPassword(manifest.scriptName, password);
+      } catch (error) {
+        onStep({ step: "secret", status: "error" });
+        if (!(error instanceof Error)) throw resetError("notSent", String(error));
+        if (!(error instanceof CfError)) throw resetError("notSent", "We couldn't load what this needs. Check your connection.");
+        const detail =
+          error.kind === "unauthorized"
+            ? "Cloudflare did not allow the change. Sign in again with the account that hosts this Mempal."
+            : error.kind === "network"
+              ? "We couldn't reach Cloudflare. Check your connection."
+              : `Cloudflare said: "${error.message}"`;
+        throw resetError(sent && error.unsure ? "unconfirmed" : "notSent", detail);
+      } finally {
+        await signOut();
+      }
+      onStep({ step: "secret", status: "done" });
+      if (!(await confirmPassword({ url, password, fetch: request, sleep }, onStep))) {
+        throw resetError("unconfirmed", "Your Mempal has not accepted the new password yet.");
+      }
+      use(url, password, false);
+    },
+
+    connection: () => current && use(current.url, current.password, false),
 
     async setTeamMode(teamMode) {
       // "Just me" is already how a Mempal without a team behaves.
