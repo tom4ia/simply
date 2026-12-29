@@ -105,6 +105,13 @@ describe("update banner", () => {
     expect(banner(ctx)).toBeNull();
   });
 
+  it("reads the version and changelog from Mempal's own repository", async () => {
+    const ctx = load({ latest: "4.1.0" });
+    await ctx.renderUpdateBanner({ version: "4.0.4" });
+    expect(ctx.fetch.mock.calls[0][0]).toBe("https://raw.githubusercontent.com/tomascnavas/mempal/main/src/env.ts");
+    expect(banner(ctx).innerHTML).toContain("https://github.com/tomascnavas/mempal/blob/main/CHANGELOG.md");
+  });
+
   it("caches the latest version for 12 hours", async () => {
     const ctx = load({ latest: "4.0.4" });
     await ctx.renderUpdateBanner({ version: "4.0.4" });

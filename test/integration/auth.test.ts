@@ -43,6 +43,6 @@ describe("OAuth sign-in page", () => {
     expect(html).not.toMatch(/fonts\.googleapis/);
     expect(html).not.toMatch(/cdn\./);
     expect(html).toContain("/fonts/");
-    expect(html).toContain("/brand-lockup.png");
+    expect(html).toContain("/brand-lockup.svg");
   });
 });

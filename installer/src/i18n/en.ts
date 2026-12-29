@@ -355,10 +355,6 @@ export const en: Messages = {
     compact: "Step {n} of {total}",
   },
   value: {
-    editorialHeading: "In their own words",
-    label: "What people say about Mempal",
-    sourceProductHunt: "Product Hunt",
-    sourceReddit: "Reddit",
     statSetup: "2 min setup",
     statCost: "Free and open source",
     statData: "Your data, your account",
