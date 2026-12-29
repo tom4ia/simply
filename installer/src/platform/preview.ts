@@ -4,7 +4,8 @@
  * reviewed in a browser.
  *
  * `?preview=` picks an outcome that is otherwise unreachable without a real
- * account: `one-account`, `sign-in-error`, `failed`, `conflict`, `existing`.
+ * account: `one-account`, `sign-in-error`, `failed`, `conflict`, `existing`,
+ * `reset-failed`, `reset-unsure`. The last two start like `existing`.
  */
 import type { CloudflareBackend, InstallDetails, ProvisionStep } from "./backend";
 
@@ -47,7 +48,7 @@ export const previewBackend: CloudflareBackend = {
   async signIn() {
     await wait(1800);
     if (scenario === "sign-in-error") {
-      throw "Cloudflare sign-in was not completed. Nothing was changed. Try again.";
+      throw "Cloudflare sign-in was not completed. Try again.";
     }
     const accounts = [
       { id: "sample-1", name: "Sample account 1" },
@@ -57,7 +58,7 @@ export const previewBackend: CloudflareBackend = {
   },
 
   async provision({ teamMode }, onStep) {
-    if (scenario === "existing") {
+    if (scenario === "existing" || scenario?.startsWith("reset-")) {
       throw {
         kind: "existingBrainFound",
         errorKey: "GuardExistingBrain",
@@ -104,6 +105,27 @@ export const previewBackend: CloudflareBackend = {
     await wait(600);
     return sampleDetails(false);
   },
+
+  resettableAddress: () => SAMPLE_URL,
+
+  async resetPassword(_address, _password, onStep) {
+    onStep({ step: "secret", status: "running" });
+    await wait(1200);
+    if (scenario === "reset-failed") {
+      onStep({ step: "secret", status: "error" });
+      throw { stage: "notSent", detail: "Cloudflare did not allow the change." };
+    }
+    onStep({ step: "secret", status: "done" });
+    onStep({ step: "confirm", status: "running" });
+    await wait(1800);
+    if (scenario === "reset-unsure") {
+      onStep({ step: "confirm", status: "error" });
+      throw { stage: "unconfirmed", detail: "Your Mempal has not accepted the new password yet." };
+    }
+    onStep({ step: "confirm", status: "done" });
+  },
+
+  connection: () => sampleDetails(false),
 
   async setTeamMode() {},
 

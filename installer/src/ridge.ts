@@ -354,14 +354,18 @@ export function mount(): void {
   });
   // Clicking the control he's standing next to is still "engaging with the
   // thing Ridge is talking about", not walking away from him.
-  document.addEventListener("pointerdown", (e) => {
+  // On the finished click, not the press: on a phone the web target gives him a
+  // place in the page, and removing him mid-press moves the button away from
+  // the finger, so the tap is lost. Capturing, so he leaves before the button's
+  // own handler draws the next screen.
+  document.addEventListener("click", (e) => {
     if (phase === "hidden") return;
     const target = e.target as Node;
     if (rootEl.contains(target)) return;
     const anchorEl = currentAnchor?.();
     if (anchorEl?.contains(target)) return;
     ridgeDismiss();
-  });
+  }, true);
   window.addEventListener("resize", () => {
     if (phase !== "hidden") position(currentAnchor);
   });

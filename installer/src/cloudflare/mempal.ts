@@ -73,6 +73,17 @@ export async function probeExisting(fetchImpl: Fetch, url: string, password: str
   }
 }
 
+/**
+ * The address of a Mempal whose password this page can replace. The bridge only
+ * reaches the Worker name the installer uses, so any other address gets the
+ * steps for doing it by hand. Throws the message to show.
+ */
+export function resettableAddress(input: string): string {
+  const url = normalizeAddress(input);
+  if (/^https:\/\/mempal\.[a-z0-9-]+\.workers\.dev$/.test(url)) return url;
+  throw "This page can only reset a Mempal whose address looks like mempal.your-name.workers.dev. For any other address, open your Mempal's Worker in the Cloudflare dashboard, go to Settings, then Variables and Secrets, edit AUTH_TOKEN, type your new password as its value, and choose Deploy. Then come back and connect with it.";
+}
+
 /** Whatever was pasted, as `https://host`. Throws the message to show. */
 export function normalizeAddress(input: string): string {
   const bad = "That doesn't look like a complete web address. Paste the full address from your other computer or team invitation.";

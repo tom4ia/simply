@@ -13,6 +13,12 @@ export interface ProvisionStep {
   status: "running" | "done" | "error";
 }
 
+/** The rows of the password-reset checklist (`ROTATION_STEP_IDS`, minus this computer's). */
+export interface ResetStep {
+  step: "secret" | "confirm";
+  status: "running" | "done" | "error";
+}
+
 export interface InstallDetails {
   workerUrl: string;
   mcpUrl: string;
@@ -39,6 +45,15 @@ export interface CloudflareBackend {
   ): Promise<InstallDetails>;
   discover(accountId: string): Promise<{ name: string; url: string }[]>;
   connectExisting(address: string, password: string): Promise<InstallDetails>;
+  /** The address as `resetPassword` takes it. Throws the message to show. */
+  resettableAddress(address: string): string;
+  /**
+   * Sets a new password on a Mempal in the signed-in account, and waits until it
+   * works. Rejects with the `RotateError` shape of `rotation-state.ts`.
+   */
+  resetPassword(address: string, password: string, onStep: (step: ResetStep) => void): Promise<void>;
+  /** The Mempal just connected or reset, or null. */
+  connection(): InstallDetails | null;
   /** Turns team mode on for the Mempal just connected. */
   setTeamMode(teamMode: boolean): Promise<void>;
   /** The installed dashboard, or null when there is none to open. */

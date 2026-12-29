@@ -306,5 +306,5 @@ every screen. With them it installs for real, using `src/cloudflare/` (a port of
 Tokens, passwords and progress live in page memory only, so closing the page
 halfway leaves what was created behind, and the next visit reports a name conflict.
 
-In the preview, add `?preview=one-account`, `sign-in-error`, `failed`, `conflict` or `existing`
+In the preview, add `?preview=one-account`, `sign-in-error`, `failed`, `conflict`, `existing`, `reset-failed` or `reset-unsure`
 to the address to see the screens a normal run does not reach.
