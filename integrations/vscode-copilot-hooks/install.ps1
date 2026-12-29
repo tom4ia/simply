@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Second Brain SessionStart hook in
+  Installs, upgrades, checks or removes the Mempal SessionStart hook in
   VS Code GitHub Copilot's Local harness user-level hooks file
   (%USERPROFILE%\.copilot\hooks\second-brain.json).
 
@@ -8,7 +8,7 @@
   The PowerShell mirror of install.sh, for Windows machines. Local harness
   ONLY (not Copilot CLI / cloud agent / Agent Host - see README.md). Same
   guarantees: credentials go to ~/.config/second-brain/config.json (the file
-  every other Second Brain hook adapter and the CLI already share), never into
+  every other Mempal hook adapter and the CLI already share), never into
   the hooks file and never onto the hook command line; re-running reconciles
   our own entry instead of appending; a hooks file that is not valid JSON is
   refused, not overwritten.
@@ -172,7 +172,7 @@ if (fs.existsSync(HOOKS_FILE)) fs.copyFileSync(HOOKS_FILE, `${HOOKS_FILE}.bak-${
 const tmp = `${HOOKS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(config, null, 2) + '\n');
 fs.renameSync(tmp, HOOKS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed Second Brain hook from' : 'Updated'} ${HOOKS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed Mempal hook from' : 'Updated'} ${HOOKS_FILE}`);
 '@
 
 if ($Mode -eq "install") {
@@ -184,7 +184,7 @@ if ($Mode -eq "install") {
         Stop-WithError "Usage: .\install.ps1 -WorkerUrl <worker-url> -Token <auth-token>   (no console to prompt on)" 2
       }
       if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-        $WorkerUrl = Read-Host "Enter your Second Brain worker URL (e.g. https://your-worker.workers.dev)"
+        $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
       }
       if ([string]::IsNullOrWhiteSpace($Token)) {
         $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
@@ -222,7 +222,7 @@ if ($Mode -eq "uninstall") {
 }
 
 Write-Host ""
-Write-Host "Done. Second Brain SessionStart hook installed for VS Code Copilot (Local harness)."
+Write-Host "Done. Mempal SessionStart hook installed for VS Code Copilot (Local harness)."
 Write-Host "  SessionStart: recalls context for the current project when a chat session opens"
 Write-Host ""
 Write-Host "Sessions already open keep the old hook config -- restart VS Code (or reload the window)."

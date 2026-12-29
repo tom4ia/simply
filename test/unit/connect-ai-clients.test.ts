@@ -95,10 +95,10 @@ describe("instruction-block apply logic", () => {
     expect(content.startsWith("# Claude")).toBe(true);
   });
 
-  it("replaces a wrapped legacy Second Brain section without truncating personal preferences", () => {
+  it("replaces a wrapped legacy Mempal section without truncating personal preferences", () => {
     const existing = [
       "# My global instructions",
-      "## Second Brain — mandatory rules",
+      "## Mempal — mandatory rules",
       `1. ${SENTINEL_PHRASE} with a natural language query.`,
       "2. Store EVERYTHING important automatically.",
       "",
@@ -145,7 +145,7 @@ describe("instruction-block apply logic", () => {
     // it. Replacing here meant deleting to the end of the file — the original
     // defect. Leaving a stale copy is recoverable in a minute; this is not.
     const existing = [
-      "# Second Brain",
+      "# Mempal",
       "",
       "You have access to a personal second brain via MCP tools.",
       "",

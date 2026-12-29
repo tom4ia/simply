@@ -1,5 +1,5 @@
 /**
- * Second Brain — Browser Bookmarklet
+ * Mempal — Browser Bookmarklet
  *
  * Setup:
  * 1. Replace YOUR_WORKER_URL with your Worker URL (e.g. second-brain.yourname.workers.dev)

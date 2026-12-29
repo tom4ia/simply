@@ -8,7 +8,7 @@ pub struct Person {
     pub github: Option<&'static str>,
 }
 
-/// Original author of Second Brain.
+/// Original author of upstream Second Brain (credit).
 pub const CREATOR: Person = Person {
     name: "Rahil Pirani",
     github: Some("rahilp"),
