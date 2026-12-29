@@ -42,7 +42,8 @@ import {
   type StepId as RailStepId,
 } from "./steps";
 import { STAT_ICONS, STAT_KEYS, hasStats } from "./valuePanel";
-import { PREVIEW_DETAILS_NOTICE, WEB_RESET_MEMBER_NOTE, attribution, webToolRows } from "./web/rows";
+import { PREVIEW_DETAILS_NOTICE, WEB_RESET_MEMBER_NOTE, attribution } from "./web/rows";
+import { openDashboard, savedSession, webToolRows } from "./web/guide";
 import { WEB_TOOLS_INTRO } from "./web/apps";
 import "./style.css";
 
@@ -1665,7 +1666,7 @@ async function toolsScreen() {
   const tools = IS_WEB ? null : await invoke<ToolStatus>("detect_tools");
   const next = h("button", { class: "btn-primary" }, [t("common.continueToConnectionDetails")]);
   next.addEventListener("click", detailsScreen);
-  const rows = tools ? toolRows(details!, tools) : webToolRows(details!);
+  const rows = tools ? toolRows(details!, tools) : webToolRows({ details: details!, teamMode, role: connectionRole }, next);
   show(
     brand(),
     h("h1", {}, [t("tools.title")]),
@@ -1689,7 +1690,7 @@ function detailsScreen() {
   currentScreen = detailsScreen;
   setRail("details");
   const done = h("button", { class: "btn-primary" }, [t("details.openDashboard")]);
-  done.addEventListener("click", () => void invoke("open_dashboard"));
+  done.addEventListener("click", () => void (IS_WEB ? openDashboard(details!) : invoke("open_dashboard")));
   const star = h("button", { class: "text-link", type: "button" }, [t("details.starOnGitHub")]);
   star.addEventListener("click", () =>
     void invoke("open_external", { url: "https://github.com/tomascnavas/mempal" }),
@@ -2992,6 +2993,13 @@ async function boot() {
     }
   } catch {
     /* welcome */
+  }
+  // A phone may drop this tab while the person is in the app they are connecting.
+  const session = IS_WEB ? savedSession() : null;
+  if (session) {
+    ({ details, teamMode, role: connectionRole } = session);
+    void toolsScreen();
+    return;
   }
   welcomeScreen();
 }

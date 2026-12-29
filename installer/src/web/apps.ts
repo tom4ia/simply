@@ -1,85 +1,284 @@
-// Which apps the web Tools step lists, and what each one is told to do. Data
-// only, so the tests can read it without a browser.
+// Which apps the web Tools step lists, and the steps that connect each one.
+// Data only, so the tests can read it without a browser.
 //
-// An agent gets steps and buttons only when its maker's own documentation says
-// a person can add a remote MCP server by link. `source` is that page, or the
-// page that was checked and does not say so. Checked 2026-12-29.
+// An app gets a guide only when its maker's own documentation says a person can
+// add a remote MCP server by link. `sources` are those pages, or the page that
+// was checked and does not say so. Checked 2026-12-29.
+//
+// In a step, **double stars** mark a name exactly as that page spells it. Where
+// a page does not name a button or field, the step says it in general words and
+// a comment says so.
 
-export type AgentApp = { name: string; source: string; sub: string } & (
-  | { status: "ready"; open: { label: "settings" | "guide"; url: string } }
-  /** Its maker does not say whether a link like this one works. */
-  | { status: "unconfirmed" }
-  /** Its maker documents no way to add one. */
-  | { status: "unsupported" }
-);
+export type StepAction =
+  | { kind: "copy"; label: string; text: string }
+  | { kind: "open"; label: string; url: string };
+
+export interface Step {
+  text: string;
+  note?: string;
+  /** Without one, the step happens in the other app and is ticked off by hand. */
+  action?: StepAction;
+}
+
+interface Listed {
+  name: string;
+  sources: string[];
+}
+
+export interface ReadyApp extends Listed {
+  status: "ready";
+  /** What to know before starting: which plans or devices it works on. */
+  before?: string;
+  steps: (link: string) => Step[];
+  /** Another listed app that uses this same connection, in its maker's words. */
+  shares?: { app: string; because: string };
+}
+
+export interface WaitingApp extends Listed {
+  /** "unconfirmed": its maker does not say whether a link like this one works.
+   *  "unsupported": its maker documents no way to add one. */
+  status: "unconfirmed" | "unsupported";
+  reason: string;
+}
+
+/** The name the connection gets inside each app. Commands use it in lower case. */
+const NAME = "Mempal";
+const SERVER = "mempal";
 
 const CHATGPT_PLUGINS = "https://chatgpt.com/plugins";
 const CLAUDE_CONNECTORS = "https://claude.ai/customize/connectors";
-const GROK_BOT_APPS = "https://docs.grok.com/grok-bot/computer-and-apps";
 
-export const PERSONAL_AGENTS: AgentApp[] = [
+const copyLink = (link: string): Step => ({
+  text: "Copy your Mempal link.",
+  action: { kind: "copy", label: "Copy link", text: link },
+});
+
+// Mempal's own page (src/oauth/pages.ts), so its words are ours to quote.
+const SIGN_IN: Step = {
+  text: "Mempal's sign-in page opens. Type your Mempal password there and select **Connect**.",
+  note: "The box says “Bearer token”. That is the password you chose for Mempal. If you joined someone's team, use your team sign-in token.",
+};
+
+/** Asks for the ID because only a real call to Mempal returns one (src/mcp/server.ts). */
+const tryIt = (app: string, where: string): Step => ({
+  text: `Copy this message, then send it ${where}.`,
+  note: "If the app asks for permission to use Mempal, allow it.",
+  action: {
+    kind: "copy",
+    label: "Copy message",
+    text: `Use Mempal to remember this: "${app} is connected to my Mempal." Then read that memory back from Mempal and show me its text and its ID.`,
+  },
+});
+
+const chatGptSteps = (link: string): Step[] => [
+  copyLink(link),
+  { text: "Open Plugins in ChatGPT.", action: { kind: "open", label: "Open ChatGPT", url: CHATGPT_PLUGINS } },
+  { text: "Select the plus button, then **Add custom MCP server**." },
+  { text: `Type **${NAME}** as the name.`, note: "You can use the same word if it asks for a description." },
+  { text: "Under **Connection**, paste the link where it asks for the server URL." },
+  // OpenAI says "Configure authentication for your server", without naming the choices.
+  { text: "Where it asks about authentication, choose OAuth." },
+  { text: "Read the warning, then select **I understand and want to continue**." },
+  { text: "Select **Create as a plugin**." },
+  // Neither page says at which moment the sign-in opens.
+  SIGN_IN,
+  { text: `Install the new ${NAME} plugin if ChatGPT hasn't already.` },
+];
+
+const CHATGPT_BEFORE =
+  "Use ChatGPT in a web browser. OpenAI's help page offers this on Business, Enterprise and Edu plans, where an admin may need to allow it. If you can't find “Add custom MCP server”, your account doesn't have it.";
+const CHATGPT_SOURCES = [
+  "https://developers.openai.com/plugins/deploy/connect-chatgpt",
+  "https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta",
+];
+
+const claudeSteps = (link: string): Step[] => [
+  copyLink(link),
+  { text: "Open Connectors in Claude.", action: { kind: "open", label: "Open Claude", url: CLAUDE_CONNECTORS } },
+  { text: "Select **Add**, then **Add custom connector**." },
+  { text: "Paste the link where it asks for the server URL, then select **Continue**." },
+  { text: `Check the name. If the box is empty, type **${NAME}**.` },
+  { text: "Where it asks how to sign in, keep the choice marked **Detected**.", note: "If none is marked, choose **OAuth** or **Sign in now**, whichever you see." },
+  { text: "Select **Add**." },
+  { text: `If ${NAME} shows a **Connect** button, select it.` },
+  SIGN_IN,
+];
+
+const CLAUDE_BEFORE =
+  "Claude's Free plan allows one custom connector. On a Team or Enterprise plan, an Owner of your organization has to add it first.";
+const CLAUDE_SOURCES = ["https://claude.com/docs/connectors/custom/add-unlisted"];
+
+export const PERSONAL_AGENTS: ReadyApp[] = [
   {
     name: "Dots",
     status: "ready",
-    // Plugins are shared between ChatGPT and dots; adding one is ChatGPT's page below.
-    source: "https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs",
-    sub: "Dots use your ChatGPT plugins. In ChatGPT Plugins, select plus, then Add custom MCP server, and paste the link.",
-    open: { label: "settings", url: CHATGPT_PLUGINS },
-  },
-  {
-    name: "Muse",
-    status: "unconfirmed",
-    source: "https://www.meta.com/help/artificial-intelligence/1687253048996149/",
-    sub: "Muse can create custom connectors when you ask it to, but Meta doesn't say whether they work with a link like this one.",
-  },
-  {
-    name: "Pana",
-    status: "unconfirmed",
-    source: "https://www.heypana.ai/guide/connect-an-app",
-    sub: "You can ask Pana in chat to connect other apps, but its guide doesn't say whether that works with a link like this one.",
+    sources: ["https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs", ...CHATGPT_SOURCES],
+    before: `Dots use the plugins in your ChatGPT account, so you add Mempal in ChatGPT. ${CHATGPT_BEFORE}`,
+    steps: (link) => [...chatGptSteps(link), tryIt("Dots", "to your dot")],
+    shares: { app: "ChatGPT", because: "Dots and ChatGPT share the same plugins." },
   },
   {
     name: "Grok Bot",
     status: "ready",
-    source: GROK_BOT_APPS,
-    sub: "In the desktop app, open Connect apps, then Add a custom connector. Choose Remote HTTPS and paste the link as Server URL.",
-    // No web address is published for that screen.
-    open: { label: "guide", url: `${GROK_BOT_APPS}#connect-an-app` },
+    sources: ["https://docs.grok.com/grok-bot/computer-and-apps", "https://docs.grok.com/grok-bot/mcp"],
+    before: "You need the Grok Bot desktop app. The phone app can't add a connection by link.",
+    steps: (link) => [
+      copyLink(link),
+      // No web address is published for this screen, so there is nothing to open from here.
+      { text: "In the Grok Bot desktop app, choose **Connect apps** in the sidebar." },
+      { text: "At the bottom, choose **Add a custom connector**." },
+      { text: `In **Name**, type **${NAME}**.` },
+      { text: "In **Type**, pick **Remote HTTPS**." },
+      { text: "In **Server URL**, paste the link.", note: "Leave **OAuth Client ID** empty." },
+      { text: "Choose **Add plugin**." },
+      { text: `Open ${NAME} in **Connect apps**. If it shows **Needs auth**, choose **Authenticate**.` },
+      SIGN_IN,
+      tryIt("Grok Bot", `to your Bot. Type @ first and pick ${NAME}`),
+    ],
   },
   {
     name: "Claude Duet",
     status: "ready",
-    // Connectors set up in Claude carry over; adding one is Claude's page below.
-    source: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
-    sub: "Duet uses your Claude connectors. In Claude, select Add, then Add custom connector, and paste the link.",
-    open: { label: "settings", url: CLAUDE_CONNECTORS },
+    sources: ["https://support.claude.com/en/articles/17631495-get-started-with-claude-duet", ...CLAUDE_SOURCES],
+    before: `Claude Duet uses the connectors in your Claude account, so you add Mempal in Claude. ${CLAUDE_BEFORE}`,
+    steps: (link) => [...claudeSteps(link), tryIt("Claude Duet", "to Claude Duet")],
+    shares: { app: "Claude", because: "Claude Duet uses the connectors you set up in Claude." },
   },
   {
     name: "Manus",
     status: "ready",
-    source: "https://manus.im/docs/integrations/connectors",
-    sub: "In Connectors, select Create, then add an MCP server by URL and paste the link.",
-    open: { label: "settings", url: "https://manus.im/app?openConnectors=true" },
-  },
-  {
-    name: "Instinct",
-    status: "unsupported",
-    source: "https://instinct.com/llms.txt",
-    sub: "Instinct doesn't offer a way to add your own connection.",
+    // The second page names the fields. It puts them under a different menu than
+    // the first, which is the newer of the two and the one followed here.
+    sources: ["https://manus.im/docs/integrations/connectors", "https://manus.im/docs/integrations/custom-mcp"],
+    before: "Manus doesn't document every button on this screen, so a name may differ slightly.",
+    steps: (link) => [
+      copyLink(link),
+      { text: "Open Connectors in Manus.", action: { kind: "open", label: "Open Manus", url: "https://manus.im/app?openConnectors=true" } },
+      { text: "Select **Create**, then the choice to add an MCP server by URL." },
+      { text: `In **Server name**, type **${NAME}**.` },
+      { text: "In **Server URL**, paste the link." },
+      // The page lists "API key, Bearer token, or other credentials".
+      { text: "If it asks about authentication, choose OAuth." },
+      { text: "Save the new server." },
+      SIGN_IN,
+      tryIt("Manus", "in a new Manus task"),
+    ],
   },
   {
     name: "ChatGPT",
     status: "ready",
-    source: "https://developers.openai.com/plugins/deploy/connect-chatgpt",
-    sub: "In Plugins, select plus, then Add custom MCP server, and paste the link.",
-    open: { label: "settings", url: CHATGPT_PLUGINS },
+    sources: CHATGPT_SOURCES,
+    before: CHATGPT_BEFORE,
+    steps: (link) => [...chatGptSteps(link), tryIt("ChatGPT", `in a new conversation. Type @ first and select ${NAME}`)],
+    shares: { app: "Dots", because: "Dots and ChatGPT share the same plugins." },
   },
   {
     name: "Claude",
     status: "ready",
-    source: "https://claude.com/docs/connectors/custom/add-unlisted",
-    sub: "In Connectors, select Add, then Add custom connector, and paste the link.",
-    open: { label: "settings", url: CLAUDE_CONNECTORS },
+    sources: [...CLAUDE_SOURCES, "https://claude.com/docs/connectors/getting-started"],
+    before: CLAUDE_BEFORE,
+    steps: (link) => [...claudeSteps(link), tryIt("Claude", "in a new Claude chat")],
+    shares: { app: "Claude Duet", because: "Claude Duet uses the connectors you set up in Claude." },
+  },
+];
+
+const command = (text: string, line: string, note?: string): Step => ({
+  text,
+  note,
+  action: { kind: "copy", label: "Copy command", text: line },
+});
+const settings = (link: string): StepAction => ({
+  kind: "copy",
+  label: "Copy settings",
+  text: JSON.stringify({ mcpServers: { [SERVER]: { url: link } } }, null, 2),
+});
+const PASTE = "Open a terminal, paste the command and press Enter.";
+const MERGE = `If the file already lists other servers, add only the “${SERVER}” part next to them.`;
+
+export const CODING_TOOLS: ReadyApp[] = [
+  {
+    name: "Claude Code",
+    status: "ready",
+    sources: ["https://code.claude.com/docs/en/mcp"],
+    steps: (link) => [
+      // User scope, or it would only work in the folder the command ran in.
+      command("Copy the command that adds Mempal.", `claude mcp add --transport http ${SERVER} --scope user "${link}"`),
+      { text: PASTE },
+      command("Copy the command that signs you in, and run it the same way.", `claude mcp login ${SERVER}`),
+      SIGN_IN,
+      tryIt("Claude Code", "in a new Claude Code session"),
+    ],
+  },
+  {
+    name: "Codex CLI",
+    status: "ready",
+    sources: ["https://developers.openai.com/codex/mcp"],
+    steps: (link) => [
+      command("Copy the command that adds Mempal.", `codex mcp add ${SERVER} --url "${link}"`),
+      { text: PASTE },
+      command("If no sign-in page opened, copy this command and run it the same way.", `codex mcp login ${SERVER}`),
+      SIGN_IN,
+      tryIt("Codex", "in a new Codex session"),
+    ],
+  },
+  {
+    name: "Cursor",
+    status: "ready",
+    sources: ["https://cursor.com/docs/mcp"],
+    steps: (link) => [
+      { text: "Copy the settings for Mempal.", action: settings(link) },
+      { text: "Open the file **~/.cursor/mcp.json**, paste the settings and save.", note: `Create the file if it isn't there. ${MERGE}` },
+      // The page says servers are managed in Customize, not what the sign-in button is called.
+      { text: `In Cursor, open **Customize** in the sidebar, find ${SERVER} and sign in.` },
+      SIGN_IN,
+      tryIt("Cursor", "in a new Cursor chat"),
+    ],
+  },
+  {
+    name: "Devin",
+    status: "ready",
+    sources: ["https://docs.devin.ai/desktop/cascade/mcp"],
+    steps: (link) => [
+      { text: "Copy the settings for Mempal.", action: settings(link) },
+      { text: "Open the file **~/.config/devin/mcp_config.json**, paste the settings and save.", note: `Create the file if it isn't there. ${MERGE}` },
+      { text: `In Devin, open **Customize**, then **MCPs**, and find ${SERVER} under **This computer**.` },
+      { text: "If it shows **Needs authentication**, click **Authenticate**." },
+      SIGN_IN,
+      tryIt("Devin", "in a new Devin session"),
+    ],
+  },
+  {
+    name: "OpenCode",
+    status: "ready",
+    sources: ["https://opencode.ai/docs/mcp-servers/"],
+    steps: (link) => [
+      command("Copy the command that adds Mempal.", `opencode mcp add ${SERVER} --global --url "${link}"`),
+      { text: PASTE },
+      command("Copy the command that signs you in, and run it the same way.", `opencode mcp auth ${SERVER}`),
+      SIGN_IN,
+      tryIt("OpenCode", "in a new OpenCode session"),
+    ],
+  },
+];
+
+export const WAITING_APPS: WaitingApp[] = [
+  {
+    name: "Muse",
+    status: "unconfirmed",
+    sources: ["https://www.meta.com/help/artificial-intelligence/1687253048996149/"],
+    reason: "Meta doesn't say whether Muse works with a link like yours.",
+  },
+  {
+    name: "Pana",
+    status: "unconfirmed",
+    sources: ["https://www.heypana.ai/guide/connect-an-app"],
+    reason: "Pana's guide doesn't say whether it works with a link like yours.",
+  },
+  {
+    name: "Instinct",
+    status: "unsupported",
+    sources: ["https://instinct.com/llms.txt"],
+    reason: "Instinct doesn't offer a way to add your own connection.",
   },
 ];
 
@@ -89,4 +288,4 @@ export const STATUS_LABEL = {
 } as const;
 
 /** The guide's line on this step. The desktop app's promises one-click setup. */
-export const WEB_TOOLS_INTRO = "Pick the agents you use. Each one needs the same link, pasted once.";
+export const WEB_TOOLS_INTRO = "Start with the app you use most. Connect shows you every step.";

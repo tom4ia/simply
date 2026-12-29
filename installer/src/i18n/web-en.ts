@@ -86,6 +86,10 @@ export const webEn: Messages = {
     ...en.details,
     allSetLede: "Save these two links if you plan to connect more devices or AI apps.",
   },
+  tools: {
+    ...en.tools,
+    lede: "Connect an app once, and it can save to your Mempal and read from it.",
+  },
   mascot: {
     ...en.mascot,
     welcome: {
