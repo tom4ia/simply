@@ -976,16 +976,13 @@ export async function handleAdminRoutes(
     const latchedAt = latchedAtRaw ? Number(latchedAtRaw) : null;
     // T-0101.8.5: the KV marker set once history starts being recorded (T-0089.1.1),
     // read here only — no D1 fallback. Omitted, not null, when it has never been set.
-    const historySinceRaw = await env.OAUTH_KV.get(VERSIONS_SINCE_KV_KEY).catch(() => null);
-    const upgradedAtRaw = await env.OAUTH_KV.get(UPGRADED_AT_KV_KEY).catch(() => null);
-    const { EMBEDDING_DIM } = await resolveConfig(env);
+    const [historySinceRaw, upgradedAtRaw] = await Promise.all([VERSIONS_SINCE_KV_KEY, UPGRADED_AT_KV_KEY].map(k => env.OAUTH_KV.get(k).catch(() => null)));
     return json({
       ok: vectorize.ok,
       version: SB_VERSION,
-      vectorize: { ...vectorize, dimensions: EMBEDDING_DIM, workspaceFilter: { supported, degradedQueries, latchedAt } },
+      vectorize: { ...vectorize, workspaceFilter: { supported, degradedQueries, latchedAt } },
       team,
-      ...(historySinceRaw ? { history_since: Number(historySinceRaw) } : {}),
-      ...(upgradedAtRaw ? { upgraded_at: Number(upgradedAtRaw) } : {}),
+      ...(historySinceRaw ? { history_since: Number(historySinceRaw) } : {}), ...(upgradedAtRaw ? { upgraded_at: Number(upgradedAtRaw) } : {}),
     });
   }
 

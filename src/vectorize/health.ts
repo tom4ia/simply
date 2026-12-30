@@ -1,3 +1,4 @@
+import { resolveConfig } from "../config";
 import type { Env } from "../env";
 
 /**
@@ -16,6 +17,7 @@ export interface VectorizeHealth {
   ok: boolean;
   /** The bound index's own name when describe() reports one, else FALLBACK_VECTORIZE_INDEX_NAME. Always a string — the dashboard banner interpolates it. */
   indexName: string;
+  /** The live index's size, or the configured EMBEDDING_DIM when there is no index: the size to create it with. */
   dimensions?: number;
   /** Records containing vectors in the bound index. Omitted when describe() does not report a numeric count. */
   vectorCount?: number;
@@ -50,9 +52,11 @@ export async function checkVectorizeHealth(env: Env): Promise<VectorizeHealth> {
       vectorCount: typeof count === "number" ? count : undefined,
     };
   } catch (e) {
+    const cfg = await resolveConfig(env);
     return {
       ok: false,
       indexName: FALLBACK_VECTORIZE_INDEX_NAME,
+      dimensions: cfg.EMBEDDING_DIM,
       error: e instanceof Error ? e.message : String(e),
     };
   }

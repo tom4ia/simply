@@ -4,6 +4,7 @@ import { makeTestEnv, makeTestDb, makeVectorizeMock, makeMemoryKV } from "../hel
 import { req } from "../helpers/make-request";
 import { D1Mock } from "../helpers/d1-mock";
 import { UPGRADED_AT_KV_KEY, VERSIONS_SINCE_KV_KEY, vectorizeFixHint } from "../../src/constants";
+import { CONFIG_KEY } from "../../src/config";
 
 const ctx = { waitUntil: (_: Promise<any>) => {} } as any;
 
@@ -74,7 +75,9 @@ describe("GET /health", () => {
     const VECTORIZE = makeVectorizeMock({ describe: vi.fn().mockRejectedValue(new Error("index not found")) });
     const older = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db, { VECTORIZE }), ctx)).json() as any;
     expect(older.vectorize.dimensions).toBe(384);
-    const newer = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db, { VECTORIZE, EMBEDDING_DIM: "1024" } as any), ctx)).json() as any;
+    const kv = makeMemoryKV();
+    await kv.put(CONFIG_KEY, JSON.stringify({ EMBEDDING_DIM: 1024 }));
+    const newer = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db, { VECTORIZE, OAUTH_KV: kv }), ctx)).json() as any;
     expect(newer.vectorize.dimensions).toBe(1024);
     expect(vectorizeFixHint(newer.vectorize.dimensions)).toContain("--dimensions=1024 ");
   });
