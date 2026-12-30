@@ -20,7 +20,7 @@ export const en: Messages = {
     ready: "Ready",
     notFound: "Not found",
     demoMode: "Demo mode",
-    appTitle: "Mempal",
+    appTitle: "simply",
     continueToCloudflare: "Continue to Cloudflare",
     continueToConnectionDetails: "Continue to connection details",
     trySetupAgain: "Try setup again",
@@ -29,13 +29,13 @@ export const en: Messages = {
   settings: {
     title: "Settings",
     language: "Language",
-    languageDesc: "Choose how the Mempal app is displayed on this computer.",
+    languageDesc: "Choose how the simply app is displayed on this computer.",
     english: "English",
     italian: "Italiano",
   },
   settingsPanel: {
     title: "Advanced Settings",
-    lede: "How your Mempal remembers and recalls. Changes apply to your next search.",
+    lede: "How your simply memory remembers and recalls. Changes apply to your next search.",
     sectionRecall: "Recall",
     sectionRemember: "Remember",
     sectionHistory: "History and trash",
@@ -45,7 +45,7 @@ export const en: Messages = {
     customNote: "These values were set outside the app and don't match a preset. Picking a level below will replace them.",
     // Shown above the History and trash controls for anyone who can see but
     // not change them (4.0, UX-D.2).
-    historyReadOnly: "Only the Mempal's owner or an admin can change how long the trash keeps memories or how many versions are kept.",
+    historyReadOnly: "Only the simply memory's owner or an admin can change how long the trash keeps memories or how many versions are kept.",
     // The shared lede above is wrong here (it promises "next search"). Trash
     // length and versions kept run on different schedules, so this says both.
     historyLede: "A new trash length applies at the next cleanup, usually overnight. A new versions-kept number applies to each memory the next time it changes; lowering it removes older versions then, and raising it does not bring back ones already removed.",
@@ -63,7 +63,7 @@ export const en: Messages = {
       levels: {
         timeless: {
           name: "Timeless",
-          notice: "Age barely matters. Good if your Mempal is mostly reference you want found regardless of when you saved it.",
+          notice: "Age barely matters. Good if your simply memory is mostly reference you want found regardless of when you saved it.",
         },
         balanced: {
           name: "Balanced",
@@ -77,7 +77,7 @@ export const en: Messages = {
     },
     variety: {
       label: "Variety in results",
-      desc: "When several memories say nearly the same thing, Mempal can return all of them or spread the results out.",
+      desc: "When several memories say nearly the same thing, simply can return all of them or spread the results out.",
       levels: {
         focused: { name: "Focused", notice: "The closest matches, even if a few repeat each other." },
         balanced: { name: "Balanced", notice: "The default." },
@@ -89,7 +89,7 @@ export const en: Messages = {
     },
     connections: {
       label: "How far to follow connections",
-      desc: "Past direct matches, Mempal can walk the links between memories and pull in what they connect to.",
+      desc: "Past direct matches, simply can walk the links between memories and pull in what they connect to.",
       levels: {
         off: { name: "Off", notice: "Direct matches only." },
         nearby: { name: "Nearby", notice: "One step out. Surfaces obvious context you didn't search for." },
@@ -113,8 +113,8 @@ export const en: Messages = {
     },
     duplicates: {
       label: "Blocking near-duplicate saves",
-      desc: "When something very similar is already stored, Mempal can block the save or let it through with a flag.",
-      note: "Applies to new saves. Duplicates already in your Mempal aren't affected.",
+      desc: "When something very similar is already stored, simply can block the save or let it through with a flag.",
+      note: "Applies to new saves. Duplicates already in your simply memory aren't affected.",
       levels: {
         permissive: { name: "Permissive", notice: "Almost everything saves. Repeats accumulate." },
         standard: {
@@ -134,7 +134,7 @@ export const en: Messages = {
       levels: {
         conservative: {
           name: "Conservative",
-          notice: "Protects more. Your Mempal grows larger and searches get gradually slower.",
+          notice: "Protects more. Your simply memory grows larger and searches get gradually slower.",
         },
         standard: {
           name: "Standard",
@@ -142,7 +142,7 @@ export const en: Messages = {
         },
         aggressive: {
           name: "Aggressive",
-          notice: "Compresses sooner. Leaner Mempal, and detail in old memories is summarized away.",
+          notice: "Compresses sooner. Leaner simply memory, and detail in old memories is summarized away.",
         },
       },
     },
@@ -158,7 +158,7 @@ export const en: Messages = {
     },
     versions: {
       label: "How many changes are kept per memory",
-      desc: "Mempal keeps a memory's past versions so an edit can be undone. Older versions fall off as new ones arrive.",
+      desc: "simply keeps a memory's past versions so an edit can be undone. Older versions fall off as new ones arrive.",
       levels: {
         brief: { name: "10", notice: "The last 10 changes to a memory are kept." },
         standard: { name: "20", notice: "The default. The last 20 changes to a memory are kept." },
@@ -167,18 +167,18 @@ export const en: Messages = {
     },
     model: {
       label: "Which AI model to use",
-      desc: "Used for sorting, summarizing, and spotting contradictions in your memories. It is not used for search itself or for the insights Mempal draws between memories, which have their own model below. Every model here runs on your own Cloudflare account.",
+      desc: "Used for sorting, summarizing, and spotting contradictions in your memories. It is not used for search itself or for the insights simply memory draws between memories, which have their own model below. Every model here runs on your own Cloudflare account.",
       sizeNote: "Larger models write better summaries and cost more neurons. Smaller ones are faster and cheaper.",
       neuronsNote: "Neurons are Cloudflare's usage unit for AI. Your plan includes a daily allowance.",
     },
     insightModel: {
       label: "Which AI model draws insights",
-      desc: "Used only when Mempal compares two memories and writes an insight about how they connect. The model above handles sorting, summarizing, and spotting contradictions.",
+      desc: "Used only when simply memory compares two memories and writes an insight about how they connect. The model above handles sorting, summarizing, and spotting contradictions.",
       sizeNote: "Larger models draw sharper insights and cost more neurons. Smaller ones are faster and cheaper.",
       defaultNote: "Comparing two memories is a harder judgment than summarizing one, so this defaults to a larger model than the one above. Since the comparison itself is short, it costs about the same.",
     },
     migration: {
-      lede: "How your Mempal reads your memories and matches them to what you ask for.",
+      lede: "How your simply memory reads your memories and matches them to what you ask for.",
       label: "How your memories are read",
       desc:
         "Each memory is read once when you save it, and searches are matched against that " +
@@ -194,7 +194,7 @@ export const en: Messages = {
       inUse: "{name} (in use now)",
       unknownValue: "Not yet known",
       storageWarning:
-        "This is more than a free Cloudflare account can hold for a Mempal your " +
+        "This is more than a free Cloudflare account can hold for a simply memory your " +
         "size. While the rebuild runs, both the old and new search data are kept " +
         "so you can still change your mind. That is when it would run out. " +
         "Saving new memories would start failing. A coarser option, or a paid " +
@@ -242,7 +242,7 @@ export const en: Messages = {
       // grey block before a one-way operation does not get read.
       confirmLead: "Search will be incomplete until this finishes.",
       confirmBody:
-        "Your memories are safe: only what your Mempal uses to search gets rebuilt.",
+        "Your memories are safe: only what your simply memory uses to search gets rebuilt.",
       point1: "Memories not read again yet won't come back in results.",
       point2: "It uses your daily AI allowance, and pauses for the day if that runs out.",
       // How long, in the only unit the app can honestly promise: batches are
@@ -257,7 +257,7 @@ export const en: Messages = {
       cancelButton: "Not now",
       startingTitle: "Getting ready",
       startingBody:
-        "Setting up the new way of reading your memories, then pointing your Mempal " +
+        "Setting up the new way of reading your memories, then pointing your simply memory " +
         "at it. This takes a minute or two. Leave this window open.",
       runningTitle: "Reading your memories again",
       runningBody:
@@ -316,12 +316,12 @@ export const en: Messages = {
         "minutes often clears it; if it doesn't, start over.",
       doneTitle: "Your memories have all been read again",
       doneBody:
-        "Search is complete again, and your Mempal is now matching memories the new way.",
+        "Search is complete again, and your simply memory is now matching memories the new way.",
       changeAgain: "Change this again",
       freeLabel: "Free up the old search data",
       freeDesc:
         "The search data from before the rebuild is still taking up space. Your memories " +
-        "aren't touched. This only removes the leftover search data your Mempal no " +
+        "aren't touched. This only removes the leftover search data your simply memory no " +
         "longer uses. It is the one step here that can't be undone.",
       freeButton: "Free up the old data",
       freeConfirm: "Yes, free it up. I know this can't be undone",
@@ -330,14 +330,14 @@ export const en: Messages = {
       freeingBody: "This only takes a moment.",
       freedTitle: "All done",
       freedBody:
-        "Your Mempal reads and matches your memories the new way, and the old search " +
+        "Your simply memory reads and matches your memories the new way, and the old search " +
         "data is gone. Nothing else changed.",
       loading: "Checking how your memories are read…",
       loadFailed: "We couldn't check your search settings right now. Try again in a moment.",
       barRunning:
         "Reading your memories again: {done} of {total} done. Other settings are locked " +
         "until it finishes.",
-      barWorking: "Working on your Mempal. Other settings are locked until this finishes.",
+      barWorking: "Working on your simply memory. Other settings are locked until this finishes.",
     },
   },
   steps: {
@@ -360,65 +360,65 @@ export const en: Messages = {
     statData: "Your data, your account",
   },
   welcome: {
-    title: "Set up your Mempal",
+    title: "Set up your simply memory",
     lede:
       "One private memory for the AI apps you choose. " +
       "It lives in a Cloudflare account you control.",
-    getStarted: "Create a new Mempal",
-    alreadyHave: "Connect a Mempal I already have",
+    getStarted: "Create a new simply memory",
+    alreadyHave: "Connect a simply memory I already have",
     footnote: "Free to start · Your data stays in the Cloudflare account you choose",
   },
   audience: {
     title: "Will you use this on your own or with a team?",
     lede:
-      "Choose how you plan to use this new Mempal. If you were invited to someone else's team, go back and choose 'Connect a Mempal I already have.'",
+      "Choose how you plan to use this new simply memory. If you were invited to someone else's team, go back and choose 'Connect a simply memory I already have.'",
     justMe: "Just me",
-    aTeam: "Create a team Mempal",
-    existingTitle: "Will you use this Mempal with a team?",
+    aTeam: "Create a team simply memory",
+    existingTitle: "Will you use this simply memory with a team?",
     existingLede:
-      "You can make this a team Mempal. Each person has private memories and can choose what to share with the team. If you choose a team, you can invite people later from the dashboard.",
+      "You can make this a team simply memory. Each person has private memories and can choose what to share with the team. If you choose a team, you can invite people later from the dashboard.",
     existingFootnote:
       "This choice becomes permanent once someone joins the team. Your existing personal memories stay private.",
     footnote:
-      "On a team Mempal, each person has their own sign-in and private memories. People choose which memories to share with the team.",
+      "On a team simply memory, each person has their own sign-in and private memories. People choose which memories to share with the team.",
     ownerNote:
       "Whoever owns the Cloudflare account can technically open the database and read everything in it, including private memories.",
   },
   connectExisting: {
-    title: "Connect to a Mempal",
+    title: "Connect to a simply memory",
     // The lede on `manualEntryScreen`, which is where "none found", "Enter the
     // address myself" and a pasted address all land - so it is the screen a
     // team member reaches, their brain being in the owner's Cloudflare account
     // rather than their own. It sits directly above a field that accepts either
     // credential and must name both.
     lede:
-      "Paste the Mempal web address, then enter either its password or the team sign-in token from your invitation. Connecting only saves access on this computer.",
-    addressPlaceholder: "Mempal web address (paste the link you were given)",
+      "Paste the simply web address, then enter either its password or the team sign-in token from your invitation. Connecting only saves access on this computer.",
+    addressPlaceholder: "simply web address (paste the link you were given)",
     passwordPlaceholder: "Password or team sign-in token",
     connect: "Connect this computer",
     footnote:
       "Find the address in Connection details on another computer, or in the invitation or confirmation email.",
     chooseLede:
-      "Choose how to connect. If this is your own Mempal, we can look for it in your Cloudflare account. If you were invited to a team, use the address and sign-in token from your invitation.",
-    signInButton: "Find my Mempal in Cloudflare",
-    signInHint: "Use this only for a Mempal in your own Cloudflare account.",
+      "Choose how to connect. If this is your own simply memory, we can look for it in your Cloudflare account. If you were invited to a team, use the address and sign-in token from your invitation.",
+    signInButton: "Find my simply memory in Cloudflare",
+    signInHint: "Use this only for a simply memory in your own Cloudflare account.",
     signInFootnote:
-      "For a Mempal you set up yourself, Cloudflare lets us look up its address. Cloudflare handles the sign-in; this app never sees your Cloudflare password. If someone invited you to their team, you do not need a Cloudflare account: choose 'I have an address or team sign-in token.'",
+      "For a simply memory you set up yourself, Cloudflare lets us look up its address. Cloudflare handles the sign-in; this app never sees your Cloudflare password. If someone invited you to their team, you do not need a Cloudflare account: choose 'I have an address or team sign-in token.'",
     manualButton: "I have an address or team sign-in token",
     accountPickerTitle: "Which Cloudflare account should we search?",
-    accountPickerLede: "Choose the account where you created your Mempal.",
-    searchingTitle: "Looking for your Mempal",
+    accountPickerLede: "Choose the account where you created your simply memory.",
+    searchingTitle: "Looking for your simply memory",
     searchingLede: "Searching this Cloudflare account. This can take up to a minute.",
-    searchingStep: "Looking for Mempals in this account",
-    pickTitleOne: "Is this the Mempal you want to connect?",
-    pickTitleMany: "Which Mempal do you want to connect?",
+    searchingStep: "Looking for simply memories in this account",
+    pickTitleOne: "Is this the simply memory you want to connect?",
+    pickTitleMany: "Which simply memory do you want to connect?",
     pickLedeOne: "Choose it to continue, or use an address from another computer or invitation.",
-    pickLedeMany: "Choose the Mempal you want to connect to.",
+    pickLedeMany: "Choose the simply memory you want to connect to.",
     noneFound:
-      "We didn't find a Mempal in that Cloudflare account. It may be in another account, use a different web address, or belong to a team that invited you. Paste the address you were given below.",
+      "We didn't find a simply memory in that Cloudflare account. It may be in another account, use a different web address, or belong to a team that invited you. Paste the address you were given below.",
     unlockTitle: "Enter your sign-in details",
     unlockLede:
-      "Use the password for this Mempal, or the team sign-in token from your invitation. Connecting only saves access on this computer.",
+      "Use the password for this simply memory, or the team sign-in token from your invitation. Connecting only saves access on this computer.",
     lostPassword: "I don't have my password",
     memberTokenHelp: "I'm a team member. Ask my admin for a new token",
     memberTokenHelpTitle: "Ask your team admin for a new token",
@@ -454,14 +454,14 @@ export const en: Messages = {
       "computers will ask for the new one the next time you open them.",
     signInButton: "Sign in and continue",
     signInFootnote:
-      "Your Mempal lives in your own space at Cloudflare, so we sign in " +
+      "Your simply memory lives in your own space at Cloudflare, so we sign in " +
       "there to change it. We never see your Cloudflare password.",
     waitingLede:
       "Finish signing in to Cloudflare in the browser window that just opened, " +
       "then come back here.",
     blockedTitle: "The password can't be changed right now",
     blockedBody:
-      "Your Mempal is rebuilding how it reads your memories. Changing your " +
+      "Your simply memory is rebuilding how it reads your memories. Changing your " +
       "password in the middle of that can stop the rebuild partway and make a " +
       "password problem look like a failed rebuild, so it waits until the " +
       "rebuild is done.",
@@ -479,7 +479,7 @@ export const en: Messages = {
     // trying again - so the sentence that says so has to come with the reason
     // the password below is still worth keeping.
     blockedMayBeLive:
-      "An earlier attempt was sent to your Mempal and never confirmed, so " +
+      "An earlier attempt was sent to your simply memory and never confirmed, so " +
       "the password below may already be the one that works. Save it before you " +
       "close this window. Trying again is what would settle that, and it has to " +
       "wait until the rebuild is finished.",
@@ -489,11 +489,11 @@ export const en: Messages = {
       "It can be replaced, though, and replacing it is how you get " +
       "back in.",
     lostBodySignedIn:
-      "You're already signed in to the Cloudflare space your Mempal lives " +
+      "You're already signed in to the Cloudflare space your simply memory lives " +
       "in, which is what decides who gets in. So you can set a new password " +
       "right now. Everything you've stored stays exactly where it is.",
     lostBodySignIn:
-      "Your Mempal lives in your own Cloudflare space, and that's what " +
+      "Your simply memory lives in your own Cloudflare space, and that's what " +
       "decides who gets in. Sign in there and you can set a new password. " +
       "Everything you've stored stays exactly where it is.",
     lostNotice:
@@ -505,12 +505,12 @@ export const en: Messages = {
     lostSignInButton: "Sign in with Cloudflare",
     pickBrainLedeOne: "Set a new password on it, or go back and pick another.",
     pickBrainLedeMany: "Pick the one you've lost the password for.",
-    addressTitle: "What's your Mempal's address?",
+    addressTitle: "What's your simply memory's address?",
     addressLede:
       "We couldn't find it in that space. Enter the address and we'll set a new " +
       "password on it. No current password needed.",
     addressLedeManual:
-      "Enter the address of the Mempal you want a new password for. No " +
+      "Enter the address of the simply memory you want a new password for. No " +
       "current password needed.",
     pickTitle: "Choose a new password",
     // Not "the copy you keep is the only copy". This computer keeps one too -
@@ -538,7 +538,7 @@ export const en: Messages = {
     progressTitle: "Changing your password",
     progressLede: "This takes up to a minute or two. Leave this window open.",
     stepSend: "Setting the new password",
-    stepConfirm: "Waiting for your Mempal to accept it",
+    stepConfirm: "Waiting for your simply memory to accept it",
     stepLocal: "Saving it on this computer",
     doneTitle: "Your password has been changed",
     doneTitleLost: "You're back in",
@@ -546,7 +546,7 @@ export const en: Messages = {
       "This computer is using the new password already. Your memories, your " +
       "address, and everything you've connected are unchanged.",
     doneNeedsHead: "What will ask for the new password",
-    doneNeeds1: "Your other computers, the next time you open Mempal on them.",
+    doneNeeds1: "Your other computers, the next time you open simply on them.",
     // On this computer as well: a password change writes to secure storage, the
     // brain command's config and the open dashboard window, and nothing else.
     doneNeeds2:
@@ -574,13 +574,13 @@ export const en: Messages = {
     doneHide: "Hide it",
     failNotSentTitle: "Nothing was changed",
     failNotSentBody:
-      "The new password never reached your Mempal, so your old one still " +
+      "The new password never reached your simply memory, so your old one still " +
       "works and everything is exactly as it was. Trying again is safe.",
     failNotSentLabel: "The password you chose is not in use",
     failDetail: "What went wrong: {detail}",
     failUnsureTitle: "Your new password may already be in use",
     failUnsureBody:
-      "The change was sent to your Mempal, but it didn't confirm in time, " +
+      "The change was sent to your simply memory, but it didn't confirm in time, " +
       "so we can't tell you which password is live. Save the one below before " +
       "you do anything else. It may be the one that works now.",
     failUnsureRetry:
@@ -593,32 +593,32 @@ export const en: Messages = {
     failUnsureLeave: "Leave it for now",
     recheckButton: "Check again",
     recheckConfirmed:
-      "Your Mempal answers to the new password, so that part is done. This " +
+      "Your simply memory answers to the new password, so that part is done. This " +
       "computer hasn't saved it yet. Try again to finish, and nothing on your " +
-      "Mempal changes.",
+      "simply memory changes.",
     recheckUnconfirmed:
-      "Your Mempal still doesn't answer to the new password. It may need " +
+      "Your simply memory still doesn't answer to the new password. It may need " +
       "another moment, or the change may not have landed. Trying again settles " +
       "it either way.",
     // The third answer, and not the same as "no". Collapsing a failed probe
     // into "still doesn't answer" reports a question that was never asked as an
     // answer of no.
     recheckUnreachable:
-      "We couldn't reach your Mempal to ask, so this settles nothing " +
+      "We couldn't reach your simply memory to ask, so this settles nothing " +
       "either way. The change may still have gone through. Check again in a " +
       "moment, or go straight to trying the change again.",
     failLocalTitle: "Your password was changed, but not saved on this computer",
     failLocalTitlePartial:
       "Your password was changed, but something on this computer still has the old one",
     failLocalBody:
-      "Your Mempal is using the new password. This computer couldn't store " +
-      "it, so it can't open your Mempal until you connect again with the " +
+      "Your simply memory is using the new password. This computer couldn't store " +
+      "it, so it can't open your simply memory until you connect again with the " +
       "new one. Save it now, if you haven't.",
     failLocalCli:
       "The brain command in your terminal is still set to the old password. Run " +
       "brain setup to point it at the new one.",
     failLocalDashboard:
-      "The Mempal window that's already open is still using the old " +
+      "The simply window that's already open is still using the old " +
       "password. Close it and open it again.",
     failLocalReconnect: "Connect this computer again",
     leaveWarn:
@@ -630,13 +630,13 @@ export const en: Messages = {
   passwordChangedElsewhere: {
     title: "Your password was changed on another computer",
     lede:
-      "Your Mempal has a new password, so the one saved on this computer " +
+      "Your simply memory has a new password, so the one saved on this computer " +
       "no longer opens it. Nothing was lost and nothing was deleted. This " +
       "computer just needs the new one.",
     body:
       "You'll find it wherever you saved it when you changed it. It's the same " +
-      "Mempal at the same address.",
-    findAgain: "Find a different Mempal",
+      "simply at the same address.",
+    findAgain: "Find a different simply memory",
     findAgainHint:
       "Signs in to Cloudflare and looks for it, in case you're connecting to a " +
       "different one now.",
@@ -647,15 +647,15 @@ export const en: Messages = {
   cloudflare: {
     title: "Create or connect your Cloudflare account",
     lede:
-      "Cloudflare will host this new Mempal in an account you control. Sign in to an existing Cloudflare account, or create a free one in the browser window that opens.",
-    signIn: "Open Cloudflare to create my Mempal",
+      "Cloudflare will host this new simply memory in an account you control. Sign in to an existing Cloudflare account, or create a free one in the browser window that opens.",
+    signIn: "Open Cloudflare to create my simply memory",
     footnote: "Cloudflare handles the sign-in. This app never sees your Cloudflare password.",
     waitingTitle: "Finish signing in in your browser",
     waitingLede:
       "Complete the sign-in or account creation in the browser window. When it is finished, return here.",
     watchingSignIn: "Waiting for Cloudflare sign-in to finish",
     pickerTitle: "Choose a Cloudflare account",
-    pickerLede: "Choose the account that will own and host this Mempal.",
+    pickerLede: "Choose the account that will own and host this simply memory.",
   },
   /**
    * The two `start_provisioning` preflight guards (#P0-1): a Mempal
@@ -664,14 +664,14 @@ export const en: Messages = {
    * - that is the whole point of the guard they render for.
    */
   guard: {
-    existingBrainTitle: "We found your existing Mempal",
+    existingBrainTitle: "We found your existing simply memory",
     existingBrainConnect: "Connect to it",
     conflictTitle: "That name is already in use",
     conflictChooseAnother: "Choose another account",
   },
   progress: {
-    title: "Creating your Mempal",
-    lede: "This usually takes a few minutes. Keep this window open while we create your Mempal; we'll show each step as it finishes.",
+    title: "Creating your simply memory",
+    lede: "This usually takes a few minutes. Keep this window open while we create your simply memory; we'll show each step as it finishes.",
     stepSpace: "Preparing your Cloudflare account",
     stepMemory: "Creating secure memory storage",
     stepRecall: "Preparing search for your memories",
@@ -685,35 +685,35 @@ export const en: Messages = {
   },
   tools: {
     title: "Connect AI apps",
-    lede: "Connect any AI apps you use now, or skip this step and add them later. Each connected app can use the same Mempal.",
+    lede: "Connect any AI apps you use now, or skip this step and add them later. Each connected app can use the same simply memory.",
     autoSetup: "Adds this computer's connection details to the app automatically.",
     notOnComputer: "Not installed on this computer. You can connect it later from Connections.",
-    doneRestart: "Done. Restart the tool to start using your Mempal.",
-    cliSub: "Optional: lets scripts and developer tools on this computer use your Mempal.",
+    doneRestart: "Done. Restart the tool to start using your simply memory.",
+    cliSub: "Optional: lets scripts and developer tools on this computer use your simply memory.",
     setupCli: "Set up CLI",
     settingUp: "Setting up…",
     cliDone: "Done. It's installed and ready to use.",
     cliOtherBrain:
-      "The Mempal CLI on this computer is set up for a different Mempal ({host}). Switch it to this one?",
-    cliOtherBrainHooks: "Automatic session saving on this computer will also use this Mempal.",
+      "The simply CLI on this computer is set up for a different simply memory ({host}). Switch it to this one?",
+    cliOtherBrainHooks: "Automatic session saving on this computer will also use this simply memory.",
     cliSwitch: "Switch",
     cliKeep: "Keep the current one",
-    cliKept: "Left as it was. The CLI still uses the other Mempal.",
+    cliKept: "Left as it was. The CLI still uses the other simply memory.",
     installing: "Installing…",
     installed: "Installed ✓",
     cliDoneHere:
-      "Done. It's installed inside the Mempal app's own folder: {location}. Nothing else on this computer was changed.",
+      "Done. It's installed inside the simply app's own folder: {location}. Nothing else on this computer was changed.",
     cliInstalling: "Installing… this can take a minute.",
     cliOffline:
       "Your connection details were saved, but the download didn't finish. Check your internet connection and try again.",
     cliNeedsMac:
-      "Your connection details were saved. Installing this needs macOS 13.5 or later, so it wasn't installed on this Mac. Your Mempal still works in the app.",
+      "Your connection details were saved. Installing this needs macOS 13.5 or later, so it wasn't installed on this Mac. Your simply memory still works in the app.",
     cliNeedsLinux:
-      "Your connection details were saved. Installing this needs a newer version of Linux than this computer has, so it wasn't installed. Your Mempal still works in the app.",
+      "Your connection details were saved. Installing this needs a newer version of Linux than this computer has, so it wasn't installed. Your simply memory still works in the app.",
     cliCantRun:
-      "Your connection details were saved. This can't run on this computer, so it wasn't installed. Your Mempal still works in the app.",
+      "Your connection details were saved. This can't run on this computer, so it wasn't installed. Your simply memory still works in the app.",
     cliFailed:
-      "Your connection details were saved, but it couldn't be installed this time. Your Mempal still works in the app. Try again.",
+      "Your connection details were saved, but it couldn't be installed this time. Your simply memory still works in the app. Try again.",
     notAvailable: "Not available",
     pasteInSettings: "Copy the link, then paste it under connectors in settings.",
     claudeCode: "Claude Code",
@@ -723,7 +723,7 @@ export const en: Messages = {
     opencode: "OpenCode",
     saveSessions: "Save my sessions automatically",
     saveSessionsHint:
-      "When you connect an app below, it also recalls what it needs from your Mempal at the start of each session and saves a short summary when the session ends. This sends text from your conversations to your own Mempal.",
+      "When you connect an app below, it also recalls what it needs from your simply memory at the start of each session and saves a short summary when the session ends. This sends text from your conversations to your own simply memory.",
     saveSessionsDownload: "The first time, Connect downloads a one-time component this needs (about {mb} MB).",
     saveSessionsNeedsMac: "Automatic session saving needs macOS 13.5 or later, so it's switched off on this Mac. Everything else works.",
     saveSessionsNeedsLinux: "Automatic session saving needs a newer version of Linux than this computer has, so it's switched off. Everything else works.",
@@ -743,20 +743,20 @@ export const en: Messages = {
     hooksNeedsAttention:
       "Connected. Automatic saving wasn't turned on: one of this tool's settings files has something this app can't safely change, so it was left exactly as it is. Everything else works.",
     hooksOtherBrain:
-      "Connected. Automatic saving wasn't turned on: this computer already saves sessions to a different Mempal, and that setting was left as it is. To use this Mempal instead, click Set up CLI on the Mempal CLI row, choose Switch, then click Connect again here.",
+      "Connected. Automatic saving wasn't turned on: this computer already saves sessions to a different simply memory, and that setting was left as it is. To use this simply memory instead, click Set up CLI on the simply CLI row, choose Switch, then click Connect again here.",
     connectAgain: "Connect again",
-    cliTitle: "Mempal CLI",
+    cliTitle: "simply CLI",
     chatgpt: "ChatGPT",
     claudeWeb: "Claude (web & desktop)",
   },
   details: {
     title: "Connections",
     lede:
-      "This window is where you connect things to your Mempal. " +
+      "This window is where you connect things to your simply memory. " +
       "Your memories themselves live in the dashboard, which opens in its own window.",
     notSetupTitle: "Not set up yet",
-    notSetupLede: "Finish creating or connecting your Mempal first. Connection details will appear here when setup is complete.",
-    addressLabel: "Your Mempal address",
+    notSetupLede: "Finish creating or connecting your simply memory first. Connection details will appear here when setup is complete.",
+    addressLabel: "Your simply address",
     addressDesc: "Your private web dashboard, and where you connect new tools. Save it somewhere safe.",
     mcpLabel: "Your connection link (for AI tools)",
     mcpDesc: "Paste this into any AI tool that supports connectors.",
@@ -766,7 +766,7 @@ export const en: Messages = {
     // feature writes it as plain text to the brain command's config file. A
     // card whose whole job is to explain where a secret lives has to say so.
     passwordDesc:
-      "The key to your Mempal. It isn't shown here, but this computer " +
+      "The key to your simply memory. It isn't shown here, but this computer " +
       "keeps a copy: in its secure storage, and in the brain command's settings " +
       "file if you set that up. Cloudflare can't read it back at all. If you " +
       "want a different one, you can set one now.",
@@ -807,7 +807,7 @@ export const en: Messages = {
     navTools: "AI tools",
     navIntegrations: "Integrations",
     navComputer: "This computer",
-    updateLabel: "A newer Mempal is available ({version})",
+    updateLabel: "A newer simply memory is available ({version})",
     updateDesc:
       "Update to get the latest improvements. Your memories, password, and connected tools are kept.",
     // Read by anyone who cannot perform the update: the redeploy happens inside
@@ -815,7 +815,7 @@ export const en: Messages = {
     // created it has one. Says who can, rather than going quiet - a member
     // whose brain is behind is missing features and deserves the reason.
     updateDescOther:
-      "Whoever set this Mempal up needs to update it. The update runs in their " +
+      "Whoever set this simply memory up needs to update it. The update runs in their " +
       "own Cloudflare account, so it isn't something this computer can do. " +
       "Nothing you've saved is affected in the meantime.",
     // The third case, and the honest version of it: this brain is running a
@@ -824,24 +824,24 @@ export const en: Messages = {
     // because updating is the only thing that fixes the check - but the copy
     // must not pretend the app has confirmed anything.
     updateDescLegacy:
-      "This Mempal is running an older version that can't yet tell this app who " +
+      "This simply memory is running an older version that can't yet tell this app who " +
       "you are, so the update is offered to everyone who opens this window. It " +
-      "only runs in the Cloudflare account the Mempal was created in. If that " +
-      "isn't yours, it will stop and say so. Updating once teaches this Mempal " +
+      "only runs in the Cloudflare account the simply memory was created in. If that " +
+      "isn't yours, it will stop and say so. Updating once teaches this simply memory " +
       "to answer, and this note goes away.",
-    updateButton: "Update my Mempal",
-    allSetTitle: "Your Mempal is ready",
+    updateButton: "Update my simply memory",
+    allSetTitle: "Your simply memory is ready",
     allSetLede: "Save these two links if you plan to connect more devices or AI apps. You can also find them later in this app under Connections.",
     allSetTeamLede:
       "Save these two links, then invite your team from the dashboard. Each person gets their own sign-in token.",
-    teamCardLabel: "Your team's Mempal",
+    teamCardLabel: "Your team's simply memory",
     teamCardBody:
       "You set up this team. Open the dashboard and choose Team to invite people. Each person receives a separate sign-in token. Their private memories stay private; memories they choose to share are visible to the team.",
     teamCardBodyAdmin:
-      "You can invite people from the dashboard's Team area. Only the person who originally set up this Mempal can change its password, because it is in their Cloudflare account.",
+      "You can invite people from the dashboard's Team area. Only the person who originally set up this simply memory can change its password, because it is in their Cloudflare account.",
     teamCardBodyMember:
       "You are connected as a team member. Your personal memories stay private. Memories you choose to share can be found by everyone on the team. Ask a team administrator for a new sign-in token if this one stops working.",
-    openDashboard: "Open my Mempal dashboard",
+    openDashboard: "Open my simply dashboard",
     starOnGitHub: "Star on GitHub",
   },
   integrations: {
@@ -849,7 +849,7 @@ export const en: Messages = {
     extensionSub: "Capture any page or highlight. Paste your address and password into its setup.",
     getExtension: "Get the extension",
     obsidianTitle: "Obsidian sync",
-    obsidianSub: "Keep your vault notes and your Mempal in sync.",
+    obsidianSub: "Keep your vault notes and your simply memory in sync.",
     openObsidian: "Open in Obsidian",
     getPlugin: "Get the plugin",
     connectedPlain: "Connected.",
@@ -870,26 +870,26 @@ export const en: Messages = {
     confirm: "Yes, log out",
     keep: "Keep me signed in",
     desc:
-      "You can reconnect with the address and password, or with the sign-in token provided to you for a team Mempal.",
+      "You can reconnect with the address and password, or with the sign-in token provided to you for a team simply memory.",
   },
   workerUpdate: {
-    title: "Update your Mempal",
+    title: "Update your simply memory",
     ledeWithVersion:
-      "A newer version of your Mempal (version {version}) is ready to install. " +
+      "A newer version of your simply memory (version {version}) is ready to install. " +
       "Your memories, password, and connected tools are all kept. Nothing is reset.",
     ledeGeneric:
-      "A newer version of your Mempal is ready to install. " +
+      "A newer version of your simply memory is ready to install. " +
       "Your memories, password, and connected tools are all kept. Nothing is reset.",
     notice: "You'll sign in to Cloudflare once to authorize the update. It takes about a minute.",
     signInUpdate: "Sign in and update",
     waitingLede:
       "Finish signing in to Cloudflare in the browser window that just opened, then come back here.",
-    updatingTitle: "Updating your Mempal",
+    updatingTitle: "Updating your simply memory",
     updatingLede: "This usually takes a minute. Keep this window open while the update finishes.",
     stepMemory: "Updating your memory store",
     stepRecall: "Refreshing smart recall",
     stepFinish: "Finishing up",
-    doneTitle: "Your Mempal is up to date",
+    doneTitle: "Your simply memory is up to date",
     doneLede:
       "Everything's on the latest version. Your memories, password, and connected tools are unchanged.",
     // Shown only to the owner, only when the update crosses a major version
@@ -906,15 +906,15 @@ export const en: Messages = {
     doneMajorLine: "Forgotten memories now wait in the trash for {days} days, and changes can be undone from now on.",
   },
   email: {
-    subject: "Your Mempal details",
-    bodyAddress: "Your Mempal address (your private dashboard):",
+    subject: "Your simply memory details",
+    bodyAddress: "Your simply address (your private dashboard):",
     bodyMcp: "Your connection link (paste into AI tools that support connectors):",
   },
   mascot: {
     dismiss: "Dismiss",
     welcome: {
       intro: "Hi, I'm Ridge, extra memory, at your service. Pick a door below to start.",
-      guard: "Already have a Mempal? That button's yours. A new one here could break its password.",
+      guard: "Already have a simply memory? That button's yours. A new one here could break its password.",
     },
     password: {
       intro: "Twelve-plus characters, then straight into a password manager.",
@@ -933,7 +933,7 @@ export const en: Messages = {
     },
     details: {
       allSetSolo: "You're all set. Save these two links, you'll find them again in Connections.",
-      allSetTeam: "Your team Mempal's ready. Grab the links, invite people from the Team tab whenever.",
+      allSetTeam: "Your team simply memory's ready. Grab the links, invite people from the Team tab whenever.",
       allSetMember: "You're in. Your memories stay private until you choose to share them.",
     },
     connect: {
@@ -954,7 +954,7 @@ export const en: Messages = {
       insecureHttp: "That's http, not https: easy typo. Add the 's' and you're good to continue.",
     },
     existingTeam: {
-      repeatQuestion: "Seeing this again? You may have answered elsewhere, it hasn't reached this Mempal yet.",
+      repeatQuestion: "Seeing this again? You may have answered elsewhere, it hasn't reached this simply memory yet.",
     },
     rotation: {
       intro: "Nothing's lost, a new password gets you right back in. I'll go quiet from here.",
@@ -966,10 +966,10 @@ export const en: Messages = {
       cfSignIn: "Cloudflare said no, let's try signing in again. Nothing's been touched yet.",
       discoverFailed: "Auto-search came up empty, the manual box below works just as well.",
       rotateNotSent: "Nothing changed, your old password still works. Go ahead and retry.",
-      rotateUnsure: "Sent, but your Mempal didn't confirm in time. Save the password shown, retry's safe.",
-      rotateBlocked: "A rebuild's got your Mempal busy right now, nudge it along in Advanced Settings.",
-      rotateLocal: "Your Mempal's already on the new password, this computer just needs to catch up.",
-      staleLocal: "Your Mempal got a new password elsewhere. Nothing broke, just needs it here too.",
+      rotateUnsure: "Sent, but your simply memory didn't confirm in time. Save the password shown, retry's safe.",
+      rotateBlocked: "A rebuild's got your simply memory busy right now, nudge it along in Advanced Settings.",
+      rotateLocal: "Your simply memory's already on the new password, this computer just needs to catch up.",
+      staleLocal: "Your simply memory got a new password elsewhere. Nothing broke, just needs it here too.",
       disconnectPartial: "Some didn't close, but the ones that did stay closed. Retry chases the rest.",
       clipboard: "Copy didn't take, just this once, select the text and grab it by hand.",
     },

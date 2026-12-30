@@ -3566,19 +3566,19 @@ mod tests {
         for (key, message) in [
             (
                 "ErrorEmptyPassword",
-                "Enter the Mempal password or the team sign-in token from your invitation.",
+                "Enter the simply password or the team sign-in token from your invitation.",
             ),
             (
                 "ErrorWrongPassword",
-                "That password or team sign-in token does not work for this Mempal. Check the invitation or password and try again.",
+                "That password or team sign-in token does not work for this simply memory. Check the invitation or password and try again.",
             ),
             (
                 "ErrorEmptyPassword",
-                "Inserisci la password del Mempal oppure il token di accesso del team presente nel tuo invito.",
+                "Inserisci la password del simply oppure il token di accesso del team presente nel tuo invito.",
             ),
             (
                 "ErrorWrongPassword",
-                "Questa password o questo token di accesso del team non funziona per questo Mempal. Controlla l'invito o la password e riprova.",
+                "Questa password o questo token di accesso del team non funziona per questo simply. Controlla l'invito o la password e riprova.",
             ),
         ] {
             assert!(

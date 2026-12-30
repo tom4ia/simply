@@ -14,7 +14,7 @@ describe.skipIf(!chromePath())("the last screen", () => {
 
   const install = async (viewport: keyof typeof VIEWPORTS, who: string) => {
     const page = await installer.open(viewport, "one-account");
-    await press(page, "Create a new Mempal");
+    await press(page, "Create a new simply memory");
     await press(page, who);
     await page.type(".input-wrap input", "not a real password");
     await page.type(".field-stack > input", "not a real password");
@@ -25,7 +25,7 @@ describe.skipIf(!chromePath())("the last screen", () => {
   };
   const connect = async (viewport: keyof typeof VIEWPORTS, who: string) => {
     const page = await installer.open(viewport);
-    await press(page, "Connect a Mempal I already have");
+    await press(page, "Connect a simply memory I already have");
     await press(page, "I have an address");
     await page.type("input[type=text]", "mempal.sample.workers.dev");
     await page.type("input[type=password]", "not a real password");
@@ -44,7 +44,7 @@ describe.skipIf(!chromePath())("the last screen", () => {
   };
 
   for (const viewport of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
-    it(`sends a new Mempal to its dashboard's Settings for the links on ${viewport}, also after a reload`, async () => {
+    it(`sends a new simply memory to its dashboard's Settings for the links on ${viewport}, also after a reload`, async () => {
       const page = await install(viewport, "Just me");
       await page.reload();
       await headingIs(page, "Connect AI apps");
@@ -55,7 +55,7 @@ describe.skipIf(!chromePath())("the last screen", () => {
       await page.close();
     }, 60_000);
 
-    it(`shows the links itself for a Mempal it did not install on ${viewport}`, async () => {
+    it(`shows the links itself for a simply memory it did not install on ${viewport}`, async () => {
       const page = await connect(viewport, "Just me");
       await finish(page, `finish-existing-${viewport}`);
       expect(await text(page)).not.toContain(IN_SETTINGS);
@@ -71,7 +71,7 @@ describe.skipIf(!chromePath())("the last screen", () => {
   }
 
   it("still tells a team's owner how to invite people", async () => {
-    const page = await connect("desktop", "Create a team Mempal");
+    const page = await connect("desktop", "Create a team simply memory");
     await finish(page, "finish-team-desktop");
     expect(await text(page)).toContain("choose Team to invite people");
     await page.close();

@@ -1,32 +1,20 @@
       /* ============================================================
-       Mempal — Journal edition
-       Editorial / serif-forward · warm paper · terracotta accent
+       simply
+       Geist · ink on paper · one near-black accent
        Light + dark via html[data-theme]. Variable names kept
        backward-compatible so inline styles keep resolving.
        ============================================================ */
 
       @font-face {
-        font-family: 'DM Sans';
-        src: url(../fonts/dm-sans-400.ttf) format('truetype');
-        font-weight: 400;
+        font-family: 'Geist';
+        src: url(../fonts/geist-latin-wght-normal.woff2) format('woff2');
+        font-weight: 100 900;
         font-display: swap;
       }
       @font-face {
-        font-family: 'DM Sans';
-        src: url(../fonts/dm-sans-500.ttf) format('truetype');
-        font-weight: 500;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'DM Sans';
-        src: url(../fonts/dm-sans-600.ttf) format('truetype');
-        font-weight: 600;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Sora';
-        src: url(../fonts/sora.ttf) format('truetype');
-        font-weight: 100 800;
+        font-family: 'Geist Mono';
+        src: url(../fonts/geist-mono-latin-wght-normal.woff2) format('woff2');
+        font-weight: 100 900;
         font-display: swap;
       }
 
@@ -40,16 +28,16 @@
 
       :root {
         /* surfaces */
-        --bg: #ffffff;
-        --bg-card: #ffffff;
-        --bg-tag: #f3f4f6;
-        --bg-secondary: #f3f4f6;
-        --bg-confirm: rgba(255, 138, 61, 0.1);
-        --bg-tag-confirmed: #ff8a3d;
-        --surface-2: #f3f4f6;
-        --surface-3: #e2e4e8;
-        --surface-muted: #f3f4f6;
-        --charcoal: #17181b;
+        --bg: #f8f8f6;
+        --bg-card: #fdfdfc;
+        --bg-tag: #f1f1ee;
+        --bg-secondary: #f1f1ee;
+        --bg-confirm: rgba(10, 10, 10, 0.05);
+        --bg-tag-confirmed: #0a0a0a;
+        --surface-2: #f1f1ee;
+        --surface-3: #dcdcd8;
+        --surface-muted: #ecece8;
+        --charcoal: #0a0a0a;
 
         /* This surface is deliberately dark in BOTH themes — it is an overlay
            chip (the toast), not a page surface, and its ink is therefore
@@ -61,9 +49,9 @@
            tuned per theme against each theme's own page surface, but this
            overlay is dark in BOTH themes. Contrast is re-verified by
            toast-contrast.test.ts on every change to these three tokens. */
-        --surface-elevated: #17181b;
+        --surface-elevated: #0a0a0a;
         --text-on-elevated: #ffffff;
-        --accent-on-elevated: #ff9a61;
+        --accent-on-elevated: #f8f8f6;
 
         /* The knob of an on/off switch (.sb-switch). Fixed near-white in BOTH
            themes, like --text-on-elevated and for the same reason: it never
@@ -76,33 +64,33 @@
         --switch-knob: #ffffff;
 
         /* ink */
-        --text-primary: #202124;
-        --text-secondary: #61646c;
+        --text-primary: #0a0a0a;
+        --text-secondary: #55585c;
         /* Lighter than --text-secondary on purpose: DESIGN.md's palette has one
            "muted" ink, but the ink ramp needs three visible steps (see
            card-stale-contrast.test.ts). Tuned to the tightest gap that still
            clears AA (4.5:1) on --bg-card and stays a visible step (>1.3:1)
            below --text-secondary. */
-        --text-tertiary: #74767d;
-        --text-tag: #61646c;
-        --text-tag-confirmed: #202124;
+        --text-tertiary: #6a6e73;
+        --text-tag: #55585c;
+        --text-tag-confirmed: #f8f8f6;
 
         /* lines */
-        --border: #e2e4e8;
-        --border-card: rgba(32, 33, 36, 0.06);
-        --border-input: #e2e4e8;
-        --line: #e2e4e8;
-        --line-soft: rgba(32, 33, 36, 0.05);
-        --border-soft: #d5d8de;
+        --border: #e6e6e3;
+        --border-card: #e6e6e3;
+        --border-input: #dcdcd8;
+        --line: #e6e6e3;
+        --line-soft: rgba(10, 10, 10, 0.05);
+        --border-soft: #dcdcd8;
 
-        /* orange roles: brand identity, action buttons, focus/link accent */
-        --brand-orange: #ff8a3d;
-        --accent: #cc4109;
-        --action: #cc4109;
-        --action-hover: #a63508;
-        --accent-press: #a63508;
-        --accent-soft: rgba(255, 138, 61, 0.1);
-        --accent-ink: #bd410e;
+        /* ink roles (names kept for compatibility): brand identity, action buttons, focus/link accent */
+        --brand-orange: #0a0a0a;
+        --accent: #0a0a0a;
+        --action: #0a0a0a;
+        --action-hover: #2b2b2a;
+        --accent-press: #2b2b2a;
+        --accent-soft: rgba(10, 10, 10, 0.06);
+        --accent-ink: #0a0a0a;
         --good: #008300;
         --warn: #b45309;
         --danger: #b42318;
@@ -110,37 +98,38 @@
         --on-accent: #ffffff;
 
         /* chart / data series */
-        --data: #8a8f99;
-        --s1: #ff8a3d;
-        --s2: #2a78d6;
-        --s3: #008300;
-        --s4: #4a3aa7;
-        --s5: #8a8f99;
+        --data: #8a8d91;
+        --s1: #0a0a0a;
+        --s2: #74777a;
+        --s3: #34373a;
+        --s4: #929598;
+        --s5: #535659;
 
-        /* type: name kept for compatibility, Sora is the display face now */
-        --font-serif: 'Sora', 'DM Sans', sans-serif;
-        --font-display: 'Sora', 'DM Sans', sans-serif;
-        --font-sans: 'DM Sans', system-ui, sans-serif;
+        /* type: names kept for compatibility; Geist is the one face now */
+        --font-serif: 'Geist', system-ui, sans-serif;
+        --font-display: 'Geist', system-ui, sans-serif;
+        --font-sans: 'Geist', system-ui, sans-serif;
+        --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
 
         /* radii: old names kept, new living-thread scale added */
-        --radius-card: 14px;
+        --radius-card: 20px;
         --radius-pill: 999px;
-        --radius-tag: 4px;
-        --radius-bubble: 14px;
-        --r-chip: 4px;
-        --r-chip-outline: 5px;
-        --r-input: 6px;
-        --r-button: 7px;
-        --r-card: 12px;
-        --r-panel: 14px;
+        --radius-tag: 8px;
+        --radius-bubble: 18px;
+        --r-chip: 8px;
+        --r-chip-outline: 10px;
+        --r-input: 14px;
+        --r-button: 999px;
+        --r-card: 20px;
+        --r-panel: 24px;
 
         /* elevation */
-        --shadow-card: 0 12px 32px #2021240b;
-        --shadow-float: 0 24px 50px rgba(0, 0, 0, 0.18);
-        --shadow-sheet: 0 -10px 44px rgba(32, 33, 36, 0.16);
+        --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.03);
+        --shadow-float: 0 24px 48px -24px rgba(10, 10, 10, 0.18);
+        --shadow-sheet: 0 -10px 44px rgba(10, 10, 10, 0.12);
 
-        /* brand mark (S-ribbon), used to replace the brain glyph in identity spots */
-        --sb-mark: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAtNTMuMzUgMjcwLjI3IDI3MC4yNyI+PGRlZnM+PHN0eWxlPi5jbHMtMXtmaWxsOiNmZDU0MGE7fS5jbHMtMntmaWxsOiNmZDZmMTI7fTwvc3R5bGU+PC9kZWZzPjxnPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTS4wNCwxMDUuODNjLS4wMi40MS0uMDQuODQtLjA0LDEuMjZsLjAyLTEuMjZoLjAyWiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTI2OC43NCwxNjMuNThsLTIxNS44Ny0zLjI0Yy0yOS4xNi0uNDMtNTIuNTYtMjQuMTYtNTIuODctNTMuMjJ2LS4wMmw5NS4wMywxLjQyLDE0Mi45NSw1LjY5YzUuODcsMi43MiwxMS4xMyw2LjUxLDE1LjU4LDExLjE1LDkuNiw5Ljg1LDE1LjQsMjMuMzcsMTUuMTcsMzguMjFaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjcwLjI2LDU3LjVsLTExOS4yNS0xLjc5LTExNC41MS00LjUxQzE1Ljg1LDQzLjQ1LDEuMjYsMjMuMzksMS42MSwwbDIxNS44MSwzLjI0YzE0Ljg0LjIzLDI4LjE3LDYuNDEsMzcuNzIsMTYuMyw5LjUsOS43OSwxNS4yOSwyMy4yNSwxNS4xMywzNy45NloiLz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0yNzAuMjYsNTcuNXYuMjVjLS4yOSwxNC43LTYuNDcsMjcuOTctMTYuMjQsMzcuNDctNS40LDUuMjMtMTEuOTMsOS4zNi0xOS4xMSwxMS45M2gtLjA2bC04Ny44Ljg5aC0uMzFsLTUxLjU5LjQ5aC0uMTJMMCwxMDcuMTF2LS4wMmMwLS40MS4wMi0uODQuMDQtMS4yNi44Ny0yMi40NCwxNS41Mi00MS4zNiwzNS42NC00OC40OGwxMjUuMjEtMS4yNi05Ljg3LS4zOSwxMTkuMjUsMS43OVoiLz48L2c+PC9zdmc+Cg==');
+        /* brand mark (split disc), used to replace the brain glyph in identity spots */
+        --sb-mark: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHBhdGggZD0iTTMgMTlBMTMgMTMgMCAwIDEgMjkgMTlaIi8+PHBhdGggZD0iTTExIDIxQTEzIDEzIDAgMCAwIDM3IDIxWiIvPjwvc3ZnPg==');
 
         /* motion */
         --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -156,63 +145,63 @@
       }
 
       html[data-theme='dark'] {
-        --bg: #17181b;
-        --bg-card: #1e1f23;
-        --bg-tag: #24262b;
-        --bg-secondary: #24262b;
-        --bg-confirm: rgba(255, 154, 97, 0.16);
-        --bg-tag-confirmed: #ff9a61;
-        --surface-2: #24262b;
-        --surface-3: #2f3237;
-        --surface-muted: #24262b;
-        --charcoal: #0f1012;
+        --bg: #0f0f0e;
+        --bg-card: #181817;
+        --bg-tag: #222220;
+        --bg-secondary: #222220;
+        --bg-confirm: rgba(248, 248, 246, 0.08);
+        --bg-tag-confirmed: #f8f8f6;
+        --surface-2: #222220;
+        --surface-3: #30302d;
+        --surface-muted: #222220;
+        --charcoal: #0a0a0a;
 
         /* Same deliberately-dark overlay surface as the light theme, reusing
            --surface-3 so the toast still separates from --bg. Contrast
            re-verified by toast-contrast.test.ts; see the light-theme comment
            above for why these three stay fixed rather than theme-flipping. */
-        --surface-elevated: #2f3237;
-        --text-on-elevated: #f3f4f6;
-        --accent-on-elevated: #ffab6e;
+        --surface-elevated: #30302d;
+        --text-on-elevated: #f8f8f6;
+        --accent-on-elevated: #f8f8f6;
 
         /* Not pure white: this theme's lightest ink stays a touch warmer so
            the knob reads as part of the surface, not a hole punched in it.
            Contrast re-verified by switch-contrast.test.ts. */
-        --switch-knob: #f3f4f6;
+        --switch-knob: #f8f8f6;
 
-        --text-primary: #f3f4f6;
-        --text-secondary: #c3c6cc;
+        --text-primary: #f8f8f6;
+        --text-secondary: #c2c4c5;
         /* Same ink-ramp requirement as the light theme's comment above. */
-        --text-tertiary: #929499;
-        --text-tag: #c3c6cc;
-        --text-tag-confirmed: #17181b;
+        --text-tertiary: #929598;
+        --text-tag: #c2c4c5;
+        --text-tag-confirmed: #0a0a0a;
 
-        --border: #2f3237;
+        --border: #2a2a28;
         --border-card: rgba(255, 255, 255, 0.07);
-        --border-input: #3a3d43;
-        --line: #2f3237;
+        --border-input: #3a3a37;
+        --line: #2a2a28;
         --line-soft: rgba(255, 255, 255, 0.05);
-        --border-soft: #454850;
+        --border-soft: #454542;
 
-        --brand-orange: #ff8a3d;
-        --accent: #ff9a61;
-        --action: #ff9a61;
-        --action-hover: #ffab6e;
-        --accent-press: #ffab6e;
-        --accent-soft: rgba(255, 154, 97, 0.16);
-        --accent-ink: #ff9a61;
-        --on-accent: #17181b;
+        --brand-orange: #f8f8f6;
+        --accent: #f8f8f6;
+        --action: #f8f8f6;
+        --action-hover: #dcdcd8;
+        --accent-press: #dcdcd8;
+        --accent-soft: rgba(248, 248, 246, 0.1);
+        --accent-ink: #f8f8f6;
+        --on-accent: #0a0a0a;
         --good: #7bd389;
         --warn: #e0b15e;
         --danger: #ff8a7a;
         --danger-soft: rgba(255, 138, 122, 0.14);
 
-        --data: #9aa0aa;
-        --s1: #ff7a3d;
-        --s2: #5aa0f2;
-        --s3: #3fb554;
-        --s4: #9a8cf0;
-        --s5: #9aa0aa;
+        --data: #7d8083;
+        --s1: #f8f8f6;
+        --s2: #7f8285;
+        --s3: #c3c5c7;
+        --s4: #636669;
+        --s5: #a0a3a6;
 
         --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
         --shadow-float: 0 24px 50px rgba(0, 0, 0, 0.55);
@@ -253,7 +242,7 @@
       }
 
       ::selection {
-        background: var(--accent-soft);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
       }
 
       #app {
@@ -315,7 +304,7 @@
 
       .auth-lockup {
         display: block;
-        width: 174px;
+        width: 131px;
         height: auto;
         margin-bottom: 28px;
       }
@@ -347,7 +336,7 @@
 
       /* The lockup image (.auth-lockup) already carries the wordmark
          visually; this heading stays for its accessible name rather than
-         showing "Mempal" twice. */
+         showing "simply" twice. */
       #auth-overlay h1 {
         position: absolute;
         width: 1px;
@@ -410,7 +399,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 550;
         cursor: pointer;
         transition: background-color var(--dur-feedback) var(--ease-standard);
       }
@@ -432,9 +421,9 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        height: 60px;
+        min-height: 60px;
         box-sizing: border-box;
-        padding: 8px 12px 8px 20px;
+        padding: 10px 12px 10px 20px;
         border-bottom: 1px solid var(--line);
         background: var(--bg);
         flex-shrink: 0;
@@ -444,7 +433,7 @@
       }
 
       #topbar > img {
-        width: 32px;
+        width: 28px;
         height: auto;
         flex-shrink: 0;
       }
@@ -461,10 +450,10 @@
       .topbar-name {
         font-family: var(--font-display);
         font-size: 16px;
-        font-weight: 600;
+        font-weight: 520;
         color: var(--text-primary);
         line-height: 1.2;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.012em;
       }
 
       .topbar-status {
@@ -482,7 +471,7 @@
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: var(--good);
+        background: var(--text-primary);
         flex-shrink: 0;
       }
 
@@ -821,7 +810,7 @@
       }
 
       /* The assistant's answer: paper, a hairline border and the system's
-         answer-card shadow, DM Sans rather than the earlier literary serif
+         answer-card shadow, Geist rather than the earlier literary serif
          voice reserved for headings and numerals now. */
       .ex-a {
         max-width: 92%;
@@ -921,7 +910,7 @@
         font-variant-numeric: tabular-nums;
       }
       .ex-a code {
-        font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 0.82em;
         background: var(--surface-2);
         padding: 0.1em 0.4em;
@@ -1011,7 +1000,7 @@
         color: var(--text-primary);
         font-family: var(--font-sans);
         font-size: 12.5px;
-        font-weight: 500;
+        font-weight: 550;
         padding: 0 12px;
         transition: background-color var(--dur-feedback) var(--ease-standard);
       }
@@ -1251,7 +1240,7 @@
         align-items: center;
         gap: 4px;
         padding: 5px 7px;
-        border-radius: 8px;
+        border-radius: var(--r-button);
         transition:
           background 0.15s,
           color 0.15s;
@@ -1503,12 +1492,12 @@
         padding: 6px 12px;
         border: none;
         background: none;
-        border-radius: 5px;
+        border-radius: var(--r-button);
         cursor: pointer;
         color: var(--text-secondary);
         font-family: var(--font-sans);
         font-size: 13px;
-        font-weight: 500;
+        font-weight: 550;
         transition:
           background-color var(--dur-state) var(--ease-standard),
           color var(--dur-state) var(--ease-standard);
@@ -1573,7 +1562,7 @@
 
       #task-visibility-recent {
         flex: 0 1 168px;
-        min-width: 132px;
+        min-width: 131px;
         max-width: 188px;
         height: 32px;
         padding: 0 8px;
@@ -1913,7 +1902,7 @@
         max-height: 90vh;
       }
 
-      /* Sheet and dialog titles: Sora 17px as h2, per the system's panel
+      /* Sheet and dialog titles: Geist 17px as h2, per the system's panel
          anatomy (confirm, append, edit, view, menu, integrations, patterns
          and stale sheets all promoted from h3, same ids). */
       .confirm-sheet h2,
@@ -2047,7 +2036,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 13.5px;
-        font-weight: 500;
+        font-weight: 550;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -2101,7 +2090,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 14.5px;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--text-primary);
         cursor: pointer;
         transition: background-color var(--dur-feedback) var(--ease-standard);
@@ -2122,7 +2111,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 14.5px;
-        font-weight: 600;
+        font-weight: 550;
         color: var(--on-accent);
         cursor: pointer;
         transition: opacity 0.15s;
@@ -2141,7 +2130,7 @@
         border-radius: var(--r-button);
         font-family: var(--font-sans);
         font-size: 14.5px;
-        font-weight: 600;
+        font-weight: 550;
         color: var(--on-accent);
         cursor: pointer;
         transition: background-color var(--dur-feedback) var(--ease-standard);
@@ -2501,11 +2490,12 @@
 
       .about-credits a {
         color: var(--accent-ink);
-        text-decoration: none;
+        text-decoration: underline;
+        text-underline-offset: 2px;
       }
 
       .about-credits a:hover {
-        text-decoration: underline;
+        text-decoration-thickness: 2px;
       }
 
       /* ── v2.3 settings sheet: grouped by what the thing is ───────────────
@@ -2828,12 +2818,12 @@
         margin-top: 14px;
         padding: 12px 16px;
         border: none;
-        border-radius: var(--r-chip-outline);
+        border-radius: var(--r-button);
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
         font-family: var(--font-sans);
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 550;
         cursor: pointer;
       }
 
@@ -2917,7 +2907,7 @@
       /* Browsers do not inherit font-family into form controls: a <button>,
          <select>, <input> or <textarea> falls back to a system font unless you
          say otherwise. Half the controls in this app — 207 of 416 — were
-         rendering in Arial next to DM Sans copy, which is most of why the
+         rendering in Arial next to Geist copy, which is most of why the
          interface read as unfinished.
 
          font-family only, not the `font` shorthand: size, weight and
@@ -2932,11 +2922,11 @@
 
       .digest-btn {
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--text-primary);
         background: transparent;
         border: 1px solid var(--line);
-        border-radius: 7px;
+        border-radius: var(--r-button);
         padding: 5px 12px;
         cursor: pointer;
         white-space: nowrap;
@@ -3130,7 +3120,7 @@
 
       .brand {
         display: block;
-        width: 174px;
+        width: 105px;
         margin: 2px 0 0 2px;
       }
 
@@ -3143,9 +3133,13 @@
       /* The ink lockup's wordmark is unreadable on a dark ground; swap in the
          reverse (white-text) mark, same asset the site's own header/mobile
          menu convention uses. */
+      html[data-theme='dark'] #topbar > img,
+      html[data-theme='dark'] .memory-mark-icon {
+        content: url(../brand-mark-reverse.svg);
+      }
       html[data-theme='dark'] .brand img,
       html[data-theme='dark'] .auth-lockup {
-        content: url(../brand-lockup-reverse.png);
+        content: url(../brand-lockup-reverse.svg);
       }
 
       .rail-status {
@@ -3195,7 +3189,7 @@
         align-items: center;
         gap: 10px;
         height: 40px;
-        padding: 0 10px 0 22px;
+        padding: 0 14px;
         border: 0;
         border-radius: var(--r-button);
         background: none;
@@ -3223,22 +3217,8 @@
       }
 
       .sb-tab.active {
-        background: none;
+        background: var(--surface-muted);
         color: var(--text-primary);
-      }
-
-      /* The accent dot marking the active screen, mirroring the mockup's
-         .rail-link[aria-current]::before. */
-      .sb-tab.active::before {
-        content: '';
-        position: absolute;
-        left: 8px;
-        top: 50%;
-        width: 6px;
-        height: 6px;
-        margin-top: -3px;
-        border-radius: 50%;
-        background: var(--accent-ink);
       }
 
       .sb-footer {
@@ -3322,7 +3302,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 11px;
         color: var(--text-secondary);
         margin-bottom: 6px;
@@ -3464,7 +3444,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 11px;
         color: var(--text-secondary);
         margin-bottom: 14px;
@@ -3491,7 +3471,7 @@
       }
 
       .view-brain-label {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 10px;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -3549,7 +3529,7 @@
         color: var(--accent-ink);
         border: 0;
         border-radius: 5px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 10.5px;
         line-height: 1;
         cursor: pointer;
@@ -3558,7 +3538,7 @@
       .cite:hover {
         background: var(--accent);
         /* --on-accent, not a hardcoded white: --accent turns pale in dark
-           theme, and white-on-pale-orange measures about 2:1. */
+           theme, and white on paper-white would vanish. */
         color: var(--on-accent);
       }
 
@@ -3582,7 +3562,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 11.5px;
         color: var(--accent-ink);
       }
@@ -3626,7 +3606,7 @@
         background: var(--accent-soft);
         color: var(--accent-ink);
         border-radius: 5px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 10.5px;
         line-height: 1;
         flex-shrink: 0;
@@ -3768,7 +3748,7 @@
       }
 
       .brief-eyebrow {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 10px;
         letter-spacing: 0.1em;
         text-transform: uppercase;
@@ -3791,7 +3771,7 @@
       }
 
       .brief-label {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 10px;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -3879,7 +3859,7 @@
         align-items: center;
         gap: 5px;
         min-width: 88px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 11px;
       }
 
@@ -3899,7 +3879,7 @@
       }
 
       .src-n {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 11px;
         color: var(--text-secondary);
         min-width: 22px;
@@ -3928,7 +3908,7 @@
       }
 
       .topic-chip span {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         font-size: 10px;
         /* --text-tertiary does not clear AA on --bg-tag with the
            living-thread palette (only on --bg-card); --text-secondary does. */
@@ -3994,17 +3974,17 @@
         align-items: center;
         gap: 12px;
         font-family: var(--font-display);
-        font-size: 32px;
-        font-weight: 500;
-        letter-spacing: -0.03em;
+        font-size: clamp(32px, 3.4vw, 46px);
+        font-weight: 525;
+        line-height: 1.08;
+        letter-spacing: -0.018em;
         color: var(--text-primary);
         margin: 0;
       }
 
+      /* The mark in the sidebar is identity enough; the greeting stands alone. */
       .home-mark {
-        color: var(--accent);
-        font-size: 24px;
-        display: inline-flex;
+        display: none;
       }
 
       .home-sub {
@@ -4022,11 +4002,11 @@
         gap: 12px;
         min-height: 64px;
         margin-top: 20px;
-        padding: 10px 10px 10px 20px;
+        padding: 10px 10px 10px 26px;
         background: var(--bg-card);
         border: 1px solid var(--border-input);
-        border-radius: var(--r-panel);
-        box-shadow: var(--shadow-card);
+        border-radius: 34px;
+        box-shadow: 0 12px 32px -16px rgba(10, 10, 10, 0.1);
         transition: border-color var(--dur-feedback) var(--ease-standard);
       }
 
@@ -4062,11 +4042,11 @@
         height: 32px;
         background: none;
         border: 1px solid var(--border-soft);
-        border-radius: var(--r-chip-outline);
+        border-radius: var(--r-button);
         padding: 0 10px;
         font-family: var(--font-sans);
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 550;
         color: var(--text-primary);
         white-space: nowrap;
         cursor: pointer;
@@ -4112,7 +4092,7 @@
 
       /* #screen-home scoped: #screen-home .send-btn above (line ~1026) is an ID
          selector and would otherwise win over a plain `.composer .send-btn`,
-         leaving the composer's button transparent instead of the action-orange
+         leaving the composer's button transparent instead of the action ink
          square the mockup shows. */
       #screen-home .composer .send-btn {
         width: 42px;
@@ -4128,7 +4108,7 @@
 
       #screen-home .composer .send-btn i {
         /* --on-accent, not a hardcoded white: --action goes pale in dark
-           theme, and white-on-pale-orange measures about 2:1. */
+           theme, and white on paper-white would vanish. */
         color: var(--on-accent);
       }
 
@@ -4241,6 +4221,11 @@
         background: var(--surface-muted);
       }
 
+      /* On this screen the mark sits outside the padded list, so it brings its own gutter. */
+      #coach-memories {
+        margin: 10px 18px 0;
+      }
+
       .coach-mark-title {
         font-size: 13.5px;
         font-weight: 600;
@@ -4325,6 +4310,12 @@
           display: flex;
           flex-direction: column;
           align-items: center;
+        }
+
+        /* Card and scrim are near the same black, so the shadow alone shows no
+           edge: same hairline as the sign-in page card (oauth/pages.ts). */
+        html[data-theme='dark'] .auth-card {
+          box-shadow: inset 0 0 0 1px var(--line), var(--shadow-float);
         }
 
         #app {
@@ -4445,7 +4436,7 @@
          .sb-footer-btn was written for <button>, so as an <a> it also needs the
          underline removed. */
       #sb-download-app {
-        --dl-bg: #1f2532;
+        --dl-bg: #0a0a0a;
         --dl-fg: #ffffff;
         box-sizing: border-box;
         justify-content: center;
@@ -4483,7 +4474,7 @@
       }
 
       #sb-download-app:hover {
-        background: #2a3444;
+        background: #2b2b2a;
         color: var(--dl-fg);
         box-shadow: 0 2px 6px rgba(22, 22, 22, 0.18);
       }
@@ -4682,7 +4673,7 @@
         border: none;
         background: none;
         padding: 6px;
-        border-radius: 8px;
+        border-radius: var(--r-button);
         cursor: pointer;
         color: var(--text-secondary);
         font-size: 15px;
@@ -4812,6 +4803,11 @@
         transform: translateX(18px);
       }
 
+      /* The dark theme's track is paper-white when on, so its knob goes ink. */
+      html[data-theme='dark'] .sb-switch-input:checked + .sb-switch-track .sb-switch-knob {
+        background: var(--on-accent);
+      }
+
       /* Focus lands on the invisible input, so the ring has to be drawn on the
          track. :focus-visible rather than :focus, so a pointer tap does not
          leave a ring sitting there. */
@@ -4858,7 +4854,7 @@
         padding: 10px 14px;
         background: var(--surface-elevated);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 14px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
         opacity: 0;
         pointer-events: none;
@@ -5208,6 +5204,11 @@
         transform: scale(1);
       }
 
+      /* The dark theme's ticked box is paper-white, so its tick goes ink. */
+      html[data-theme='dark'] .card-select input[type='checkbox']:checked::after {
+        background: var(--on-accent);
+      }
+
       .card-select input[type='checkbox']:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
@@ -5247,5 +5248,4 @@
       :is(a, button, input, select, textarea, [tabindex]):focus-visible {
         outline: 3px solid var(--accent-ink);
         outline-offset: 4px;
-        border-radius: var(--r-button);
       }

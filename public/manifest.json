@@ -1,10 +1,10 @@
 {
-    "name": "Mempal",
-    "short_name": "Mempal",
+    "name": "simply",
+    "short_name": "simply",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#ffffff",
+    "background_color": "#f8f8f6",
+    "theme_color": "#f8f8f6",
     "icons": [
         {
             "src": "/icon.png",

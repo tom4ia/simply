@@ -32,6 +32,6 @@ export interface WorkerBundle {
 
 export async function loadBundle(fetchImpl: typeof fetch): Promise<WorkerBundle> {
   const [packed, code] = await Promise.all([fetchImpl("/worker/bundle.json"), fetchImpl("/worker/worker.js")]);
-  if (!packed.ok || !code.ok) throw new Error("the Mempal download is missing");
+  if (!packed.ok || !code.ok) throw new Error("the simply memory download is missing");
   return { ...((await packed.json()) as Omit<WorkerBundle, "code">), code: await code.text() };
 }

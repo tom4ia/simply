@@ -31,7 +31,7 @@ const EXPIRED = "Your Cloudflare sign-in expired. Please sign in again.";
 const SIGN_IN_FIRST = "Please sign in to Cloudflare first.";
 
 const NOT_IN_ACCOUNT =
-  "We didn't find this Mempal in the Cloudflare account you signed in to. Sign in to the account that hosts it. If someone invited you to their team, ask them for a new sign-in token instead.";
+  "We didn't find this simply memory in the Cloudflare account you signed in to. Sign in to the account that hosts it. If someone invited you to their team, ask them for a new sign-in token instead.";
 
 const resetError = (stage: RotateStage, detail: string): RotateError => ({ stage, detail });
 
@@ -109,7 +109,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       }
       if (accounts.length === 0) {
         await signOut();
-        throw "This Cloudflare sign-in does not have an account where a Mempal can be created. Create or choose a Cloudflare account, then sign in again.";
+        throw "This Cloudflare sign-in does not have an account where a simply memory can be created. Create or choose a Cloudflare account, then sign in again.";
       }
       return accounts;
     },
@@ -129,7 +129,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
           throw {
             kind: "existingBrainFound",
             errorKey: "GuardExistingBrain",
-            message: "We found your existing Mempal. Connect to it with its password or a team sign-in token.",
+            message: "We found your existing simply memory. Connect to it with its password or a team sign-in token.",
             url: found.url,
           };
         }
@@ -163,7 +163,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
           throw {
             kind: "provisioningFailed",
             errorKey: "ErrorProvisioningDetail",
-            message: `Setup stopped while creating your Mempal. ${detail} Sign in again to continue where it stopped.`,
+            message: `Setup stopped while creating your simply memory. ${detail} Sign in again to continue where it stopped.`,
           };
         }
         throw error;
@@ -180,7 +180,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       } catch (error) {
         if (error instanceof CfError && error.kind === "unauthorized") throw EXPIRED;
         if (error instanceof Error) {
-          throw "We couldn't search this Cloudflare account right now. Paste your Mempal address instead.";
+          throw "We couldn't search this Cloudflare account right now. Paste your simply address instead.";
         }
         throw error;
       } finally {
@@ -194,7 +194,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       if (!password) {
         throw {
           errorKey: "ErrorEmptyPassword",
-          message: "Enter the Mempal password or the team sign-in token from your invitation.",
+          message: "Enter the simply password or the team sign-in token from your invitation.",
         };
       }
       switch (await probeExisting(request, url, password)) {
@@ -204,10 +204,10 @@ export function createBackend(options: BackendOptions): LiveBackend {
           throw {
             errorKey: "ErrorWrongPassword",
             message:
-              "That password or team sign-in token does not work for this Mempal. Check the invitation or password and try again.",
+              "That password or team sign-in token does not work for this simply memory. Check the invitation or password and try again.",
           };
         case "notAMempal":
-          throw "We couldn't find a Mempal at that address. Check the link in your invitation, or the address of your dashboard, then try again.";
+          throw "We couldn't find a simply memory at that address. Check the link in your invitation, or the address of your dashboard, then try again.";
         case "unreachable":
           throw "We couldn't reach that address. Check it and your internet connection, then try again.";
       }
@@ -236,7 +236,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
         if (!(error instanceof CfError)) throw resetError("notSent", "We couldn't load what this needs. Check your connection.");
         const detail =
           error.kind === "unauthorized"
-            ? "Cloudflare did not allow the change. Sign in again with the account that hosts this Mempal."
+            ? "Cloudflare did not allow the change. Sign in again with the account that hosts this simply memory."
             : error.kind === "network"
               ? "We couldn't reach Cloudflare. Check your connection."
               : `Cloudflare said: "${error.message}"`;
@@ -246,7 +246,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       }
       onStep({ step: "secret", status: "done" });
       if (!(await confirmPassword({ url, password, fetch: request, sleep }, onStep))) {
-        throw resetError("unconfirmed", "Your Mempal has not accepted the new password yet.");
+        throw resetError("unconfirmed", "Your simply memory has not accepted the new password yet.");
       }
       use(url, password, false);
     },

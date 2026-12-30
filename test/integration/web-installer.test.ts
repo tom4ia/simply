@@ -35,7 +35,7 @@ describe("installing for one person", () => {
     expect(cf.metadataIndexes).toEqual(["workspace_id"]);
     expect(cf.cron).toEqual(["0 1 * * *", "30 * * * *"]);
     expect(cf.password).toBe(PASSWORD);
-    expect(cf.memories).toEqual(["Mempal setup complete"]);
+    expect(cf.memories).toEqual(["simply setup complete"]);
     expect(cf.teamMode).toBe("auto");
     expect(steps).toEqual(["space", "memory", "recall", "finish"].flatMap((s) => [`${s}:running`, `${s}:done`]));
     expect(cf.revoked).toEqual(["token-1"]);
@@ -65,7 +65,7 @@ describe("installing for one person", () => {
     await expect(install(backend)).resolves.toBeTruthy();
   });
 
-  it("never sends anything about the Mempal's content through the bridge", async () => {
+  it("never sends anything about the simply memory's content through the bridge", async () => {
     const backend = cf.backend();
     await backend.signIn();
     await install(backend, true);
@@ -84,7 +84,7 @@ describe("installing for a team", () => {
     expect(cf.revoked).toEqual(["token-1"]);
   });
 
-  it("can be turned on for a Mempal that was just connected", async () => {
+  it("can be turned on for a simply memory that was just connected", async () => {
     const owner = cf.backend();
     await owner.signIn();
     const { workerUrl } = await install(owner);
@@ -195,7 +195,7 @@ describe("when an install stops halfway", () => {
 describe("an account that is not empty", () => {
   const writes = () => cf.upstream.filter((u) => u.method !== "GET" && u.url.includes("/client/v4/"));
 
-  it("changes nothing when it already has a Mempal, and finds it", async () => {
+  it("changes nothing when it already has a simply memory, and finds it", async () => {
     const first = cf.backend();
     await first.signIn();
     const { workerUrl } = await install(first);
@@ -228,7 +228,7 @@ describe("an account that is not empty", () => {
   });
 });
 
-describe("connecting a Mempal that exists", () => {
+describe("connecting a simply memory that exists", () => {
   it("explains each way it can go wrong", async () => {
     const owner = cf.backend();
     await owner.signIn();
@@ -278,7 +278,7 @@ describe("a forgotten password", () => {
       ["PUT", "/workers/scripts/mempal/secrets"],
     ]);
     expect(cf.scripts.get("mempal")!.bindings.filter((b) => b.name !== "AUTH_TOKEN")).toEqual(before);
-    expect(cf.memories).toEqual(["Mempal setup complete"]);
+    expect(cf.memories).toEqual(["simply setup complete"]);
     expect(cf.mempalCalls).toEqual(["GET /health"]);
     expect(steps).toEqual(["secret:running", "secret:done", "confirm:running", "confirm:done"]);
     expect(cf.revoked).toEqual(["token-2"]);
@@ -298,7 +298,7 @@ describe("a forgotten password", () => {
     expect(cf.mempalCalls).toHaveLength(6);
   });
 
-  it("says it may already be in use when the Mempal never accepts it, and can be checked later", async () => {
+  it("says it may already be in use when the simply memory never accepts it, and can be checked later", async () => {
     cf.settling = 1000;
     await expect(reset()).rejects.toMatchObject({ stage: "unconfirmed" });
     expect(steps.at(-1)).toBe("confirm:error");
@@ -359,7 +359,7 @@ describe("a forgotten password", () => {
     expect(writes()).toEqual([]);
   });
 
-  it("only touches the Mempal at that address, in whichever account holds it", async () => {
+  it("only touches the simply memory at that address, in whichever account holds it", async () => {
     cf.accounts = [{ id: "b".repeat(32), name: "Empty" }, ...cf.accounts];
     await reset();
     expect(cf.password).toBe(NEW);
@@ -367,11 +367,11 @@ describe("a forgotten password", () => {
 
     await expect(reset("https://mempal.someone-else.workers.dev")).rejects.toMatchObject({
       stage: "notSent",
-      detail: expect.stringMatching(/didn't find this Mempal/),
+      detail: expect.stringMatching(/didn't find this simply memory/),
     });
     await expect(reset("https://memory.example.com")).rejects.toMatchObject({ stage: "notSent" });
     cf.scripts.set("mempal", { bindings: [{ type: "kv_namespace", name: "X" }] });
-    await expect(reset()).rejects.toMatchObject({ detail: expect.stringMatching(/didn't find this Mempal/) });
+    await expect(reset()).rejects.toMatchObject({ detail: expect.stringMatching(/didn't find this simply memory/) });
     expect(writes()).toEqual([]);
   });
 

@@ -44,8 +44,8 @@ const REST_MESSAGE: Record<D1DailyLimitKind, string> = {
 };
 
 const MCP_MESSAGE: Record<D1DailyLimitKind, string> = {
-  d1_rows_written: "Not saved. The Cloudflare account running this Mempal has used up its free daily database limit. It resets at midnight UTC, so try again after that. Cloudflare's Workers Paid plan raises this limit.",
-  d1_rows_read: "Could not load memories. The Cloudflare account running this Mempal has used up its free daily database limit. It resets at midnight UTC. Cloudflare's Workers Paid plan raises this limit.",
+  d1_rows_written: "Not saved. The Cloudflare account running this simply memory has used up its free daily database limit. It resets at midnight UTC, so try again after that. Cloudflare's Workers Paid plan raises this limit.",
+  d1_rows_read: "Could not load memories. The Cloudflare account running this simply memory has used up its free daily database limit. It resets at midnight UTC. Cloudflare's Workers Paid plan raises this limit.",
 };
 
 export function dailyLimitMcpMessage(kind: D1DailyLimitKind): string {

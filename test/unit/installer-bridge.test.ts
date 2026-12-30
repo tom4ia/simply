@@ -79,7 +79,7 @@ describe("what it relays", () => {
     expect(ALLOWED.some((r) => r.path.test(at("/d1/database/some-id/query")))).toBe(false);
   });
 
-  it("sets the Mempal's password and no other secret", async () => {
+  it("sets the simply memory's password and no other secret", async () => {
     cf.scripts.set("mempal", { bindings: [] });
     const put = (body: string) => call(`/api${at("/workers/scripts/mempal/secrets")}`, { method: "PUT", body });
     const good = { name: "AUTH_TOKEN", text: "a new password", type: "secret_text" };

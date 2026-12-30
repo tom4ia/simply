@@ -48,7 +48,7 @@ describe.skipIf(!chromePath())("the Tools step", () => {
 
   const toTools = async (viewport: keyof typeof VIEWPORTS) => {
     const page = await installer.open(viewport);
-    await press(page, "Connect a Mempal I already have");
+    await press(page, "Connect a simply memory I already have");
     await press(page, "I have an address");
     await page.type("input[type=text]", "mempal.sample.workers.dev");
     await page.type("input[type=password]", "not a real password");
@@ -96,7 +96,7 @@ describe.skipIf(!chromePath())("the Tools step", () => {
       }
       expect(steps).toBe(8);
       await copy(page, "Copy message", "Yes, it works");
-      expect(await clipboard(page)).toMatch(/^Use Mempal to remember this: "Dots is connected/);
+      expect(await clipboard(page)).toMatch(/^Use simply to remember this: "Dots is connected/);
       expect(await primary(page)).toEqual(["Yes, it works"]);
       expect(await status(page, "Dots")).toBe("Started");
       await looksRight(page, `tools-4-dots-last-step-${viewport}`);

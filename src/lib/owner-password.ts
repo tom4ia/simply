@@ -8,7 +8,7 @@ import type { Env } from "../env";
 export const EXAMPLE_PASSWORD = "your_memorable_token_here";
 
 export const PASSWORD_NOT_SET_MESSAGE =
-  "This Mempal has no password of its own yet, so it can't be opened. In the Cloudflare dashboard, " +
+  "This simply memory has no password of its own yet, so it can't be opened. In the Cloudflare dashboard, " +
   "open this Worker's Settings, then Variables and Secrets, set AUTH_TOKEN to a password you choose, and deploy.";
 
 /**

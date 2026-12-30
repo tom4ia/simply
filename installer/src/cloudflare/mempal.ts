@@ -30,7 +30,7 @@ export async function checkCapture(fetchImpl: Fetch, url: string, password: stri
     const response = await fetchImpl(`${url}/capture`, {
       method: "POST",
       headers: { ...bearer(password), "Content-Type": "application/json" },
-      body: JSON.stringify({ content: "Mempal setup complete", source: "installer" }),
+      body: JSON.stringify({ content: "simply setup complete", source: "installer" }),
       signal: AbortSignal.timeout(30_000),
     });
     if (response.status === 401) return "refused";
@@ -81,7 +81,7 @@ export async function probeExisting(fetchImpl: Fetch, url: string, password: str
 export function resettableAddress(input: string): string {
   const url = normalizeAddress(input);
   if (/^https:\/\/mempal\.[a-z0-9-]+\.workers\.dev$/.test(url)) return url;
-  throw "This page can only reset a Mempal whose address looks like mempal.your-name.workers.dev. For any other address, open your Mempal's Worker in the Cloudflare dashboard, go to Settings, then Variables and Secrets, edit AUTH_TOKEN, type your new password as its value, and choose Deploy. Then come back and connect with it.";
+  throw "This page can only reset a simply memory whose address looks like mempal.your-name.workers.dev. For any other address, open your simply memory's Worker in the Cloudflare dashboard, go to Settings, then Variables and Secrets, edit AUTH_TOKEN, type your new password as its value, and choose Deploy. Then come back and connect with it.";
 }
 
 /** Whatever was pasted, as `https://host`. Throws the message to show. */

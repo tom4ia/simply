@@ -58,7 +58,7 @@ describe("Memory Explorer resource and tool metadata", () => {
       expect(content.mimeType).toBe(MEMORY_EXPLORER_MIME);
       expect(content._meta?.ui?.csp).toEqual({ connectDomains: [], resourceDomains: [] });
       expect(content.text).toContain("Memory Explorer");
-      expect(content.text).toContain("Mempal");
+      expect(content.text).toContain("simply");
       expect(content.text).toContain("ui/update-model-context");
       expect(content.text).not.toContain("innerHTML");
       expect(content.text.toLowerCase()).not.toContain("secbrain");

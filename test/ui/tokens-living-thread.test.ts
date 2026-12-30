@@ -13,14 +13,14 @@ const val = (b: string, t: string) => (b.match(new RegExp(`${t}:\\s*([^;]+);`)) 
 
 describe("living-thread tokens", () => {
   it("light theme carries the site palette", () => {
-    expect(val(light, "--bg")).toBe("#ffffff");
-    expect(val(light, "--text-primary")).toBe("#202124");
-    expect(val(light, "--text-secondary")).toBe("#61646c");
-    expect(val(light, "--surface-muted")).toBe("#f3f4f6");
-    expect(val(light, "--line")).toBe("#e2e4e8");
-    expect(val(light, "--brand-orange")).toBe("#ff8a3d");
-    expect(val(light, "--action")).toBe("#cc4109");
-    expect(val(light, "--accent-ink")).toBe("#bd410e");
+    expect(val(light, "--bg")).toBe("#f8f8f6");
+    expect(val(light, "--text-primary")).toBe("#0a0a0a");
+    expect(val(light, "--text-secondary")).toBe("#55585c");
+    expect(val(light, "--surface-muted")).toBe("#ecece8");
+    expect(val(light, "--line")).toBe("#e6e6e3");
+    expect(val(light, "--brand-orange")).toBe("#0a0a0a");
+    expect(val(light, "--action")).toBe("#0a0a0a");
+    expect(val(light, "--accent-ink")).toBe("#0a0a0a");
   });
   it("defines every new token in both themes", () => {
     for (const t of ["--brand-orange","--action","--action-hover","--line","--border-soft","--surface-muted","--charcoal","--data","--s1","--s2","--s3","--s4","--s5"]) {

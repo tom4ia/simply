@@ -28,7 +28,7 @@ const SYSTEM_SOURCES = new Set(["system"]);
  * widen it — it renames one of the four. Closing it means moving all four to
  * i18n keys, which is a different change.
  */
-export const SYSTEM_ACTOR_LABEL = "Mempal";
+export const SYSTEM_ACTOR_LABEL = "simply";
 
 /** The one refusal an actor filter can give, so both surfaces say it identically. */
 const NOT_A_TEAM_MEMBER = "actor must be a member of your team";

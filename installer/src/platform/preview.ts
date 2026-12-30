@@ -63,7 +63,7 @@ export const previewBackend: CloudflareBackend = {
         kind: "existingBrainFound",
         errorKey: "GuardExistingBrain",
         message:
-          "We found your existing Mempal. Connect to it with its password or a team sign-in token.",
+          "We found your existing simply memory. Connect to it with its password or a team sign-in token.",
         url: SAMPLE_URL,
       };
     }
@@ -85,7 +85,7 @@ export const previewBackend: CloudflareBackend = {
         throw {
           kind: "provisioningFailed",
           errorKey: "ErrorProvisioningDetail",
-          message: "Setup stopped while creating your Mempal. Try again.",
+          message: "Setup stopped while creating your simply memory. Try again.",
         };
       }
       onStep({ step, status: "done" });
@@ -108,7 +108,7 @@ export const previewBackend: CloudflareBackend = {
 
   // Nothing typed is refused, as in the real one, so the search screens show too.
   resettableAddress(address) {
-    if (!address.trim()) throw "Enter your Mempal's address.";
+    if (!address.trim()) throw "Enter your simply memory's address.";
     return SAMPLE_URL;
   },
 
@@ -124,7 +124,7 @@ export const previewBackend: CloudflareBackend = {
     await wait(1800);
     if (scenario === "reset-unsure") {
       onStep({ step: "confirm", status: "error" });
-      throw { stage: "unconfirmed", detail: "Your Mempal has not accepted the new password yet." };
+      throw { stage: "unconfirmed", detail: "Your simply memory has not accepted the new password yet." };
     }
     onStep({ step: "confirm", status: "done" });
   },
