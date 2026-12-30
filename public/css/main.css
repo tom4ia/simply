@@ -2447,57 +2447,6 @@
         color: var(--danger);
       }
 
-      .about-credits {
-        margin: 18px 0 14px;
-        padding: 14px 16px;
-        background: var(--surface-muted);
-        border: 1px solid var(--border-card);
-        border-radius: var(--r-card);
-        font-size: 13px;
-        color: var(--text-secondary);
-        line-height: 1.5;
-      }
-
-      .about-credits-label {
-        font-family: var(--font-sans);
-        font-size: 15px;
-        font-weight: 500;
-        color: var(--text-primary);
-        margin-bottom: 10px;
-      }
-
-      .about-credits-kicker {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-weight: 500;
-        color: var(--text-secondary);
-        margin: 0 0 6px;
-      }
-
-      .about-credits-line {
-        margin: 0 0 12px;
-      }
-
-      .about-credits-list {
-        margin: 0;
-        padding-left: 18px;
-      }
-
-      .about-credits-list li {
-        margin-bottom: 4px;
-      }
-
-      .about-credits a {
-        color: var(--accent-ink);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
-      .about-credits a:hover {
-        text-decoration-thickness: 2px;
-      }
-
       /* ── v2.3 settings sheet: grouped by what the thing is ───────────────
          It was fourteen items in one stack — a stats panel, five chore panels, a
          theme toggle, three data actions and an about block — with nothing

@@ -114,37 +114,6 @@ describe("dashboard modules", () => {
       expect(typeof sandbox[name], `${name} should be a function`).toBe("function");
     }
   });
-
-  it("renderAboutCredits populates #about-credits without throwing", () => {
-    const creditsRoot = {
-      innerHTML: "",
-    };
-    const sandbox: Record<string, unknown> = {
-      document: {
-        ...makeFakeDocument(),
-        documentElement: { lang: "en" },
-        getElementById: (id?: string) => (id === "about-credits" ? creditsRoot : makeFakeDocument().getElementById(id)),
-      },
-      localStorage: {
-        getItem: () => null,
-        setItem() {},
-      },
-      navigator: { language: "en-US" },
-      module: undefined,
-      exports: undefined,
-    };
-    sandbox.window = sandbox;
-    sandbox.escHtml = (s: string) => String(s);
-    vm.createContext(sandbox);
-    vm.runInContext(readFileSync(resolve(ROOT, "public/js/i18n.js"), "utf8"), sandbox);
-    (sandbox as any).initI18n("en");
-    vm.runInContext(readFileSync(resolve(ROOT, "public/credits.js"), "utf8"), sandbox);
-    expect(typeof sandbox.renderAboutCredits).toBe("function");
-    (sandbox.renderAboutCredits as () => void)();
-    expect(creditsRoot.innerHTML).toMatch(/License/);
-    expect(creditsRoot.innerHTML).toMatch(/Contributors/);
-    expect(creditsRoot.innerHTML).toContain('href="/LICENSE.txt"');
-  });
 });
 
 /**
