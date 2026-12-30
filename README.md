@@ -54,8 +54,6 @@ Memories tagged as tasks appear on a board, so what you told one agent to follow
 
 Browse how memories connect in a graph, or ask an agent for the connections of one of them.
 
-<img src="assets/readme/graph-light.png" alt="The memory graph in the dashboard, with example data" width="900">
-
 ### And also
 
 - **History and undo.** See what changed in a memory and reverse the last change. Forgotten memories stay in the trash for 14 days by default.
