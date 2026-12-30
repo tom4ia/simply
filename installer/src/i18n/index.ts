@@ -2,16 +2,17 @@ import { en } from "./en";
 import { it } from "./it";
 import type { Locale, Messages } from "./types";
 import { IS_WEB, invoke } from "../platform";
+import { LOCALE_CHANGE_EVENT, fill, getLocale, inCurrentLanguage, remember } from "./locale";
+import { keepLocaleInAddress, saveLocale, savedLocale, startWebLocale, useLocale } from "./locale-page";
 import { webEn } from "./web-en";
+import { webEs } from "./web-es";
 
-export const LOCALE_STORAGE_KEY = "sb-locale";
-export const LOCALE_CHANGE_EVENT = "sb-locale-change";
+export { LOCALE_CHANGE_EVENT, getLocale, inCurrentLanguage };
 
+// The desktop app has no Spanish yet: `es` is there only to complete the type.
 const catalogs: Record<Locale, Messages> = IS_WEB
-  ? { en: webEn, it: webEn }
-  : { en, it };
-
-let currentLocale: Locale = "en";
+  ? { en: webEn, es: webEs, it: webEn }
+  : { en, it, es: en };
 
 function syncLocaleToRust(locale: Locale): void {
   void invoke("set_locale", { locale }).catch(() => {
@@ -20,44 +21,30 @@ function syncLocaleToRust(locale: Locale): void {
 }
 
 function readStoredLocale(): Locale {
-  // The web target is English only for now.
-  if (IS_WEB) return "en";
-  try {
-    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (stored === "en" || stored === "it") return stored;
-  } catch {
-    /* private mode / unavailable */
-  }
+  const stored = savedLocale();
+  if (stored === "en" || stored === "it") return stored;
   const nav = navigator.language?.toLowerCase() ?? "";
   if (nav.startsWith("it")) return "it";
   return "en";
 }
 
 export function initI18n(): Locale {
-  currentLocale = readStoredLocale();
-  document.documentElement.lang = currentLocale === "it" ? "it" : "en";
-  syncLocaleToRust(currentLocale);
-  return currentLocale;
-}
-
-export function getLocale(): Locale {
-  return currentLocale;
+  if (IS_WEB) startWebLocale();
+  else useLocale(readStoredLocale());
+  syncLocaleToRust(getLocale());
+  return getLocale();
 }
 
 export function setLocale(locale: Locale): void {
-  if (locale === currentLocale) return;
-  currentLocale = locale;
-  try {
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-  } catch {
-    /* ignore */
-  }
-  document.documentElement.lang = locale === "it" ? "it" : "en";
+  if (locale === getLocale()) return;
+  useLocale(locale);
+  saveLocale(locale);
+  if (IS_WEB) keepLocaleInAddress(locale);
   syncLocaleToRust(locale);
   window.dispatchEvent(new CustomEvent(LOCALE_CHANGE_EVENT, { detail: locale }));
 }
 
-type Path = keyof Messages | `${keyof Messages}.${string}`;
+export type Path = keyof Messages | `${keyof Messages}.${string}`;
 
 function resolve(path: string, messages: Messages): string | undefined {
   const parts = path.split(".");
@@ -72,11 +59,10 @@ function resolve(path: string, messages: Messages): string | undefined {
 /** Translate a dotted key. Optional `{name}` placeholders in the string. */
 export function t(path: Path, params?: Record<string, string>): string {
   const raw =
-    resolve(path, catalogs[currentLocale]) ??
+    resolve(path, catalogs[getLocale()]) ??
     resolve(path, catalogs.en) ??
     path;
-  if (!params) return raw;
-  return raw.replace(/\{(\w+)\}/g, (_, key: string) => params[key] ?? `{${key}}`);
+  return remember(params ? fill(raw, params) : raw, () => t(path, params));
 }
 
 export function settingsSection(onChange?: () => void): HTMLElement {

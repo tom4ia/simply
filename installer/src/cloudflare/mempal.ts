@@ -3,6 +3,8 @@
  * own Worker, which allows any origin (src/lib/http.ts), and never through the
  * bridge. A port of the probes in src-tauri/src/cf/api.rs.
  */
+import { w } from "../i18n/web-text";
+
 type Fetch = typeof fetch;
 
 const bearer = (password: string) => ({ Authorization: `Bearer ${password}` });
@@ -81,12 +83,12 @@ export async function probeExisting(fetchImpl: Fetch, url: string, password: str
 export function resettableAddress(input: string): string {
   const url = normalizeAddress(input);
   if (/^https:\/\/mempal\.[a-z0-9-]+\.workers\.dev$/.test(url)) return url;
-  throw "This page can only reset a simply memory whose address looks like mempal.your-name.workers.dev. For any other address, open your simply memory's Worker in the Cloudflare dashboard, go to Settings, then Variables and Secrets, edit AUTH_TOKEN, type your new password as its value, and choose Deploy. Then come back and connect with it.";
+  throw w("error.notResettable");
 }
 
 /** Whatever was pasted, as `https://host`. Throws the message to show. */
 export function normalizeAddress(input: string): string {
-  const bad = "That doesn't look like a complete web address. Paste the full address from your other computer or team invitation.";
+  const bad = w("error.badAddress");
   const text = input.trim();
   if (!text) throw bad;
   let url: URL;
@@ -96,7 +98,7 @@ export function normalizeAddress(input: string): string {
     throw bad;
   }
   if (url.protocol === "http:") {
-    throw "That address starts with http, not https. Your password would travel unencrypted. Check the address: it should begin with https://.";
+    throw w("error.http");
   }
   if (url.protocol !== "https:" || url.username || url.password || !url.hostname) throw bad;
   return url.origin;

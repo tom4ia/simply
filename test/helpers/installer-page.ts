@@ -49,7 +49,7 @@ export interface Installer {
 
 export async function startInstaller(): Promise<Installer> {
   const built = await build({
-    entryPoints: { app: join(INSTALLER, "src/web/entry.ts") },
+    entryPoints: { app: join(INSTALLER, "src/web/entry.ts"), callback: join(INSTALLER, "src/web/callback.ts") },
     bundle: true, write: false, format: "esm", splitting: true, outdir: "/",
     target: "es2021", external: ["/fonts/*"], define: { "import.meta.env": "{}" },
     plugins: [{
@@ -63,6 +63,9 @@ export async function startInstaller(): Promise<Installer> {
     readFileSync(join(INSTALLER, "web/index.html"), "utf8")
       .replace("../src/web/entry.ts", "/app.js")
       .replace("</head>", '<link rel="stylesheet" href="/app.css"></head>'),
+  ));
+  files.set("/oauth/callback", Buffer.from(
+    readFileSync(join(INSTALLER, "web/oauth/callback.html"), "utf8").replace("../../src/web/callback.ts", "/callback.js"),
   ));
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://localhost");

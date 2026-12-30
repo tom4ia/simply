@@ -4,6 +4,7 @@
  */
 import type { Account } from "../platform/backend";
 import type { AssetFile } from "./bundle";
+import { w, type WebKey } from "../i18n/web-text";
 
 export type CfErrorKind = "unauthorized" | "api" | "network";
 
@@ -62,7 +63,7 @@ export class CfClient {
         if (typeof payload === "string") headers["Content-Type"] = "application/json";
         const response = await fetch(`${bridge}/api${path}`, { method, headers, body: payload });
         if (response.status === 401 || response.status === 403) {
-          throw new CfError("unauthorized", "Cloudflare refused the sign-in", unsure);
+          throw new CfError("unauthorized", w("cloudflare.refused"), unsure);
         }
         const envelope = (await response.json().catch(() => null)) as Envelope<T> | null;
         // Workers assets endpoints leave `success` out, so only `false` is a failure.
@@ -76,20 +77,20 @@ export class CfClient {
       } catch (error) {
         if (error instanceof CfError) throw error;
         unsure = true;
-        if (last) throw new CfError("network", "Could not reach Cloudflare", unsure);
+        if (last) throw new CfError("network", w("cloudflare.unreachable"), unsure);
       }
       await sleep(800 * attempt * attempt);
     }
   }
 
-  private async required<T>(what: string, result: Promise<T | null>): Promise<T> {
+  private async required<T>(what: WebKey, result: Promise<T | null>): Promise<T> {
     const value = await result;
-    if (value === null) throw new CfError("api", `Cloudflare returned no ${what}`);
+    if (value === null) throw new CfError("api", w("cloudflare.missing", { what: w(what) }));
     return value;
   }
 
   listAccounts(): Promise<Account[]> {
-    return this.required("account list", this.send<Account[]>("GET", "/accounts?per_page=50"));
+    return this.required("cloudflare.accountList", this.send<Account[]>("GET", "/accounts?per_page=50"));
   }
 
   async accountSubdomain(): Promise<string | null> {
@@ -105,7 +106,7 @@ export class CfClient {
 
   async registerSubdomain(subdomain: string): Promise<string> {
     const result = await this.required(
-      "web address",
+      "cloudflare.webAddress",
       this.send<{ subdomain?: string }>("PUT", this.account("/workers/subdomain"), () => JSON.stringify({ subdomain })),
     );
     return result.subdomain ?? subdomain;
@@ -132,7 +133,7 @@ export class CfClient {
 
   async createD1(name: string): Promise<string> {
     const body = () => JSON.stringify({ name });
-    return (await this.required("database", this.send<{ uuid: string }>("POST", this.account("/d1/database"), body))).uuid;
+    return (await this.required("cloudflare.database", this.send<{ uuid: string }>("POST", this.account("/d1/database"), body))).uuid;
   }
 
   async findKv(title: string): Promise<string | null> {
@@ -152,7 +153,7 @@ export class CfClient {
   async createKv(title: string): Promise<string> {
     const body = () => JSON.stringify({ title });
     return (
-      await this.required("key-value store", this.send<{ id: string }>("POST", this.account("/storage/kv/namespaces"), body))
+      await this.required("cloudflare.keyValueStore", this.send<{ id: string }>("POST", this.account("/storage/kv/namespaces"), body))
     ).id;
   }
 
@@ -179,7 +180,7 @@ export class CfClient {
 
   async metadataIndexes(name: string): Promise<string[]> {
     const list = await this.required(
-      "search index settings",
+      "cloudflare.searchSettings",
       this.send<{ metadataIndexes?: { propertyName: string }[] }>(
         "GET",
         this.account(`/vectorize/v2/indexes/${name}/metadata_index/list`),
@@ -198,14 +199,14 @@ export class CfClient {
   async uploadAssets(script: string, files: AssetFile[]): Promise<string> {
     const manifest = Object.fromEntries(files.map((f) => [f.path, { hash: f.hash, size: f.size }]));
     const session = await this.required(
-      "upload session",
+      "cloudflare.uploadSession",
       this.send<{ jwt?: string; buckets?: string[][] | null }>(
         "POST",
         this.account(`/workers/scripts/${script}/assets-upload-session`),
         () => JSON.stringify({ manifest }),
       ),
     );
-    if (!session.jwt) throw new CfError("api", "Cloudflare returned no upload token");
+    if (!session.jwt) throw new CfError("api", w("cloudflare.missing", { what: w("cloudflare.uploadToken") }));
     if (!session.buckets?.length) return session.jwt;
 
     let completion: string | undefined;
@@ -227,7 +228,7 @@ export class CfClient {
       );
       completion = done?.jwt ?? completion;
     }
-    if (!completion) throw new CfError("api", "Cloudflare did not finish the upload");
+    if (!completion) throw new CfError("api", w("cloudflare.uploadUnfinished"));
     return completion;
   }
 

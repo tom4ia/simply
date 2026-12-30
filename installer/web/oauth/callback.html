@@ -8,10 +8,11 @@
     <meta name="referrer" content="no-referrer">
     <title>simply</title>
     <link rel="icon" href="/favicon.svg">
-    <style>@font-face{font-family:Geist;src:url("/fonts/geist-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F8F8F6;color:#0A0A0A;font:450 16px/1.5 Geist,system-ui,sans-serif}p{max-width:22rem;padding:2rem;text-align:center}</style>
+    <style>@font-face{font-family:Geist;src:url("/fonts/geist-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F8F8F6;color:#0A0A0A;font:450 16px/1.5 Geist,system-ui,sans-serif}p{max-width:22rem;padding:2rem;text-align:center}span{animation:late 0s 1s both}@keyframes late{from{visibility:hidden}}</style>
+    <!-- The script replaces this line at once, in the right language. It shows only if that takes a second. -->
   </head>
   <body>
-    <p id="message" role="status">Finishing sign-in...</p>
+    <p id="message" role="status"><span>Finishing sign-in...</span></p>
     <script type="module" src="../../src/web/callback.ts"></script>
   </body>
 </html>

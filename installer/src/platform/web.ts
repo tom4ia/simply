@@ -5,6 +5,7 @@ import type { Platform } from "./types";
 import type { CloudflareBackend, ProvisionStep, ResetStep } from "./backend";
 import { checkPassword, generatePassword, MIN_PASSWORD_LENGTH } from "./password";
 import { announce, previewBackend } from "./preview";
+import { w } from "../i18n/web-text";
 import { createBackend } from "../cloudflare/backend";
 import { loadBundle } from "../cloudflare/bundle";
 import { cancelSignIn, signInWindow } from "../cloudflare/popup";
@@ -75,7 +76,7 @@ const commands: Record<string, Handler> = {
   submit_password: (a) => {
     const trimmed = String(a.password).trim();
     if (trimmed.length < MIN_PASSWORD_LENGTH) {
-      throw `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+      throw w("error.shortPassword", { count: String(MIN_PASSWORD_LENGTH) });
     }
     password = trimmed;
   },
@@ -94,7 +95,7 @@ const commands: Record<string, Handler> = {
   connect_existing: (a) => backend.connectExisting(String(a.address), String(a.password)),
   get_connection_details: () => {
     const connection = backend.connection();
-    if (!connection) throw "No simply memory is connected.";
+    if (!connection) throw w("error.notConnected");
     return connection;
   },
   validate_brain_address: (a) => backend.resettableAddress(String(a.address)),
@@ -120,7 +121,7 @@ const commands: Record<string, Handler> = {
   open_dashboard: () => {
     const url = backend.dashboardUrl();
     if (url) openExternal(url);
-    else announce("Preview: there is no dashboard to open, because nothing was installed.");
+    else announce("preview.noDashboard");
   },
 };
 

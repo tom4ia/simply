@@ -8,10 +8,11 @@
 import type { Account, CloudflareBackend, InstallDetails } from "../platform/backend";
 import { MIN_PASSWORD_LENGTH } from "../platform/password";
 import type { RotateError, RotateStage } from "../rotation-state";
+import { w } from "../i18n/web-text";
 import type { WorkerBundle } from "./bundle";
 import { CfClient, CfError, type Sleep } from "./client";
 import { normalizeAddress, probeExisting, resettableAddress, turnOnTeamMode } from "./mempal";
-import { confirmPassword, discover, preflight, provision, type Created, type ResourceKind } from "./provision";
+import { confirmPassword, discover, preflight, provision, type Created } from "./provision";
 
 export interface BackendOptions {
   bridge: string;
@@ -27,19 +28,7 @@ export interface LiveBackend extends CloudflareBackend {
   abandon(send: (url: string, body: string) => void): void;
 }
 
-const EXPIRED = "Your Cloudflare sign-in expired. Please sign in again.";
-const SIGN_IN_FIRST = "Please sign in to Cloudflare first.";
-
-const NOT_IN_ACCOUNT =
-  "We didn't find this simply memory in the Cloudflare account you signed in to. Sign in to the account that hosts it. If someone invited you to their team, ask them for a new sign-in token instead.";
-
 const resetError = (stage: RotateStage, detail: string): RotateError => ({ stage, detail });
-
-const RESOURCE_LABEL: Record<ResourceKind, string> = {
-  memoryStorage: "memory storage",
-  smartSearch: "a smart search index",
-  webApp: "a web app",
-};
 
 export function createBackend(options: BackendOptions): LiveBackend {
   const { bridge, sleep } = options;
@@ -85,7 +74,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
         if (error instanceof Error) problem = error;
       }
     }
-    throw problem ?? NOT_IN_ACCOUNT;
+    throw problem ?? w("error.notInAccount");
   };
 
   return {
@@ -93,7 +82,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       // First, before any await: the browser only allows the window during the click.
       const signedIn = options.authorize();
       const [{ code, verifier }] = await Promise.all([signedIn, signOut()]);
-      const failed = "You signed in, but we couldn't read your Cloudflare accounts. Try signing in again.";
+      const failed = w("error.accountsUnread");
       try {
         const answer = await request(`${bridge}/oauth/token`, {
           method: "POST",
@@ -109,15 +98,15 @@ export function createBackend(options: BackendOptions): LiveBackend {
       }
       if (accounts.length === 0) {
         await signOut();
-        throw "This Cloudflare sign-in does not have an account where a simply memory can be created. Create or choose a Cloudflare account, then sign in again.";
+        throw w("error.noAccount");
       }
       return accounts;
     },
 
     async provision({ accountId, teamMode, password }, onStep) {
       const account = accounts.find((a) => a.id === accountId);
-      if (!token || !account) throw SIGN_IN_FIRST;
-      if (!password) throw "Choose a password first.";
+      if (!token || !account) throw w("error.signInFirst");
+      if (!password) throw w("error.choosePassword");
       try {
         const mine = created.get(accountId) ?? {};
         created.set(accountId, mine);
@@ -129,7 +118,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
           throw {
             kind: "existingBrainFound",
             errorKey: "GuardExistingBrain",
-            message: "We found your existing simply memory. Connect to it with its password or a team sign-in token.",
+            message: w("error.existing"),
             url: found.url,
           };
         }
@@ -137,7 +126,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
           throw {
             kind: "resourceNameConflict",
             errorKey: "GuardNameConflict",
-            message: `This Cloudflare account already contains ${RESOURCE_LABEL[found.resourceKind]} with the name this installer needs. Nothing was changed. Choose another account or go back.`,
+            message: w("error.conflict", { resource: w(`resource.${found.resourceKind}`) }),
             resourceKind: found.resourceKind,
           };
         }
@@ -156,14 +145,19 @@ export function createBackend(options: BackendOptions): LiveBackend {
         // Nothing left to do with the password, so it is not kept.
         return use(url, "", teamMode);
       } catch (error) {
-        if (error instanceof CfError && error.kind === "unauthorized") throw EXPIRED;
+        if (error instanceof CfError && error.kind === "unauthorized") throw w("error.expired");
         if (error instanceof Error) {
+          const { message } = error;
           const detail =
-            error instanceof CfError && error.kind === "api" ? `Cloudflare said: "${error.message}"` : `${error.message.replace(/\.$/, "")}.`;
+            error instanceof CfError && error.kind === "api"
+              ? w("cloudflare.said", { message })
+              : message.endsWith(".") ? message : w("error.sentence", { message });
           throw {
             kind: "provisioningFailed",
             errorKey: "ErrorProvisioningDetail",
-            message: `Setup stopped while creating your simply memory. ${detail} Sign in again to continue where it stopped.`,
+            message: w("error.stopped", {
+              detail: error instanceof TypeError ? w("error.browser", { message: detail }) : detail,
+            }),
           };
         }
         throw error;
@@ -173,14 +167,14 @@ export function createBackend(options: BackendOptions): LiveBackend {
     },
 
     async discover(accountId) {
-      if (!token || !accounts.some((a) => a.id === accountId)) throw SIGN_IN_FIRST;
+      if (!token || !accounts.some((a) => a.id === accountId)) throw w("error.signInFirst");
       try {
         const { manifest } = await options.loadBundle();
         return await discover(client(accountId), manifest);
       } catch (error) {
-        if (error instanceof CfError && error.kind === "unauthorized") throw EXPIRED;
+        if (error instanceof CfError && error.kind === "unauthorized") throw w("error.expired");
         if (error instanceof Error) {
-          throw "We couldn't search this Cloudflare account right now. Paste your simply address instead.";
+          throw w("error.searchFailed");
         }
         throw error;
       } finally {
@@ -194,7 +188,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       if (!password) {
         throw {
           errorKey: "ErrorEmptyPassword",
-          message: "Enter the simply password or the team sign-in token from your invitation.",
+          message: w("error.emptyPassword"),
         };
       }
       switch (await probeExisting(request, url, password)) {
@@ -203,13 +197,12 @@ export function createBackend(options: BackendOptions): LiveBackend {
         case "wrongPassword":
           throw {
             errorKey: "ErrorWrongPassword",
-            message:
-              "That password or team sign-in token does not work for this simply memory. Check the invitation or password and try again.",
+            message: w("error.wrongPassword"),
           };
         case "notAMempal":
-          throw "We couldn't find a simply memory at that address. Check the link in your invitation, or the address of your dashboard, then try again.";
+          throw w("error.notASimply");
         case "unreachable":
-          throw "We couldn't reach that address. Check it and your internet connection, then try again.";
+          throw w("error.unreachable");
       }
     },
 
@@ -218,9 +211,9 @@ export function createBackend(options: BackendOptions): LiveBackend {
     async resetPassword(address, typed, onStep) {
       const password = typed.trim();
       if (password.length < MIN_PASSWORD_LENGTH) {
-        throw resetError("notSent", `Use at least ${MIN_PASSWORD_LENGTH} characters.`);
+        throw resetError("notSent", w("error.shortPassword", { count: String(MIN_PASSWORD_LENGTH) }));
       }
-      if (!token) throw resetError("notSent", SIGN_IN_FIRST);
+      if (!token) throw resetError("notSent", w("error.signInFirst"));
       let url: string;
       let sent = false;
       onStep({ step: "secret", status: "running" });
@@ -233,20 +226,20 @@ export function createBackend(options: BackendOptions): LiveBackend {
       } catch (error) {
         onStep({ step: "secret", status: "error" });
         if (!(error instanceof Error)) throw resetError("notSent", String(error));
-        if (!(error instanceof CfError)) throw resetError("notSent", "We couldn't load what this needs. Check your connection.");
+        if (!(error instanceof CfError)) throw resetError("notSent", w("error.loadFailed"));
         const detail =
           error.kind === "unauthorized"
-            ? "Cloudflare did not allow the change. Sign in again with the account that hosts this simply memory."
+            ? w("error.notAllowed")
             : error.kind === "network"
-              ? "We couldn't reach Cloudflare. Check your connection."
-              : `Cloudflare said: "${error.message}"`;
+              ? w("error.cloudflareUnreachable")
+              : w("cloudflare.said", { message: error.message });
         throw resetError(sent && error.unsure ? "unconfirmed" : "notSent", detail);
       } finally {
         await signOut();
       }
       onStep({ step: "secret", status: "done" });
       if (!(await confirmPassword({ url, password, fetch: request, sleep }, onStep))) {
-        throw resetError("unconfirmed", "Your simply memory has not accepted the new password yet.");
+        throw resetError("unconfirmed", w("error.notAccepted"));
       }
       use(url, password, false);
     },
@@ -257,7 +250,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       // "Just me" is already how a Mempal without a team behaves.
       if (!teamMode) return;
       if (!current || !(await turnOnTeamMode(request, current.url, current.password))) {
-        throw "We couldn't turn on team mode. Check your connection, then try again.";
+        throw w("error.teamMode");
       }
     },
 

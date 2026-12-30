@@ -7,9 +7,10 @@
  * account: `one-account`, `sign-in-error`, `failed`, `conflict`, `existing`,
  * `reset-failed`, `reset-unsure`. The last two start like `existing`.
  */
+import { LOCALE_CHANGE_EVENT } from "../i18n/locale";
+import { w, type WebKey } from "../i18n/web-text";
 import type { CloudflareBackend, InstallDetails, ProvisionStep } from "./backend";
 
-const NOTICE = "Preview: nothing is installed";
 // example.com is reserved, so a sample link can never reach somebody's Worker.
 const SAMPLE_URL = "https://mempal.example.com";
 
@@ -24,35 +25,39 @@ const sampleDetails = (teamMode: boolean): InstallDetails => ({
 
 let bar: HTMLElement | undefined;
 let resetTimer: number | undefined;
+let says: WebKey = "preview.bar";
+
+function say(key: WebKey): void {
+  says = key;
+  if (bar) bar.textContent = w(key);
+}
 
 /** The bar that is on every screen for as long as this stub is in use. */
 export function mountPreviewBar(): void {
   bar = document.createElement("div");
   bar.className = "preview-bar";
   bar.setAttribute("role", "status");
-  bar.textContent = NOTICE;
+  say("preview.bar");
   document.body.prepend(bar);
+  window.addEventListener(LOCALE_CHANGE_EVENT, () => say(says));
 }
 
 /** Says something in the bar for a moment, then puts the notice back. */
-export function announce(message: string): void {
-  if (!bar) return;
+export function announce(message: WebKey): void {
   window.clearTimeout(resetTimer);
-  bar.textContent = message;
-  resetTimer = window.setTimeout(() => {
-    if (bar) bar.textContent = NOTICE;
-  }, 5000);
+  say(message);
+  resetTimer = window.setTimeout(() => say("preview.bar"), 5000);
 }
 
 export const previewBackend: CloudflareBackend = {
   async signIn() {
     await wait(1800);
     if (scenario === "sign-in-error") {
-      throw "Cloudflare sign-in was not completed. Try again.";
+      throw w("error.denied");
     }
     const accounts = [
-      { id: "sample-1", name: "Sample account 1" },
-      { id: "sample-2", name: "Sample account 2" },
+      { id: "sample-1", name: w("preview.account", { n: "1" }) },
+      { id: "sample-2", name: w("preview.account", { n: "2" }) },
     ];
     return scenario === "one-account" ? accounts.slice(0, 1) : accounts;
   },
@@ -62,8 +67,7 @@ export const previewBackend: CloudflareBackend = {
       throw {
         kind: "existingBrainFound",
         errorKey: "GuardExistingBrain",
-        message:
-          "We found your existing simply memory. Connect to it with its password or a team sign-in token.",
+        message: w("error.existing"),
         url: SAMPLE_URL,
       };
     }
@@ -71,8 +75,7 @@ export const previewBackend: CloudflareBackend = {
       throw {
         kind: "resourceNameConflict",
         errorKey: "GuardNameConflict",
-        message:
-          "This Cloudflare account already contains a web app with the name this installer needs. Nothing was changed. Choose another account or go back.",
+        message: w("error.conflict", { resource: w("resource.webApp") }),
         resourceKind: "webApp",
       };
     }
@@ -85,7 +88,7 @@ export const previewBackend: CloudflareBackend = {
         throw {
           kind: "provisioningFailed",
           errorKey: "ErrorProvisioningDetail",
-          message: "Setup stopped while creating your simply memory. Try again.",
+          message: w("preview.stopped"),
         };
       }
       onStep({ step, status: "done" });
@@ -108,7 +111,7 @@ export const previewBackend: CloudflareBackend = {
 
   // Nothing typed is refused, as in the real one, so the search screens show too.
   resettableAddress(address) {
-    if (!address.trim()) throw "Enter your simply memory's address.";
+    if (!address.trim()) throw w("preview.enterAddress");
     return SAMPLE_URL;
   },
 
@@ -117,14 +120,14 @@ export const previewBackend: CloudflareBackend = {
     await wait(1200);
     if (scenario === "reset-failed") {
       onStep({ step: "secret", status: "error" });
-      throw { stage: "notSent", detail: "Cloudflare did not allow the change." };
+      throw { stage: "notSent", detail: w("preview.notAllowed") };
     }
     onStep({ step: "secret", status: "done" });
     onStep({ step: "confirm", status: "running" });
     await wait(1800);
     if (scenario === "reset-unsure") {
       onStep({ step: "confirm", status: "error" });
-      throw { stage: "unconfirmed", detail: "Your simply memory has not accepted the new password yet." };
+      throw { stage: "unconfirmed", detail: w("error.notAccepted") };
     }
     onStep({ step: "confirm", status: "done" });
   },
