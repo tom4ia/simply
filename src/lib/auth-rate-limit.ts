@@ -1,5 +1,5 @@
 import type { Env } from "../env";
-import { authorizeErrorHtml } from "../oauth/pages";
+import { authorizeErrorHtml, pageLocale, pageText } from "../oauth/pages";
 import { json } from "./http";
 
 /**
@@ -59,7 +59,7 @@ async function overLimit(env: Env, key: string): Promise<boolean> {
 export function tooManyRequests(request: Request, message: string, retryAfterSeconds: number): Response {
   const isPage = new URL(request.url).pathname === "/oauth/authorize";
   const res = isPage
-    ? new Response(authorizeErrorHtml(message, "rate_limited"), {
+    ? new Response(authorizeErrorHtml(message, "rate_limited", pageLocale(request)), {
         status: 429, headers: { "Content-Type": "text/html; charset=utf-8" },
       })
     : json({ ok: false, error: "rate_limited", message, error_description: message }, 429);
@@ -78,7 +78,8 @@ export function blockedResponse(request: Request): Response | null {
     blockedUntil.delete(address!);
     return null;
   }
-  return tooManyRequests(request, "Too many failed sign-ins. Wait a minute and try again.", Math.ceil(left / 1000));
+  const onPage = new URL(request.url).pathname === "/oauth/authorize";
+  return tooManyRequests(request, pageText(onPage ? pageLocale(request) : "en").tooMany, Math.ceil(left / 1000));
 }
 
 /** Count a response that refused a credential. Every other response is ignored. */
