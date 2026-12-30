@@ -5,7 +5,7 @@
  */
 import bridge from "../../bridge/src/index";
 import type { WorkerBundle } from "../../installer/src/cloudflare/bundle";
-import { createBackend } from "../../installer/src/cloudflare/backend";
+import { createBackend, type BackendOptions } from "../../installer/src/cloudflare/backend";
 
 export const SITE = "https://install.example";
 export const BRIDGE = "https://bridge.example";
@@ -223,13 +223,14 @@ export class FakeCloudflare {
     return this.throughBridge(request);
   }) as unknown as typeof fetch;
 
-  backend(options: { authorize?: () => Promise<{ code: string; verifier: string }> } = {}) {
+  backend(options: Partial<Pick<BackendOptions, "authorize" | "storage">> = {}) {
     return createBackend({
       bridge: BRIDGE,
       authorize: options.authorize ?? (async () => ({ code: "good-code", verifier: "v".repeat(43) })),
       loadBundle: async () => BUNDLE,
       fetch: this.pageFetch,
       sleep: async () => undefined,
+      storage: options.storage,
     });
   }
 }

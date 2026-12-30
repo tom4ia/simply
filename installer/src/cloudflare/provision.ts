@@ -23,8 +23,9 @@ export type Preflight =
   | { kind: "conflict"; resourceKind: ResourceKind };
 
 /**
- * What this page created in one account, so a retry recognises its own work.
- * Anything else with one of our names is somebody's, and is never reused.
+ * What an unfinished install created in one account, so a retry recognises its
+ * own work, also after a refresh. Forgotten once the Mempal can be opened: from
+ * then on it is somebody's. Anything else with one of our names is never reused.
  */
 export interface Created {
   d1?: string;
@@ -62,6 +63,10 @@ export async function preflight(client: CfClient, manifest: WorkerManifest, crea
       if (error instanceof CfError && error.kind === "api") return [];
       throw error;
     });
+    // Ours, but setup stopped before it could be opened: nobody has used it.
+    if (created.d1 && d1 === created.d1 && bindings.some((b) => b.type === "d1" && (b.database_id ?? b.id) === d1)) {
+      return { kind: "clear" };
+    }
     if (looksLikeMempal(bindings, manifest.vectorizeName) && subdomain && isSafeLabel(subdomain)) {
       return { kind: "existing", url: workersDevUrl(manifest.scriptName, subdomain) };
     }
@@ -167,6 +172,8 @@ export interface ProvisionInput {
   password: string;
   teamMode: boolean;
   created: Created;
+  /** Called after every change to `created`. */
+  save: () => void;
   onStep: (step: ProvisionStep) => void;
   fetch: typeof fetch;
   sleep: Sleep;
@@ -174,7 +181,7 @@ export interface ProvisionInput {
 
 /** Returns the new Mempal's address once it has answered and saved something. */
 export async function provision(input: ProvisionInput): Promise<string> {
-  const { client, bundle, password, created, sleep } = input;
+  const { client, bundle, password, created, save, sleep } = input;
   const { manifest } = bundle;
   const script = manifest.scriptName;
 
@@ -207,12 +214,18 @@ export async function provision(input: ProvisionInput): Promise<string> {
     d1: await findOrCreate(
       () => client.findD1(manifest.d1Name),
       () => client.createD1(manifest.d1Name),
-      (id) => (created.d1 = id),
+      (id) => {
+        created.d1 = id;
+        save();
+      },
     ),
     kv: await findOrCreate(
       () => client.findKv(KV_TITLE),
       () => client.createKv(KV_TITLE),
-      (id) => (created.kv = id),
+      (id) => {
+        created.kv = id;
+        save();
+      },
     ),
   }));
 
@@ -225,7 +238,10 @@ export async function provision(input: ProvisionInput): Promise<string> {
         await client.createVectorize(name, manifest.vectorizeDimensions, manifest.vectorizeMetric);
         return name;
       },
-      () => (isNew = created.vectorize = true),
+      () => {
+        isNew = created.vectorize = true;
+        save();
+      },
     );
     // Search can only filter by workspace on vectors written after this exists.
     if ((await client.metadataIndexes(name)).includes(WORKSPACE_PROPERTY)) return;
@@ -238,6 +254,11 @@ export async function provision(input: ProvisionInput): Promise<string> {
     await client.deployWorker(script, workerMetadata(manifest, ids, password, jwt), bundle.code);
     await client.setCron(script, manifest.cron);
     await client.enableScriptSubdomain(script);
+    // It can be opened from here on, so a retry must never replace it.
+    delete created.d1;
+    delete created.kv;
+    delete created.vectorize;
+    save();
     await settle(() => checkHealth(input.fetch, url, password), w("error.notAnswering"));
     await settle(() => checkCapture(input.fetch, url, password), w("error.couldNotSave"));
     if (input.teamMode) {
