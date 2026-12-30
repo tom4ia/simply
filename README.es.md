@@ -40,8 +40,6 @@ Las capturas muestran el panel en inglés. También está en español.
 
 Pregunta con tus palabras. simply combina el significado con la búsqueda por palabras clave, así que un agente puede encontrar "publicar primero la página de inicio" cuando preguntas por el plan de lanzamiento. También puedes preguntar desde el panel.
 
-<img src="assets/readme/recall-light.png" alt="Una pregunta en el panel sobre lo que se decidió para el lanzamiento, con datos de ejemplo" width="900">
-
 ### Mantiene cada proyecto aparte
 
 Guarda los recuerdos en un proyecto y un agente podrá buscar solo en ese. Decisiones, preferencias, tareas y notas viven en el mismo lugar, cada una con la aplicación que la guardó.

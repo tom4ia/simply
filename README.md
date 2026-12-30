@@ -38,8 +38,6 @@ The server, the database and the search index run in a Cloudflare account that b
 
 Ask in your own words. simply combines meaning with keyword search, so an agent can find "ship the landing page first" when you ask about the launch plan. You can ask from the dashboard too.
 
-<img src="assets/readme/recall-light.png" alt="Asking the dashboard what was decided about the launch, with example data" width="900">
-
 ### Keeps every project apart
 
 File memories under a project, and an agent can search only that one. Decisions, preferences, tasks and notes all live in the same place, each with the app that saved it.
