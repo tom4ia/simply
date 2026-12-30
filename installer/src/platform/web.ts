@@ -20,12 +20,19 @@ export const IS_WEB = true as boolean;
 export const IS_PREVIEW = !(clientId && scopes && bridge) as boolean;
 
 function liveBackend(): CloudflareBackend {
+  let storage: Storage | undefined;
+  try {
+    storage = window.localStorage;
+  } catch {
+    // Blocked by the browser's settings.
+  }
   const live = createBackend({
     bridge,
     authorize: () => signInWindow({ clientId, scopes, redirectUri: `${window.location.origin}/oauth/callback` }),
     loadBundle: () => loadBundle(window.fetch.bind(window)),
     fetch: window.fetch.bind(window),
     sleep: (ms) => new Promise((done) => window.setTimeout(done, ms)),
+    storage,
   });
   // Leaving midway gives the Cloudflare access back too.
   window.addEventListener("pagehide", () => live.abandon((url, body) => navigator.sendBeacon(url, body)));

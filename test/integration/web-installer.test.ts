@@ -169,6 +169,65 @@ describe("when an install stops halfway", () => {
     });
   }
 
+  // A refresh loses everything but the browser's storage.
+  const browserStorage = () => {
+    const items = new Map<string, string>();
+    return {
+      items,
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+      removeItem: (key: string) => void items.delete(key),
+    };
+  };
+  const LATER: typeof POINTS = [
+    ...POINTS,
+    ["the schedule", "PUT", "/schedules"],
+    ["the web address", "POST", "/workers/scripts/mempal/subdomain"],
+  ];
+
+  for (const [what, method, end] of LATER) {
+    it(`continues after a failure at ${what} and a refresh`, async () => {
+      const storage = browserStorage();
+      const before = cf.backend({ storage });
+      await before.signIn();
+      cf.intercept = (m, p) =>
+        m === method && p.endsWith(end)
+          ? Response.json({ success: false, errors: [{ code: 1, message: "Not now" }] }, { status: 400 })
+          : undefined;
+      await expect(install(before)).rejects.toMatchObject({ kind: "provisioningFailed" });
+      expect([...storage.items.values()].join()).not.toMatch(/token|password/i);
+
+      cf.intercept = () => undefined;
+      const after = cf.backend({ storage });
+      await after.signIn();
+      await install(after);
+      expect(counts()).toEqual(ONE_OF_EACH);
+      expect(cf.live).toBe(true);
+      expect(storage.items.size).toBe(0);
+    });
+  }
+
+  it("never replaces a simply memory that could already be opened", async () => {
+    const storage = browserStorage();
+    const before = cf.backend({ storage });
+    await before.signIn();
+    cf.settling = 1000;
+    await expect(install(before)).rejects.toMatchObject({ kind: "provisioningFailed" });
+    cf.settling = 0;
+    const after = cf.backend({ storage });
+    await after.signIn();
+    await expect(install(after)).rejects.toMatchObject({ kind: "existingBrainFound" });
+  });
+
+  it("does not take a different database for its own", async () => {
+    const storage = browserStorage();
+    storage.setItem(`simply-unfinished-setup:${ACCOUNT}`, JSON.stringify({ d1: "ours" }));
+    cf.d1.push({ uuid: "theirs", name: "mempal-db" });
+    const backend = cf.backend({ storage });
+    await backend.signIn();
+    await expect(install(backend)).rejects.toMatchObject({ resourceKind: "memoryStorage" });
+  });
+
   it("recognises its own database when only the answer was lost", async () => {
     const backend = cf.backend();
     await backend.signIn();

@@ -1,6 +1,7 @@
 /**
- * The real `CloudflareBackend`. Everything it holds (the access token, what it
- * created, the password of the Mempal in use) lives in this page's memory.
+ * The real `CloudflareBackend`. The access token and the password of the Mempal
+ * in use live in this page's memory only. The ids of what an unfinished install
+ * created also go to `storage`, so a refresh does not strand it.
  *
  * The access is given back as soon as an install, a search or a reset ends, whichever
  * way it ends, so trying again starts with a new sign-in.
@@ -21,6 +22,28 @@ export interface BackendOptions {
   loadBundle: () => Promise<WorkerBundle>;
   fetch: typeof fetch;
   sleep: Sleep;
+  /** The browser's own storage, when it allows any. */
+  storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+}
+
+export const UNFINISHED_KEY = "simply-unfinished-setup:";
+
+function readUnfinished(storage: BackendOptions["storage"], accountId: string): Created {
+  try {
+    const saved: unknown = JSON.parse(storage?.getItem(UNFINISHED_KEY + accountId) ?? "null");
+    return typeof saved === "object" && saved !== null ? (saved as Created) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUnfinished(storage: BackendOptions["storage"], accountId: string, made: Created): void {
+  try {
+    if (Object.keys(made).length > 0) storage?.setItem(UNFINISHED_KEY + accountId, JSON.stringify(made));
+    else storage?.removeItem(UNFINISHED_KEY + accountId);
+  } catch {
+    // Storage is off or full: a retry still works until the page is refreshed.
+  }
 }
 
 export interface LiveBackend extends CloudflareBackend {
@@ -108,7 +131,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
       if (!token || !account) throw w("error.signInFirst");
       if (!password) throw w("error.choosePassword");
       try {
-        const mine = created.get(accountId) ?? {};
+        const mine = created.get(accountId) ?? readUnfinished(options.storage, accountId);
         created.set(accountId, mine);
         // Before anything is created, so a failed download leaves nothing behind.
         const bundle = await options.loadBundle();
@@ -137,6 +160,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
           password,
           teamMode,
           created: mine,
+          save: () => saveUnfinished(options.storage, accountId, mine),
           onStep,
           fetch: request,
           sleep,
