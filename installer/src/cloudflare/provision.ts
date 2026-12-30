@@ -6,6 +6,7 @@
 import type { ProvisionStep, ResetStep } from "../platform/backend";
 import type { WorkerBundle, WorkerManifest } from "./bundle";
 import { CfError, type Binding, type CfClient, type Sleep } from "./client";
+import { w } from "../i18n/web-text";
 import { checkCapture, checkHealth, probeExisting, turnOnTeamMode, type Answer } from "./mempal";
 
 /** Not the desktop app's "second-brain-oauth": that name is the original project's. */
@@ -76,7 +77,7 @@ export async function preflight(client: CfClient, manifest: WorkerManifest, crea
 export async function discover(client: CfClient, manifest: WorkerManifest): Promise<{ name: string; url: string }[]> {
   const subdomain = await client.accountSubdomain();
   if (!subdomain || !isSafeLabel(subdomain)) {
-    throw "We couldn't find a web address for this Cloudflare account. Paste your simply address instead.";
+    throw w("error.noWebAddress");
   }
   const name = manifest.scriptName;
   if (!(await client.listWorkers()).includes(name)) return [];
@@ -237,12 +238,12 @@ export async function provision(input: ProvisionInput): Promise<string> {
     await client.deployWorker(script, workerMetadata(manifest, ids, password, jwt), bundle.code);
     await client.setCron(script, manifest.cron);
     await client.enableScriptSubdomain(script);
-    await settle(() => checkHealth(input.fetch, url, password), "Your new simply memory is not answering yet.");
-    await settle(() => checkCapture(input.fetch, url, password), "Your new simply memory could not save a test memory.");
+    await settle(() => checkHealth(input.fetch, url, password), w("error.notAnswering"));
+    await settle(() => checkCapture(input.fetch, url, password), w("error.couldNotSave"));
     if (input.teamMode) {
       await settle(
         async () => ((await turnOnTeamMode(input.fetch, url, password)) ? "ok" : "waiting"),
-        "Your simply memory is installed, but team mode could not be turned on.",
+        w("error.teamModeOff"),
       );
     }
   });

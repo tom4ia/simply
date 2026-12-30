@@ -1,4 +1,4 @@
-export type Locale = "en" | "it";
+export type Locale = "en" | "it" | "es";
 
 /** One named level of a multi-value control (#246). */
 export type LevelCopy = {

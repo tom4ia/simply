@@ -16,7 +16,10 @@ import {
   toolRows,
 } from "./shared";
 import { PROBE_TIMEOUT_MS, fetchRoleProbe, roleFromProbe, type ConnectionRole } from "./connection-role";
-import { getLocale, initI18n, LOCALE_CHANGE_EVENT, t } from "./i18n";
+import { getLocale, inCurrentLanguage, initI18n, LOCALE_CHANGE_EVENT, t, type Path } from "./i18n";
+import { w } from "./i18n/web-text";
+import { webTextEs } from "./i18n/web-text-es";
+import type { Locale } from "./i18n/types";
 import {
   blockedCopy,
   localFailureCopy,
@@ -42,9 +45,9 @@ import {
   type StepId as RailStepId,
 } from "./steps";
 import { STAT_ICONS, STAT_KEYS, hasStats } from "./valuePanel";
-import { PREVIEW_DETAILS_NOTICE, WEB_RESET_MEMBER_NOTE, attribution, whereTheLinksAre } from "./web/rows";
+import { attribution, whereTheLinksAre } from "./web/rows";
+import { lockLanguage } from "./web/language";
 import { openDashboard, savedSession, webToolRows } from "./web/guide";
-import { WEB_TOOLS_INTRO } from "./web/apps";
 import "./style.css";
 
 interface Account {
@@ -258,6 +261,7 @@ function show(...nodes: (Node | string)[]) {
     ...(stats ? [valueStats()] : []),
   ]);
   app.replaceChildren(screen);
+  lockLanguage(false);
   // The rail comes before the heading in reading order, which is right for a
   // nav and wrong as a starting point: nobody wants to hear six step labels
   // before the question they were asked. Focus lands on the heading instead,
@@ -472,59 +476,73 @@ async function existingTeamScreen(
   // "owner" whatever /team/me said. `connectionRole` is already "owner" and no
   // second request is made - a solo install pays nothing for any of this.
 
-  const justMe = h("button", { class: "choice-card" }, [
-    h("div", { class: "choice-card-title" }, [t("audience.justMe")]),
-  ]);
-  justMe.addEventListener("click", async () => {
-    teamMode = false;
-    await invoke("set_team_mode", { teamMode: false }).catch(() => {});
-    void toolsScreen();
-  });
-  const aTeam = h("button", { class: "choice-card" }, [
-    h("div", { class: "choice-card-title" }, [t("audience.aTeam")]),
-  ]);
-  aTeam.addEventListener("click", async () => {
-    try {
-      await invoke("set_team_mode", { teamMode: true });
-    } catch (e) {
-      // On the web this changes the Mempal itself, so a failure is not cosmetic.
-      if (IS_WEB) return void existingTeamScreen(brainUrl, brainPassword, back, String(e));
-    }
-    teamMode = true;
-    void toolsScreen();
-  });
-  // Only forward buttons before this (#F4): quitting was the only way out.
-  const backBtn = h("button", { class: "btn-ghost btn-stack" }, [
-    t("common.back"),
-  ]);
-  backBtn.addEventListener("click", back);
-  const choiceCards = h("div", { class: "choice-cards" }, [justMe, aTeam]);
-  show(
-    brand(),
-    h("h1", {}, [t("audience.existingTitle")]),
-    h("p", { class: "lede" }, [t("audience.existingLede")]),
-    errorMsg ? notice(errorMsg) : "",
-    choiceCards,
-    backBtn,
-    h("p", { class: "footnote" }, [t("audience.existingFootnote")]),
-    h("p", { class: "footnote" }, [t("audience.ownerNote")]),
-  );
-  // Row F (plan §4.4): only this fallthrough branch reaches here - both
-  // earlier branches in this function return before rendering anything.
-  ridgeSay({
-    key: "mascot.existingTeam.repeatQuestion",
-    text: t("mascot.existingTeam.repeatQuestion"),
-    state: "talking",
-    anchor: () => choiceCards,
-    persist: "once",
-  });
+  // The question itself, apart from the requests above: a change of language
+  // draws it again and must not ask the simply memory again.
+  const draw = () => {
+    const justMe = h("button", { class: "choice-card" }, [
+      h("div", { class: "choice-card-title" }, [t("audience.justMe")]),
+    ]);
+    justMe.addEventListener("click", async () => {
+      teamMode = false;
+      await invoke("set_team_mode", { teamMode: false }).catch(() => {});
+      void toolsScreen();
+    });
+    const aTeam = h("button", { class: "choice-card" }, [
+      h("div", { class: "choice-card-title" }, [t("audience.aTeam")]),
+    ]);
+    aTeam.addEventListener("click", async () => {
+      lockLanguage(true);
+      try {
+        await invoke("set_team_mode", { teamMode: true });
+      } catch (e) {
+        // On the web this changes the Mempal itself, so a failure is not cosmetic.
+        if (IS_WEB) return void existingTeamScreen(brainUrl, brainPassword, back, String(e));
+      }
+      teamMode = true;
+      void toolsScreen();
+    });
+    // Only forward buttons before this (#F4): quitting was the only way out.
+    const backBtn = h("button", { class: "btn-ghost btn-stack" }, [
+      t("common.back"),
+    ]);
+    backBtn.addEventListener("click", back);
+    const choiceCards = h("div", { class: "choice-cards" }, [justMe, aTeam]);
+    show(
+      brand(),
+      h("h1", {}, [t("audience.existingTitle")]),
+      h("p", { class: "lede" }, [t("audience.existingLede")]),
+      errorMsg ? notice(errorMsg) : "",
+      choiceCards,
+      backBtn,
+      h("p", { class: "footnote" }, [t("audience.existingFootnote")]),
+      h("p", { class: "footnote" }, [t("audience.ownerNote")]),
+    );
+    // Row F (plan §4.4): only this fallthrough branch reaches here - both
+    // earlier branches in this function return before rendering anything.
+    ridgeSay({
+      key: "mascot.existingTeam.repeatQuestion",
+      text: t("mascot.existingTeam.repeatQuestion"),
+      state: "talking",
+      anchor: () => choiceCards,
+      persist: "once",
+    });
+  };
+  currentScreen = draw;
+  draw();
 }
 
 function notice(message: string, tone: "error" | "info" = "error"): HTMLElement {
   return h("div", { class: `notice ${tone}` }, [
     icon(tone === "error" ? "alert" : "lightbulb"),
-    h("span", {}, [message]),
+    h("span", {}, [inCurrentLanguage(message)]),
   ]);
+}
+
+/** The question is out: its answer draws the next screen, in the language it was asked in. */
+function checking(button: HTMLButtonElement) {
+  button.disabled = true;
+  button.textContent = t("common.checking");
+  lockLanguage(true);
 }
 
 /**
@@ -653,8 +671,8 @@ async function discoverScreen() {
       // of them would be slower and would list brains they didn't ask about.
       accountPickerScreen(
         () => void runDiscovery(),
-        t("connectExisting.accountPickerTitle"),
-        t("connectExisting.accountPickerLede"),
+        "connectExisting.accountPickerTitle",
+        "connectExisting.accountPickerLede",
         () => connectExistingScreen(),
       );
     }
@@ -747,13 +765,14 @@ function brainPickerScreen(found: DiscoveredBrain[]) {
  * anything is even sent to Cloudflare, so the member-recovery ghost action
  * would otherwise appear on a field the user simply hasn't filled in yet.
  */
-const WRONG_CREDENTIAL_ERROR_TEXT: Record<"en" | "it", string> = {
+const WRONG_CREDENTIAL_ERROR_TEXT: Record<Locale, string> = {
   en: "That password or team sign-in token does not work for this simply memory. Check the invitation or password and try again.",
   it: "Questa password o questo token di accesso del team non funziona per questo simply. Controlla l'invito o la password e riprova.",
+  es: webTextEs["error.wrongPassword"],
 };
 
 function isCredentialError(errorMsg: string | undefined): boolean {
-  return !!errorMsg && errorMsg === WRONG_CREDENTIAL_ERROR_TEXT[getLocale()];
+  return !!errorMsg && inCurrentLanguage(errorMsg) === WRONG_CREDENTIAL_ERROR_TEXT[getLocale()];
 }
 
 /**
@@ -848,8 +867,7 @@ function unlockBrainScreen(
     : "";
 
   connect.addEventListener("click", async () => {
-    connect.disabled = true;
-    connect.textContent = t("common.checking");
+    checking(connect);
     railBusy = true;
     refreshStepRail();
     try {
@@ -985,8 +1003,7 @@ function manualEntryScreen(
     : "";
 
   connect.addEventListener("click", async () => {
-    connect.disabled = true;
-    connect.textContent = t("common.checking");
+    checking(connect);
     railBusy = true;
     refreshStepRail();
     try {
@@ -1258,29 +1275,33 @@ function connectScreen(errorMsg?: string) {
   back.addEventListener("click", () => passwordScreen());
 
   signIn.addEventListener("click", async () => {
-    // Watching a browser tab: the step has not moved, and nothing on the rail
-    // is clickable while it is out.
-    setRail("cloudflareWaiting", "new");
-    show(
-      brand(),
-      h("h1", {}, [t("cloudflare.waitingTitle")]),
-      h("p", { class: "lede" }, [t("cloudflare.waitingLede")]),
-      h("div", { class: "checklist", role: "status", "aria-live": "polite" }, [
-        h("li", { class: "running" }, [
-          h("span", { class: "check-icon" }, [h("span", { class: "spinner" })]),
-          t("cloudflare.watchingSignIn"),
+    const waiting = () => {
+      // Watching a browser tab: the step has not moved, and nothing on the rail
+      // is clickable while it is out.
+      setRail("cloudflareWaiting", "new");
+      show(
+        brand(),
+        h("h1", {}, [t("cloudflare.waitingTitle")]),
+        h("p", { class: "lede" }, [t("cloudflare.waitingLede")]),
+        h("div", { class: "checklist", role: "status", "aria-live": "polite" }, [
+          h("li", { class: "running" }, [
+            h("span", { class: "check-icon" }, [h("span", { class: "spinner" })]),
+            t("cloudflare.watchingSignIn"),
+          ]),
         ]),
-      ]),
-      cancelSignInButton(),
-    );
-    // Row 4b (plan §4.4).
-    ridgeSay({
-      key: "mascot.cloudflare.waiting",
-      text: t("mascot.cloudflare.waiting"),
-      state: "idle",
-      persist: "always",
-      dismissMs: 6000,
-    });
+        cancelSignInButton(),
+      );
+      // Row 4b (plan §4.4).
+      ridgeSay({
+        key: "mascot.cloudflare.waiting",
+        text: t("mascot.cloudflare.waiting"),
+        state: "idle",
+        persist: "always",
+        dismissMs: 6000,
+      });
+    };
+    currentScreen = waiting;
+    waiting();
     try {
       accounts = await invoke<Account[]>("connect_cloudflare");
       if (accounts.length === 1) {
@@ -1331,8 +1352,8 @@ function connectScreen(errorMsg?: string) {
 /// the progress screen; brain discovery scans the chosen account instead.
 function accountPickerScreen(
   next: () => void = progressScreen,
-  title = t("cloudflare.pickerTitle"),
-  lede = t("cloudflare.pickerLede"),
+  title: Path = "cloudflare.pickerTitle",
+  lede: Path = "cloudflare.pickerLede",
   back?: () => void,
 ) {
   currentScreen = () => accountPickerScreen(next, title, lede, back);
@@ -1362,8 +1383,8 @@ function accountPickerScreen(
 
   show(
     brand(),
-    h("h1", {}, [title]),
-    h("p", { class: "lede" }, [lede]),
+    h("h1", {}, [t(title)]),
+    h("p", { class: "lede" }, [t(lede)]),
     list,
     backBtn,
   );
@@ -1483,7 +1504,7 @@ function existingBrainGuardScreen(err: GuardExistingBrainError) {
     h("h1", {}, [t("guard.existingBrainTitle")]),
     // A brain, because one was found - this screen is good news wearing the
     // shape of an interruption, and the mark is the first thing that says so.
-    guardPanel("brain", h("p", { class: "lede" }, [err.message])),
+    guardPanel("brain", h("p", { class: "lede" }, [inCurrentLanguage(err.message)])),
     connectToIt,
     back,
   );
@@ -1527,80 +1548,116 @@ function resourceConflictGuardScreen(err: GuardNameConflictError) {
     h("h1", {}, [t("guard.conflictTitle")]),
     // Roadworks, not a warning triangle: a taken name is an obstruction to go
     // around, and nothing on this account was created or overwritten.
-    guardPanel("construction", h("p", { class: "lede" }, [err.message])),
+    guardPanel("construction", h("p", { class: "lede" }, [inCurrentLanguage(err.message)])),
     chooseAnother,
     back,
   );
 }
 
 function progressScreen() {
-  currentScreen = progressScreen;
-  setRail("progress", "new");
-  const rows = new Map<StepId, HTMLLIElement>();
-  const labels = new Map<StepId, string>();
-  const statusEls = new Map<StepId, HTMLElement>();
-  const list = h("ul", {
-    class: "checklist",
-    role: "list",
-    "aria-live": "polite",
-    "aria-atomic": "false",
-  });
-  for (const step of progressSteps()) {
-    const status = srOnly();
-    const li = h("li", {}, [
-      h("span", { class: "check-icon" }, [stepMark("pending")]),
-      step.label,
-      status,
-    ]);
-    rows.set(step.id, li);
-    labels.set(step.id, step.label);
-    statusEls.set(step.id, status);
-    list.append(li);
-  }
-  const errorBox = h("div", { role: "alert" });
-  show(
-    brand(),
-    h("h1", {}, [t("progress.title")]),
-    h("p", { class: "lede" }, [t("progress.lede")]),
-    h("div", { class: "card" }, [list]),
-    errorBox,
-  );
-  // Row 5 (plan §4.4). No spotlight while things are progressing normally -
-  // the "Try again" target only exists once a failure has actually happened.
-  ridgeSay({
-    key: "mascot.progress.intro",
-    text: t("mascot.progress.intro"),
-    state: "idle",
-    persist: "always",
-    dismissMs: 6000,
-  });
+  // Outside the drawing, so a change of language redraws the list instead of
+  // starting a second install.
+  const statuses = new Map<StepId, StepEvent["status"]>();
+  let failure: string | null = null;
+  let rows = new Map<StepId, { li: HTMLLIElement; label: string; status: HTMLElement }>();
+  let errorBox = h("div", { role: "alert" });
 
-  const applyEvent = (ev: StepEvent) => {
-    const li = rows.get(ev.step);
-    if (!li) return;
-    li.className = ev.status;
-    const sentence = `${labels.get(ev.step)}: ${statusWord(ev.status)}`;
-    li.setAttribute("aria-label", sentence);
+  const mark = (id: StepId) => {
+    const row = rows.get(id);
+    const status = statuses.get(id);
+    if (!row) return;
+    row.li.className = status ?? "";
+    row.li.querySelector(".check-icon")!.replaceChildren(stepMark(status ?? "pending"));
+    const sentence = status ? `${row.label}: ${statusWord(status)}` : "";
+    if (status) row.li.setAttribute("aria-label", sentence);
+    else row.li.removeAttribute("aria-label");
     // The live region only ever mutates `.check-icon`'s mark and this text
     // node - an attribute change alone (the `aria-label` above) does not
     // trigger VoiceOver/NVDA (#P0-7).
-    statusEls.get(ev.step)!.textContent = sentence;
-    const mark = li.querySelector<HTMLSpanElement>(".check-icon")!;
-    mark.replaceChildren(stepMark(ev.status));
+    row.status.textContent = sentence;
+  };
+
+  const draw = () => {
+    setRail(failure === null ? "progress" : "progressFailed", "new");
+    rows = new Map();
+    const list = h("ul", {
+      class: "checklist",
+      role: "list",
+      "aria-live": "polite",
+      "aria-atomic": "false",
+    });
+    for (const { id, label } of progressSteps()) {
+      const status = srOnly();
+      const li = h("li", {}, [h("span", { class: "check-icon" }), label, status]);
+      rows.set(id, { li, label, status });
+      mark(id);
+      list.append(li);
+    }
+    errorBox = h("div", { role: "alert" });
+    show(
+      brand(),
+      h("h1", {}, [t("progress.title")]),
+      h("p", { class: "lede" }, [t("progress.lede")]),
+      h("div", { class: "card" }, [list]),
+      errorBox,
+    );
+    if (failure !== null) return showFailure(failure);
+    // Row 5 (plan §4.4). No spotlight while things are progressing normally -
+    // the "Try again" target only exists once a failure has actually happened.
+    ridgeSay({
+      key: "mascot.progress.intro",
+      text: t("mascot.progress.intro"),
+      state: "idle",
+      persist: "always",
+      dismissMs: 6000,
+    });
+  };
+
+  const showFailure = (message: string) => {
+    const retry = h("button", { class: "btn-primary" }, [t("common.trySetupAgain")]);
+    // The web target gave its Cloudflare access back when setup stopped.
+    retry.addEventListener("click", () => {
+      if (!IS_WEB) return void start();
+      unlisten?.();
+      connectScreen();
+    });
+    errorBox.replaceChildren(
+      notice(message),
+      retry,
+    );
+    // `errorBox` is mutated in place rather than re-rendered through `show()`
+    // (#P0-3/#P0-7): without this, the button the user just activated on the
+    // previous attempt is destroyed by the `replaceChildren()` above and
+    // focus falls back to `<body>`.
+    retry.focus();
+    // plan §4.5's provisioningHonest, replacing row 5's optimistic line -
+    // stops short of endorsing unlimited retries. Softened from the
+    // original spec text: wave 1 dropped the "nothing is lost" claim and
+    // the fix wave added in-session retry recovery, so this no longer
+    // frames the app as contradicting its own "failed" message.
+    ridgeSay({
+      key: "mascot.error.provisioningHonest",
+      text: t("mascot.error.provisioningHonest"),
+      state: "alarmed",
+      anchor: () => retry,
+      persist: "always",
+    });
   };
 
   let unlisten: (() => void) | null = null;
   const start = async () => {
+    failure = null;
     setRail("progress", "new");
     refreshStepRail();
-    for (const [id, li] of rows) {
-      li.className = "";
-      li.removeAttribute("aria-label");
-      li.querySelector(".check-icon")!.replaceChildren(stepMark("pending"));
-      statusEls.get(id)!.textContent = "";
-    }
+    statuses.clear();
+    for (const id of rows.keys()) mark(id);
     errorBox.replaceChildren();
-    if (!unlisten) unlisten = await listen<StepEvent>("setup-progress", (e) => applyEvent(e.payload));
+    if (!unlisten) {
+      unlisten = await listen<StepEvent>("setup-progress", ({ payload }) => {
+        statuses.set(payload.step, payload.status);
+        mark(payload.step);
+      });
+    }
     try {
       details = await invoke<ConnectionDetails>("start_provisioning", {
         accountId: chosenAccount!.id,
@@ -1626,37 +1683,12 @@ function progressScreen() {
       // failed" is the app disagreeing with itself.
       setRail("progressFailed", "new");
       refreshStepRail();
-      const message = structured ? structured.message : String(e);
-      const retry = h("button", { class: "btn-primary" }, [t("common.trySetupAgain")]);
-      // The web target gave its Cloudflare access back when setup stopped.
-      retry.addEventListener("click", () => {
-        if (!IS_WEB) return void start();
-        unlisten?.();
-        connectScreen();
-      });
-      errorBox.replaceChildren(
-        notice(message),
-        retry,
-      );
-      // `errorBox` is mutated in place rather than re-rendered through `show()`
-      // (#P0-3/#P0-7): without this, the button the user just activated on the
-      // previous attempt is destroyed by the `replaceChildren()` above and
-      // focus falls back to `<body>`.
-      retry.focus();
-      // plan §4.5's provisioningHonest, replacing row 5's optimistic line -
-      // stops short of endorsing unlimited retries. Softened from the
-      // original spec text: wave 1 dropped the "nothing is lost" claim and
-      // the fix wave added in-session retry recovery, so this no longer
-      // frames the app as contradicting its own "failed" message.
-      ridgeSay({
-        key: "mascot.error.provisioningHonest",
-        text: t("mascot.error.provisioningHonest"),
-        state: "alarmed",
-        anchor: () => retry,
-        persist: "always",
-      });
+      failure = structured ? structured.message : String(e);
+      showFailure(failure);
     }
   };
+  currentScreen = draw;
+  draw();
   void start();
 }
 
@@ -1680,7 +1712,7 @@ async function toolsScreen() {
   // and this wave's file ownership doesn't extend to changing it.
   ridgeSay({
     key: "mascot.tools.intro",
-    text: IS_WEB ? WEB_TOOLS_INTRO : t("mascot.tools.intro"),
+    text: IS_WEB ? w("guide.intro") : t("mascot.tools.intro"),
     state: "talking",
     anchor: () => rows,
     persist: "once",
@@ -1705,7 +1737,7 @@ function detailsScreen() {
       // Inviting people is not something a member can do.
       t(teamMode && connectionRole !== "member" ? "details.allSetTeamLede" : "details.allSetLede"),
     ]),
-    IS_PREVIEW ? notice(PREVIEW_DETAILS_NOTICE, "info") : "",
+    IS_PREVIEW ? notice(w("preview.details"), "info") : "",
     // Before the URL cards: it is the one thing a team owner is expected to do
     // next, and the links below it are for keeping, not acting on.
     ...(team ? [team] : []),
@@ -2145,7 +2177,7 @@ function lostPasswordIntroScreen(address: string | null, errorMsg?: string) {
       t(signedIn ? "changePassword.lostBodySignedIn" : "changePassword.lostBodySignIn"),
     ]),
     keyNotice(t("changePassword.lostNotice")),
-    IS_WEB ? h("p", { class: "footnote" }, [WEB_RESET_MEMBER_NOTE]) : "",
+    IS_WEB ? h("p", { class: "footnote" }, [w("reset.member")]) : "",
     errorMsg ? notice(errorMsg) : "",
     primary,
     back,
@@ -2176,8 +2208,8 @@ async function lostDiscovery() {
   }
   accountPickerScreen(
     () => void runLostDiscovery(),
-    t("connectExisting.accountPickerTitle"),
-    t("connectExisting.accountPickerLede"),
+    "connectExisting.accountPickerTitle",
+    "connectExisting.accountPickerLede",
     () => lostPasswordIntroScreen(null),
   );
 }
@@ -2276,8 +2308,7 @@ function lostAddressScreen(
   // progress screen and a failure screen that has to hedge about what happened.
   next.addEventListener("click", async () => {
     const typed = address.value.trim();
-    next.disabled = true;
-    next.textContent = t("common.checking");
+    checking(next);
     try {
       await invoke("validate_brain_address", { address: typed });
     } catch (e) {
@@ -2321,8 +2352,9 @@ function lostAddressScreen(
 /// handful of devices once each, so memorability buys nothing and the fastest
 /// way through is also the strongest. Typing over it brings the meter and the
 /// breach check back exactly as at setup.
-function choosePasswordScreen() {
-  currentScreen = choosePasswordScreen;
+function choosePasswordScreen(prefill = true) {
+  // Drawn again, a field the person emptied stays empty.
+  currentScreen = () => choosePasswordScreen(false);
   setRail("rotation");
   // Readable text, so the browser must not treat it as such: spell checkers can
   // send what they check to a server.
@@ -2451,7 +2483,7 @@ function choosePasswordScreen() {
   if (rotationPassword) {
     render();
     runCheck();
-  } else {
+  } else if (prefill) {
     // Pre-filled on arrival, not on a click. If that ever fails the screen is
     // still usable: an empty field the user types into, exactly as at setup.
     void invoke<string>("generate_password").then(useGenerated, render);
@@ -2653,7 +2685,7 @@ function rotateBlockedScreen(detail: string) {
 }
 
 function failDetailLine(detail: string): HTMLElement | string {
-  return detail ? h("p", { class: "footnote" }, [t("changePassword.failDetail", { detail })]) : "";
+  return detail ? h("p", { class: "footnote" }, [t("changePassword.failDetail", { detail: inCurrentLanguage(detail) })]) : "";
 }
 
 /// Nothing reached the brain, so the old password still works. This is the one
@@ -2703,8 +2735,7 @@ function rotateFailUnsureScreen(detail: string, recheck?: RecheckResult) {
     t("changePassword.recheckButton"),
   ]);
   check.addEventListener("click", async () => {
-    check.disabled = true;
-    check.textContent = t("common.checking");
+    checking(check);
     // Three answers, not two. The command deliberately separates "the brain
     // answered, and not to this password" from "we could not ask it": reporting
     // the second as the first turns a question that was never put into an answer
@@ -2847,8 +2878,7 @@ function rotateDoneScreen(revealed = false) {
   open.addEventListener("click", async () => {
     if (!IS_WEB) return void invoke("open_dashboard");
     // Setup carries on where the forgotten password stopped it.
-    open.disabled = true;
-    open.textContent = t("common.checking");
+    checking(open);
     details = await invoke<ConnectionDetails>("get_connection_details");
     await existingTeamScreen(details.workerUrl, rotationPassword.trim(), () => rotateDoneScreen());
   });
@@ -2905,8 +2935,7 @@ async function passwordChangedElsewhereScreen(errorMsg?: string) {
   });
   const connect = h("button", { class: "btn-primary" }, [t("common.connect")]);
   connect.addEventListener("click", async () => {
-    connect.disabled = true;
-    connect.textContent = t("common.checking");
+    checking(connect);
     try {
       details = await invoke<ConnectionDetails>("connect_existing", {
         address: stored.workerUrl,
@@ -2963,6 +2992,29 @@ function applyWindowTitle() {
   void setWindowTitle(t("common.appTitle"));
 }
 
+/**
+ * The same screen in the other language, with what the person had typed, opened
+ * and scrolled to. The screen is the same, so its fields come back in the same
+ * order.
+ */
+function redraw() {
+  const fields = () => [...app.querySelectorAll("input")];
+  const disclosures = () => [...app.querySelectorAll("details")];
+  const typed = fields().map(({ value, type }) => ({ value, type }));
+  const opened = disclosures().map((d) => d.open);
+  const { scrollX, scrollY } = window;
+  currentScreen?.();
+  fields().forEach((field, i) => {
+    if (!typed[i]) return;
+    field.type = typed[i].type;
+    if (field.value === typed[i].value) return;
+    field.value = typed[i].value;
+    field.dispatchEvent(new Event("input"));
+  });
+  disclosures().forEach((d, i) => (d.open = opened[i] ?? false));
+  window.scrollTo(scrollX, scrollY);
+}
+
 async function boot() {
   initI18n();
   mountRidge();
@@ -2973,7 +3025,7 @@ async function boot() {
   }
   window.addEventListener(LOCALE_CHANGE_EVENT, () => {
     applyWindowTitle();
-    currentScreen?.();
+    redraw();
   });
 
   try {

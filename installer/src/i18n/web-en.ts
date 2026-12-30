@@ -4,6 +4,7 @@
 import { IS_PREVIEW } from "../platform";
 import { en } from "./en";
 import type { Messages } from "./types";
+import { webTextEn } from "./web-text";
 
 export const webEn: Messages = {
   ...en,
@@ -25,7 +26,7 @@ export const webEn: Messages = {
   password: {
     ...en.password,
     footnote: IS_PREVIEW
-      ? "Preview: what you type stays in this page. It is not saved or sent."
+      ? webTextEn["preview.password"]
       : "The strength check runs in this page.",
   },
   cloudflare: {

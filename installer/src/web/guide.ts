@@ -8,7 +8,8 @@ import { IS_PREVIEW, invoke } from "../platform";
 import type { ConnectionRole } from "../connection-role";
 import { t } from "../i18n";
 import { badge, copyText, h, icon, type ConnectionDetails } from "../shared";
-import { CODING_TOOLS, PERSONAL_AGENTS, STATUS_LABEL, WAITING_APPS, type ReadyApp, type StepAction } from "./apps";
+import { w } from "../i18n/web-text";
+import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS, type ReadyApp, type StepAction } from "./apps";
 
 const READY = [...PERSONAL_AGENTS, ...CODING_TOOLS];
 
@@ -37,13 +38,17 @@ interface Saved extends Session {
   progress: Progress;
 }
 
+/** Where storage is off, this still carries the ticks over a change of language. */
+let kept: Saved | null = null;
+
 function load(): Saved | null {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Saved | null;
-    return saved?.details?.mcpUrl && saved.progress ? saved : null;
+    if (saved?.details?.mcpUrl && saved.progress) return saved;
   } catch {
-    return null;
+    // Storage is off.
   }
+  return kept;
 }
 
 /** The Mempal whose Tools step this tab was on before it reloaded. */
@@ -65,8 +70,9 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
   const said = h("p", { class: "sr-only", role: "status" });
 
   const save = () => {
+    kept = { ...session, progress };
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ ...session, progress } satisfies Saved));
+      sessionStorage.setItem(KEY, JSON.stringify(kept));
     } catch {
       // Storage is off. The page still works for as long as it stays open.
     }
@@ -81,15 +87,15 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
     const highlighted = !progress.open && progress.done.length > 0;
     next.className = highlighted ? "btn-primary" : "btn-secondary btn-stack";
     list.replaceChildren(
-      h("h2", { class: "group-head" }, ["Personal agents"]),
+      h("h2", { class: "group-head" }, [w("guide.personalAgents")]),
       ...PERSONAL_AGENTS.map(row),
-      h("h2", { class: "group-head" }, ["Coding tools"]),
+      h("h2", { class: "group-head" }, [w("guide.codingTools")]),
       ...CODING_TOOLS.map(row),
-      h("h2", { class: "group-head" }, ["Not ready yet"]),
+      h("h2", { class: "group-head" }, [w("guide.notReady")]),
       ...WAITING_APPS.map((app) =>
         h("div", { class: "row" }, [
           h("div", {}, [
-            h("h3", { class: "row-title" }, [app.name, badge(STATUS_LABEL[app.status])]),
+            h("h3", { class: "row-title" }, [app.name, badge(w(`guide.${app.status}`))]),
             h("p", { class: "row-sub" }, [app.reason]),
           ]),
         ]),
@@ -121,7 +127,7 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
       await copyText(action.text, moves ? undefined : button);
     } catch {
       const failed = button.closest(".guide-step")?.querySelector(".guide-failed");
-      if (failed) failed.textContent = "Copying didn't work. Select the text above and copy it yourself.";
+      if (failed) failed.textContent = w("guide.copyFailed");
       return;
     }
     if (moves) goTo(app, onward, t("common.copied"));
@@ -135,16 +141,17 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
     const item = (index: number, text: string, body: (Node | string)[]) => {
       const state = finished || index < at ? "is-done" : index === at ? "is-current" : "is-todo";
       const mark = state === "is-done" ? icon("check", "icon icon--sm") : String(index + 1);
+      const goToStep = w("guide.goToStep", { n: String(index + 1) });
       // Someone who did several steps in the other app can come straight here.
       const marker = state === "is-current" || finished
         ? h("span", { class: "steprail-mark" }, [mark])
-        : h("button", { class: "steprail-mark", type: "button", "aria-label": `Go to step ${index + 1}`, title: `Go to step ${index + 1}` }, [mark]);
+        : h("button", { class: "steprail-mark", type: "button", "aria-label": goToStep, title: goToStep }, [mark]);
       if (marker instanceof HTMLButtonElement) marker.addEventListener("click", () => goTo(app, index));
       const li = h("li", { class: `guide-step ${state}` }, [
         marker,
         h("div", { class: "guide-body" }, [
           h("p", { class: "guide-text", id: `step-${slug(app.name)}-${index}` }, [
-            h("span", { class: "sr-only" }, [`Step ${index + 1}${state === "is-done" ? ", done" : ""}: `]),
+            h("span", { class: "sr-only" }, [w(state === "is-done" ? "guide.stepDone" : "guide.step", { n: String(index + 1) })]),
             ...rich(text),
           ]),
           ...body,
@@ -166,40 +173,40 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
       if (step.note) body.push(h("p", { class: "row-sub" }, rich(step.note)));
       const { action } = step;
       if (action?.kind === "copy") {
-        body.push(h("div", { class: "url-value guide-value", tabindex: "0", role: "group", "aria-label": "Text to copy" }, [action.text]));
+        body.push(h("div", { class: "url-value guide-value", tabindex: "0", role: "group", "aria-label": w("guide.textToCopy") }, [action.text]));
       }
       if (action) {
         const copied = action.kind === "copy" && !finished && index < at;
-        const run = button(index, copied ? `${t("common.copied")}. Copy again` : action.label);
+        const run = button(index, copied ? w("guide.copyAgain", { copied: t("common.copied") }) : action.label);
         run.addEventListener("click", () => void act(app, index, action, run));
         body.push(run, h("p", { class: "hint error guide-failed", role: "alert" }));
       } else if (current) {
-        const ticked = button(index, "Done, next step");
+        const ticked = button(index, w("guide.next"));
         ticked.addEventListener("click", () => goTo(app, index + 1));
         body.push(ticked);
       }
       return item(index, step.text, body);
     });
 
-    const signIn = steps.findIndex((step) => step.text.includes("sign-in page opens")) + 1;
-    const works = button(steps.length, "Yes, it works");
+    const signIn = steps.findIndex((step) => step.signsIn) + 1;
+    const works = button(steps.length, w("guide.works"));
     works.addEventListener("click", () => {
       progress.done.push(app.name);
       progress.open = null;
       draw(`#app-${slug(app.name)} button`);
-      said.textContent = `You marked ${app.name} as working.`;
+      said.textContent = w("guide.saidWorks", { app: app.name });
     });
-    items.push(item(steps.length, "Did it reply with that sentence and an ID?", finished ? [] : [
-      h("p", { class: "row-sub" }, [`Then ${app.name} can save to your simply memory and read from it. If it can't find simply, go back to step ${signIn} and make sure you signed in.`]),
+    items.push(item(steps.length, w("guide.didItReply"), finished ? [] : [
+      h("p", { class: "row-sub" }, [w("guide.didItReplyNote", { app: app.name, n: String(signIn) })]),
       ...(at === steps.length ? [works] : []),
     ]));
 
-    const undo = h("button", { class: "btn-ghost", type: "button" }, ["It stopped working, start again"]);
+    const undo = h("button", { class: "btn-ghost", type: "button" }, [w("guide.startAgain")]);
     undo.addEventListener("click", () => {
       progress.done = progress.done.filter((name) => name !== app.name);
       goTo(app, 0);
     });
-    return h("section", { class: "guide", id: `guide-${slug(app.name)}`, "aria-label": `How to connect ${app.name}` }, [
+    return h("section", { class: "guide", id: `guide-${slug(app.name)}`, "aria-label": w("guide.howTo", { app: app.name }) }, [
       ...(app.before ? [h("p", { class: "notice" }, [app.before])] : []),
       h("ol", { role: "list" }, items),
       ...(finished ? [undo] : []),
@@ -211,11 +218,11 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
     const covered = coveredBy(app);
     const started = (progress.at[app.name] ?? 0) > 0;
     const status = isDone(app.name)
-      ? badge("You marked it working", true)
+      ? badge(w("guide.markedWorking"), true)
       : covered
-        ? badge(`Covered by ${covered.app}`, true)
-        : badge(started ? "Started" : "Not started");
-    const label = open ? "Close" : isDone(app.name) || covered ? "Show steps" : started ? "Continue" : "Connect";
+        ? badge(w("guide.coveredBy", { app: covered.app }), true)
+        : badge(w(started ? "guide.started" : "guide.notStarted"));
+    const label = w(open ? "guide.close" : isDone(app.name) || covered ? "guide.showSteps" : started ? "guide.continue" : "guide.connect");
     // Until one app works, the next thing to do is the one already started, or the first.
     const begun = READY.find((other) => (progress.at[other.name] ?? 0) > 0) ?? READY[0];
     const first = !progress.open && progress.done.length === 0 && app === begun;

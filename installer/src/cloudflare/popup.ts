@@ -2,7 +2,6 @@
 // password and the sign-in secrets live in page memory and are never stored.
 import {
   CALLBACK_CHANNEL,
-  DENIED,
   authorizeUrl,
   challengeFor,
   codeFrom,
@@ -10,6 +9,8 @@ import {
   type CallbackMessage,
   type OAuthConfig,
 } from "./oauth";
+import { getLocale } from "../i18n/locale";
+import { w } from "../i18n/web-text";
 
 const TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -23,9 +24,10 @@ export function cancelSignIn(): void {
 /** Must be called straight from a click, or the browser blocks the window. */
 export async function signInWindow(config: OAuthConfig): Promise<{ code: string; verifier: string }> {
   const popup = window.open("", "_blank", "popup,width=600,height=800");
-  if (!popup) throw "Your browser blocked the Cloudflare window. Allow pop-ups for this page, then try again.";
+  if (!popup) throw w("error.popupBlocked");
   cancelSignIn();
-  const state = randomToken();
+  // The answering page has no address of ours to read the language from.
+  const state = `${randomToken()}.${getLocale()}`;
   const verifier = randomToken();
   const channel = new BroadcastChannel(CALLBACK_CHANNEL);
   let timer: number | undefined;
@@ -39,7 +41,7 @@ export async function signInWindow(config: OAuthConfig): Promise<{ code: string;
           reject(error);
         }
       };
-      abandon = () => reject(DENIED);
+      abandon = () => reject(w("error.denied"));
       timer = window.setTimeout(abandon, TIMEOUT_MS);
     });
     // Handled here too, so a cancel before the await below is not "unhandled".

@@ -9,7 +9,7 @@
 // are pure: `main.ts` resolves `#app` at module scope and cannot be imported
 // outside a webview, so anything worth a test has to be reachable without one.
 import { h } from "./shared";
-import { t } from "./i18n";
+import { LOCALE_CHANGE_EVENT, t } from "./i18n";
 import { IS_WEB } from "./platform";
 import { RIDGE_SVG } from "./ridge-svg";
 import {
@@ -334,6 +334,7 @@ export function mount(): void {
     "×",
   ]);
   dismissBtn.addEventListener("click", () => ridgeDismiss());
+  window.addEventListener(LOCALE_CHANGE_EVENT, () => dismissBtn.setAttribute("aria-label", t("mascot.dismiss")));
   bubbleEl = h("div", { class: "ridge-bubble" }, [
     bubbleTextEl,
     dismissBtn,

@@ -1,4 +1,6 @@
 /** The parts of the Cloudflare sign-in that need no window: PKCE, the address, the answer. */
+import { w } from "../i18n/web-text";
+
 export const AUTHORIZE_URL = "https://dash.cloudflare.com/oauth2/auth";
 export const CALLBACK_CHANNEL = "mempal-cloudflare-sign-in";
 
@@ -42,11 +44,9 @@ export function readCallback(search: string): CallbackMessage {
   return { state: query.get("state"), code: query.get("code"), error: query.get("error") };
 }
 
-export const DENIED = "Cloudflare sign-in was not completed. Try again.";
-
 /** The code, or null for an answer to some other sign-in. Throws when this one was refused. */
 export function codeFrom(message: CallbackMessage, state: string): string | null {
   if (!state || message.state !== state) return null;
-  if (message.error || !message.code) throw DENIED;
+  if (message.error || !message.code) throw w("error.denied");
   return message.code;
 }

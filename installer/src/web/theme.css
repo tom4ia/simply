@@ -133,6 +133,76 @@ body.has-steprail:has(.screen) .brand img {
   display: none;
 }
 
+/* ── ES / EN ── the landing's switch, in the corner across from the logo. */
+.lang {
+  --lang-top: calc(var(--s-7) + 5px);
+  position: absolute;
+  top: var(--lang-top);
+  right: var(--s-7);
+  z-index: 3;
+  display: flex;
+  margin-right: -10px;
+}
+
+body:has(.preview-bar) .lang {
+  top: calc(var(--lang-top) + var(--preview-h));
+}
+
+/* The logo is smaller and higher here; the switch stays level with it. */
+@media (max-width: 899px) {
+  body.has-steprail .lang {
+    --lang-top: calc(var(--s-4) - 2px);
+  }
+}
+
+.lang button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 450;
+  letter-spacing: inherit;
+}
+
+.lang button:first-child {
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.lang button:last-child {
+  padding-left: 8px;
+}
+
+.lang button:last-child::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 1px;
+  height: 12px;
+  background: #a9abac;
+  transform: rotate(18deg);
+}
+
+.lang button:hover:not(:disabled),
+.lang button[aria-pressed="true"] {
+  color: var(--text-primary);
+}
+
+.lang button[aria-pressed="true"] {
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
 /* ── Preview bar ── always on screen, above everything. */
 .preview-bar {
   position: sticky;
@@ -393,6 +463,10 @@ button.steprail-mark::after {
 
   body.has-steprail:has(.screen) .brand {
     left: var(--s-5);
+  }
+
+  .lang {
+    right: var(--s-5);
   }
 
   .row {
