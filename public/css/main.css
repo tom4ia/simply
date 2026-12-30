@@ -4007,11 +4007,14 @@
         border: 1px solid var(--border-input);
         border-radius: 34px;
         box-shadow: 0 12px 32px -16px rgba(10, 10, 10, 0.1);
-        transition: border-color var(--dur-feedback) var(--ease-standard);
+        transition:
+          border-color var(--dur-feedback) var(--ease-standard),
+          box-shadow var(--dur-feedback) var(--ease-standard);
       }
 
       .composer:focus-within {
-        border-color: var(--text-primary);
+        border-color: var(--text-secondary);
+        box-shadow: 0 0 0 4px var(--accent-soft);
       }
 
       .home-field {
@@ -5248,4 +5251,12 @@
       :is(a, button, input, select, textarea, [tabindex]):focus-visible {
         outline: 3px solid var(--accent-ink);
         outline-offset: 4px;
+      }
+
+      /* These fields sit inside a rounded box that already shows focus, so the
+         ring would draw a second, square border inside it. */
+      .composer .home-field:focus-visible,
+      .input-inner .input-field:focus-visible,
+      .append-input-wrap textarea:focus-visible {
+        outline: none;
       }
