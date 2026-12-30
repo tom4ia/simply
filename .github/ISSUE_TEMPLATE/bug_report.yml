@@ -23,6 +23,6 @@ body:
     id: version
     attributes:
       label: Version and how you run it
-      description: Desktop app, Deploy to Cloudflare, or the command line, plus the version or commit.
+      description: Web installer, Deploy to Cloudflare, the command line or the desktop app, plus the version or commit.
     validations:
       required: true
