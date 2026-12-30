@@ -4,6 +4,7 @@
  */
 import type { Account } from "../platform/backend";
 import type { AssetFile } from "./bundle";
+import { SETTINGS_BODY, SETTINGS_KEY } from "./search";
 import { w, type WebKey } from "../i18n/web-text";
 
 export type CfErrorKind = "unauthorized" | "api" | "network";
@@ -52,6 +53,7 @@ export class CfClient {
     path: string,
     body?: () => FormData | string,
     token = this.options.token,
+    textType = "application/json",
   ): Promise<T | null> {
     const { bridge, fetch, sleep } = this.options;
     let unsure = false;
@@ -60,7 +62,7 @@ export class CfClient {
       try {
         const payload = body?.();
         const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
-        if (typeof payload === "string") headers["Content-Type"] = "application/json";
+        if (typeof payload === "string") headers["Content-Type"] = textType;
         const response = await fetch(`${bridge}/api${path}`, { method, headers, body: payload });
         if (response.status === 401 || response.status === 403) {
           throw new CfError("unauthorized", w("cloudflare.refused"), unsure);
@@ -157,6 +159,17 @@ export class CfClient {
     ).id;
   }
 
+  /** Stores the search a new install starts with. Only for a store this install created. */
+  async putSearchSettings(kv: string): Promise<void> {
+    await this.send(
+      "PUT",
+      this.account(`/storage/kv/namespaces/${kv}/values/${SETTINGS_KEY}`),
+      () => SETTINGS_BODY,
+      this.options.token,
+      "application/octet-stream",
+    );
+  }
+
   async vectorizeExists(name: string): Promise<boolean> {
     try {
       return (await this.send("GET", this.account(`/vectorize/v2/indexes/${name}`))) !== null;
@@ -171,6 +184,15 @@ export class CfClient {
     await this.send("POST", this.account("/vectorize/v2/indexes"), () =>
       JSON.stringify({ name, config: { dimensions, metric } }),
     );
+  }
+
+  /** The size an index was really created with, which can never change. */
+  async vectorizeDimensions(name: string): Promise<number> {
+    const index = await this.required(
+      "cloudflare.searchSettings",
+      this.send<{ config?: { dimensions?: number } }>("GET", this.account(`/vectorize/v2/indexes/${name}`)),
+    );
+    return this.required("cloudflare.searchSettings", Promise.resolve(index.config?.dimensions ?? null));
   }
 
   async vectorCount(name: string): Promise<number | null> {

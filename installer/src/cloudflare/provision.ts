@@ -6,8 +6,9 @@
 import type { ProvisionStep, ResetStep } from "../platform/backend";
 import type { WorkerBundle, WorkerManifest } from "./bundle";
 import { CfError, type Binding, type CfClient, type Sleep } from "./client";
+import { NEW_INSTALL_SEARCH } from "./search";
 import { w } from "../i18n/web-text";
-import { checkCapture, checkHealth, probeExisting, turnOnTeamMode, type Answer } from "./mempal";
+import { checkCapture, checkHealth, checkSearchModel, probeExisting, turnOnTeamMode, type Answer } from "./mempal";
 
 /** Not the desktop app's "second-brain-oauth": that name is the original project's. */
 export const KV_TITLE = "mempal-oauth";
@@ -229,13 +230,13 @@ export async function provision(input: ProvisionInput): Promise<string> {
     ),
   }));
 
-  await step("recall", async () => {
+  const multilingual = await step("recall", async () => {
     const name = manifest.vectorizeName;
     let isNew = false;
     await findOrCreate(
       async () => ((await client.vectorizeExists(name)) ? name : null),
       async () => {
-        await client.createVectorize(name, manifest.vectorizeDimensions, manifest.vectorizeMetric);
+        await client.createVectorize(name, NEW_INSTALL_SEARCH.dimensions, manifest.vectorizeMetric);
         return name;
       },
       () => {
@@ -244,8 +245,14 @@ export async function provision(input: ProvisionInput): Promise<string> {
       },
     );
     // Search can only filter by workspace on vectors written after this exists.
-    if ((await client.metadataIndexes(name)).includes(WORKSPACE_PROPERTY)) return;
-    if (isNew || (await client.vectorCount(name)) === 0) await client.createMetadataIndex(name, WORKSPACE_PROPERTY);
+    if (!(await client.metadataIndexes(name)).includes(WORKSPACE_PROPERTY)) {
+      if (isNew || (await client.vectorCount(name)) === 0) await client.createMetadataIndex(name, WORKSPACE_PROPERTY);
+    }
+    // A setup left unfinished before the multilingual model has an index only the
+    // Worker's default model fits, so it is finished with that one.
+    const fits = isNew || (await client.vectorizeDimensions(name)) === NEW_INSTALL_SEARCH.dimensions;
+    if (fits) await client.putSearchSettings(ids.kv);
+    return fits;
   });
 
   const url = workersDevUrl(script, subdomain);
@@ -260,6 +267,10 @@ export async function provision(input: ProvisionInput): Promise<string> {
     delete created.vectorize;
     save();
     await settle(() => checkHealth(input.fetch, url, password), w("error.notAnswering"));
+    if (multilingual) {
+      const model = NEW_INSTALL_SEARCH.settings.EMBEDDING_MODEL;
+      await settle(() => checkSearchModel(input.fetch, url, password, model), w("error.notAnswering"));
+    }
     await settle(() => checkCapture(input.fetch, url, password), w("error.couldNotSave"));
     if (input.teamMode) {
       await settle(

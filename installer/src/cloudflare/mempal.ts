@@ -26,6 +26,18 @@ export async function checkHealth(fetchImpl: Fetch, url: string, password: strin
   }
 }
 
+/** Whether it is using the search model stored for it, so the first memory is saved with the right one. */
+export async function checkSearchModel(fetchImpl: Fetch, url: string, password: string, model: string): Promise<Answer> {
+  try {
+    const response = await fetchImpl(`${url}/config`, { headers: bearer(password), signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) return "waiting";
+    const { config } = await readJson(response);
+    return (config as { EMBEDDING_MODEL?: unknown } | undefined)?.EMBEDDING_MODEL === model ? "ok" : "waiting";
+  } catch {
+    return "waiting";
+  }
+}
+
 /** One real write. A duplicate counts: the Worker is clearly working. */
 export async function checkCapture(fetchImpl: Fetch, url: string, password: string): Promise<Answer> {
   try {

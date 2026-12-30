@@ -23,6 +23,8 @@ const REVOKE_URL = "https://dash.cloudflare.com/oauth2/revoke";
 const MAX_SMALL_BODY = 8 * 1024;
 const MAX_API_BODY = 30 * 1024 * 1024;
 
+import { SETTINGS_BODY, SETTINGS_KEY } from "../../installer/src/cloudflare/search";
+
 /** The only Worker and index the installer touches (wrangler.jsonc at the root). */
 const SCRIPT = "mempal";
 const INDEX = "mempal-vectors";
@@ -37,6 +39,7 @@ interface Rule {
 const account = (rest: string) => new RegExp(`^/accounts/[0-9a-f]{32}${rest}$`);
 const PER_PAGE = /^\d{1,3}$/;
 const SECRETS = account(`/workers/scripts/${SCRIPT}/secrets`);
+const SETTINGS = account(`/storage/kv/namespaces/[0-9a-f]{32}/values/${SETTINGS_KEY}`);
 
 export const ALLOWED: readonly Rule[] = [
   { method: "GET", path: /^\/accounts$/, query: { per_page: PER_PAGE } },
@@ -55,6 +58,8 @@ export const ALLOWED: readonly Rule[] = [
   { method: "POST", path: account("/d1/database") },
   { method: "GET", path: account("/storage/kv/namespaces"), query: { per_page: PER_PAGE, page: PER_PAGE } },
   { method: "POST", path: account("/storage/kv/namespaces") },
+  // The search a new install starts with. The body is checked too: see relay.
+  { method: "PUT", path: SETTINGS },
   { method: "POST", path: account("/vectorize/v2/indexes") },
   { method: "GET", path: account(`/vectorize/v2/indexes/${INDEX}`) },
   { method: "GET", path: account(`/vectorize/v2/indexes/${INDEX}/info`) },
@@ -150,6 +155,13 @@ async function relay(request: Request, url: URL, origin: string): Promise<Respon
   if (request.method === "PUT" && SECRETS.test(target)) {
     body = await passwordBody(request);
     if (body === null) return refuse(400, "Only the Mempal password can be set", origin);
+  }
+
+  if (request.method === "PUT" && SETTINGS.test(target)) {
+    if (Number(request.headers.get("Content-Length") ?? 0) > MAX_SMALL_BODY || (await request.text()) !== SETTINGS_BODY) {
+      return refuse(400, "Only a new install's search settings can be stored", origin);
+    }
+    body = SETTINGS_BODY;
   }
 
   // Built from scratch: no cookie, address or other browser header goes along.
