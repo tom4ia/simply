@@ -5,7 +5,7 @@ description = "Mempal desktop app — one-click setup and a native shell for you
 edition = "2021"
 rust-version = "1.94"
 license = "MIT"
-repository = "https://github.com/tomascnavas/mempal"
+repository = "https://github.com/tomascnavas/simply"
 
 [lib]
 name = "second_brain_desktop_lib"

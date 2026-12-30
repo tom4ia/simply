@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/tomascnavas/mempal@3e2e2e250f1aa384c7b2662af70c276bd6626c3b/assets/readme/simply-demo-es.mp4"><img src="assets/readme/demo-poster-es.png" alt="Ver el video de demostración de simply (37 segundos, con sonido)" width="900"></a>
+  <a href="https://cdn.jsdelivr.net/gh/tomascnavas/simply@3e2e2e250f1aa384c7b2662af70c276bd6626c3b/assets/readme/simply-demo-es.mp4"><img src="assets/readme/demo-poster-es.png" alt="Ver el video de demostración de simply (37 segundos, con sonido)" width="900"></a>
 </p>
 
 <p align="center">
@@ -133,7 +133,7 @@ Abre **[app.heysimply.ai](https://app.heysimply.ai)**, inicia sesión en Cloudfl
 
 ### Con el botón Deploy
 
-<a href="https://deploy.workers.cloudflare.com/?url=https://github.com/tomascnavas/mempal"><img src="https://deploy.workers.cloudflare.com/button" alt="Instalar en Cloudflare"></a>
+<a href="https://deploy.workers.cloudflare.com/?url=https://github.com/tomascnavas/simply"><img src="https://deploy.workers.cloudflare.com/button" alt="Instalar en Cloudflare"></a>
 
 1. Haz clic en el botón e inicia sesión en Cloudflare.
 2. Cloudflare crea un Worker, una base de datos D1, un espacio KV y un índice de Vectorize.
@@ -145,8 +145,8 @@ Abre **[app.heysimply.ai](https://app.heysimply.ai)**, inicia sesión en Cloudfl
 Necesitas Node.js 22 o posterior y una cuenta de Cloudflare.
 
 ```bash
-git clone https://github.com/tomascnavas/mempal.git
-cd mempal
+git clone https://github.com/tomascnavas/simply.git
+cd simply
 npm ci
 npx wrangler login
 npm run vectors:create
@@ -163,7 +163,7 @@ npx wrangler deploy --secrets-file .dev.vars
 - El despliegue crea la base de datos `mempal-db` y el espacio KV, así que no tienes que crearlos tú. Si pregunta por el espacio KV, elige **Create new**.
 - El primer despliegue necesita `--secrets-file` porque `AUTH_TOKEN` es obligatorio y no se puede definir antes de que exista el Worker. Para los siguientes basta con `npx wrangler deploy`.
 
-El repositorio, el Worker y sus recursos conservan el nombre anterior del proyecto, `mempal`, para que las instalaciones existentes sigan funcionando.
+El Worker y sus recursos conservan el nombre anterior del proyecto, `mempal`, para que las instalaciones existentes sigan funcionando.
 
 ## Contribuir
 

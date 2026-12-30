@@ -12,10 +12,10 @@
 // displayed filename would be fragile.
 
 // Mempal has no desktop release yet, so the button stays hidden. Set this to
-// true once tomascnavas/mempal has a release with the installers attached.
+// true once tomascnavas/simply has a release with the installers attached.
 const SB_DESKTOP_RELEASED = false
 
-const SB_REPO = 'tomascnavas/mempal'
+const SB_REPO = 'tomascnavas/simply'
 const SB_RELEASES_PAGE = `https://github.com/${SB_REPO}/releases/latest`
 
 /**

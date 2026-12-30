@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-RAW_BASE="https://raw.githubusercontent.com/tomascnavas/mempal/main"
+RAW_BASE="https://raw.githubusercontent.com/tomascnavas/simply/main"
 
 WORKER_URL="${1:-}"
 

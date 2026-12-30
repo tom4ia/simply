@@ -1,6 +1,6 @@
 /**
  * Mempal — Cloudflare Worker
- * https://github.com/tomascnavas/mempal
+ * https://github.com/tomascnavas/simply
  */
 
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";

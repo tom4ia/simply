@@ -16,8 +16,8 @@
 // expiry and no dismiss button: its AI tool connections stop working after 90
 // days until it is updated. Any other gap is dismissible, per latest version.
 
-const UPDATE_BANNER_SOURCE = 'https://raw.githubusercontent.com/tomascnavas/mempal/main/src/env.ts';
-const UPDATE_BANNER_CHANGELOG = 'https://github.com/tomascnavas/mempal/blob/main/CHANGELOG.md';
+const UPDATE_BANNER_SOURCE = 'https://raw.githubusercontent.com/tomascnavas/simply/main/src/env.ts';
+const UPDATE_BANNER_CHANGELOG = 'https://github.com/tomascnavas/simply/blob/main/CHANGELOG.md';
 const UPDATE_BANNER_CACHE_KEY = 'sb-latest-worker-version';
 const UPDATE_BANNER_DISMISS_KEY = 'sb-update-banner-dismissed';
 const UPDATE_BANNER_CACHE_MS = 12 * 60 * 60 * 1000;

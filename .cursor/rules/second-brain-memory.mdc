@@ -49,4 +49,4 @@ Store condensed summaries, not full transcripts. Tag with `cursor-response` plus
 - User says "share with the team" → `workspace: company`
 - `team` on remember, share, recall, list_recent when multi-team is enabled later; not on id-based tools (get, append, update, etc.)
 
-Full guidance: copy [CURSOR_INSTRUCTIONS.md](https://github.com/tomascnavas/mempal/blob/main/AI_Instructions/CURSOR_INSTRUCTIONS.md) into `~/.cursor/CURSOR_INSTRUCTIONS.md`, or open it from a clone of this repository.
+Full guidance: copy [CURSOR_INSTRUCTIONS.md](https://github.com/tomascnavas/simply/blob/main/AI_Instructions/CURSOR_INSTRUCTIONS.md) into `~/.cursor/CURSOR_INSTRUCTIONS.md`, or open it from a clone of this repository.

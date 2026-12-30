@@ -211,7 +211,7 @@ fn about_metadata(app: &AppHandle, locale: Locale) -> AboutMetadata<'_> {
         authors: Some(crate::credits::author_names()),
         copyright: Some(format!("© {}", crate::credits::CREATOR.name)),
         license: Some("MIT".into()),
-        website: Some("https://github.com/tomascnavas/mempal".into()),
+        website: Some("https://github.com/tomascnavas/simply".into()),
         website_label: Some("GitHub".into()),
         ..Default::default()
     }
