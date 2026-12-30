@@ -38,7 +38,7 @@ function makeStatefulEl(id?: string) {
       contains: (c: string) => classes.has(c),
       toggle: (c: string) => { classes.has(c) ? classes.delete(c) : classes.add(c); },
     },
-    style: {} as Record<string, string>,
+    style: { setProperty() {} } as any,
     innerHTML: "",
     textContent: "",
     value: "",
