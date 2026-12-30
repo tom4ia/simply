@@ -1,5 +1,5 @@
 name: Feature request
-description: A change that would make Mempal more useful
+description: A change that would make simply more useful
 body:
   - type: textarea
     id: problem
