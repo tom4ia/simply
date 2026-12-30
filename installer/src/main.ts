@@ -1262,6 +1262,55 @@ function passwordScreen() {
   pw.focus();
 }
 
+/// Always a whole new sign-in, and the account chosen before is forgotten: the
+/// guard for an existing simply memory comes here to change accounts. Call it
+/// straight from a click, or the browser blocks Cloudflare's window.
+async function signInToCloudflare() {
+  accounts = [];
+  chosenAccount = null;
+  const waiting = () => {
+    // Watching a browser tab: the step has not moved, and nothing on the rail
+    // is clickable while it is out.
+    setRail("cloudflareWaiting", "new");
+    show(
+      brand(),
+      h("h1", {}, [t("cloudflare.waitingTitle")]),
+      h("p", { class: "lede" }, [t("cloudflare.waitingLede")]),
+      h("div", { class: "checklist", role: "status", "aria-live": "polite" }, [
+        h("li", { class: "running" }, [
+          h("span", { class: "check-icon" }, [h("span", { class: "spinner" })]),
+          t("cloudflare.watchingSignIn"),
+        ]),
+      ]),
+      cancelSignInButton(),
+    );
+    // Row 4b (plan §4.4).
+    ridgeSay({
+      key: "mascot.cloudflare.waiting",
+      text: t("mascot.cloudflare.waiting"),
+      state: "idle",
+      persist: "always",
+      dismissMs: 6000,
+    });
+  };
+  currentScreen = waiting;
+  waiting();
+  try {
+    accounts = await invoke<Account[]>("connect_cloudflare");
+    if (accounts.length === 1) {
+      chosenAccount = accounts[0];
+      progressScreen();
+    } else {
+      // Without a back closure here the screen was a dead end for anyone who
+      // signed in with the wrong Cloudflare login (#F1) - the other two
+      // `accountPickerScreen` call sites already wire one.
+      accountPickerScreen(progressScreen, undefined, undefined, () => connectScreen());
+    }
+  } catch (e) {
+    connectScreen(String(e));
+  }
+}
+
 function connectScreen(errorMsg?: string) {
   currentScreen = () => connectScreen(errorMsg);
   setRail("cloudflare", "new");
@@ -1274,49 +1323,7 @@ function connectScreen(errorMsg?: string) {
   ]);
   back.addEventListener("click", () => passwordScreen());
 
-  signIn.addEventListener("click", async () => {
-    const waiting = () => {
-      // Watching a browser tab: the step has not moved, and nothing on the rail
-      // is clickable while it is out.
-      setRail("cloudflareWaiting", "new");
-      show(
-        brand(),
-        h("h1", {}, [t("cloudflare.waitingTitle")]),
-        h("p", { class: "lede" }, [t("cloudflare.waitingLede")]),
-        h("div", { class: "checklist", role: "status", "aria-live": "polite" }, [
-          h("li", { class: "running" }, [
-            h("span", { class: "check-icon" }, [h("span", { class: "spinner" })]),
-            t("cloudflare.watchingSignIn"),
-          ]),
-        ]),
-        cancelSignInButton(),
-      );
-      // Row 4b (plan §4.4).
-      ridgeSay({
-        key: "mascot.cloudflare.waiting",
-        text: t("mascot.cloudflare.waiting"),
-        state: "idle",
-        persist: "always",
-        dismissMs: 6000,
-      });
-    };
-    currentScreen = waiting;
-    waiting();
-    try {
-      accounts = await invoke<Account[]>("connect_cloudflare");
-      if (accounts.length === 1) {
-        chosenAccount = accounts[0];
-        progressScreen();
-      } else {
-        // Without a back closure here the screen was a dead end for anyone who
-        // signed in with the wrong Cloudflare login (#F1) - the other two
-        // `accountPickerScreen` call sites already wire one.
-        accountPickerScreen(progressScreen, undefined, undefined, () => connectScreen());
-      }
-    } catch (e) {
-      connectScreen(String(e));
-    }
-  });
+  signIn.addEventListener("click", () => void signInToCloudflare());
 
   show(
     brand(),
@@ -1506,8 +1513,21 @@ function existingBrainGuardScreen(err: GuardExistingBrainError) {
     // shape of an interruption, and the mark is the first thing that says so.
     guardPanel("brain", h("p", { class: "lede" }, [inCurrentLanguage(err.message)])),
     connectToIt,
+    ...useAnotherAccount(),
     back,
   );
+}
+
+/// The way on for someone who wanted a new simply memory in a different account.
+function useAnotherAccount(): HTMLElement[] {
+  if (!IS_WEB) return [];
+  const another = h("button", { class: "btn-secondary btn-stack" }, [w("existing.another")]);
+  another.addEventListener("click", () => void signInToCloudflare());
+  return [
+    another,
+    h("p", { class: "footnote" }, [w("existing.anotherHow")]),
+    h("p", { class: "footnote" }, [w("existing.oneAccount")]),
+  ];
 }
 
 /// P0-1's other guard outcome: a fixed name is already taken on this account

@@ -23,6 +23,12 @@ export const webTextEn = {
   "error.choosePassword": "Choose a password first.",
   "error.shortPassword": "Use at least {count} characters.",
   "error.existing": "We found your existing simply memory. Connect to it with its password or a team sign-in token.",
+  // “Edit” and “Authorize” are in English on Cloudflare's own page, so they are in every language here.
+  "existing.another": "Use another Cloudflare account",
+  "existing.anotherHow":
+    "You'll sign in again. On Cloudflare's page, select “Edit” to choose another account, then “Authorize”.",
+  "existing.oneAccount":
+    "If you only see one account, sign out of Cloudflare in this browser, then try again with another login.",
   "error.conflict":
     "This Cloudflare account already contains {resource} with the name this installer needs. Nothing was changed. Choose another account or go back.",
   "resource.memoryStorage": "memory storage",
