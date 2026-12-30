@@ -18,7 +18,9 @@
   <a href="README.md">English</a>
 </p>
 
-<!-- DEMO_VIDEO -->
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/tomascnavas/mempal@3e2e2e250f1aa384c7b2662af70c276bd6626c3b/assets/readme/simply-demo-es.mp4"><img src="assets/readme/demo-poster-es.png" alt="Ver el video de demostración de simply (37 segundos, con sonido)" width="900"></a>
+</p>
 
 <p align="center">
   <img src="assets/readme/home-light.png" alt="La pantalla de inicio del panel de simply, con datos de ejemplo" width="900">
