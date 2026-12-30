@@ -1120,6 +1120,22 @@ async function renderRailNote() {
   return body
 }
 
+/**
+ * Which panels show depends on the data, so a row can come up short. The two
+ * custom properties widen it at the two multi-column breakpoints (board.css).
+ */
+function fillBoardRows(board) {
+  const panels = [...board.children]
+  const wide = panels.map((el) => Number((/\bspan(\d+)\b/.exec(el.className) || [])[1]) || 12)
+  const mid = panels.map((el, i) => (wide[i] >= 8 || /\bdecide\b/.test(el.className) ? 12 : 6))
+  const wideFilled = fillRowSpans(wide)
+  const midFilled = fillRowSpans(mid)
+  panels.forEach((el, i) => {
+    el.style.setProperty('--span-wide', wideFilled[i])
+    el.style.setProperty('--span-mid', midFilled[i])
+  })
+}
+
 async function renderBoard(brief) {
   const tilesEl = document.getElementById('board-tiles'), board = document.getElementById('board')
   if (!tilesEl || !board) return
@@ -1156,6 +1172,7 @@ async function renderBoard(brief) {
     try { await fn(board, brief) } catch (e) { console.error('board panel failed:', e) }
   }
   if (token !== _boardRenderToken) return
+  fillBoardRows(board)
   let health
   try { health = await renderRailNote() } catch (e) { console.error('rail note failed:', e) }
   if (typeof renderWhatsNewLine === 'function') renderWhatsNewLine(health)

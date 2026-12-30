@@ -104,6 +104,19 @@
   grid-column: span 3;
 }
 
+/* Set by fillBoardRows (board.js) once the panels are in: a short row is widened to the edge. */
+@media (min-width: 1240.02px) {
+  .board > .panel {
+    grid-column: span var(--span-wide, 12);
+  }
+}
+
+@media (min-width: 900.02px) and (max-width: 1240px) {
+  .board > .panel {
+    grid-column: span var(--span-mid, 12);
+  }
+}
+
 .panel-head {
   display: flex;
   align-items: flex-start;
@@ -597,6 +610,22 @@
   margin-left: auto;
 }
 
+/* The range control and the table button drop to a second line together with
+   their labels whole, instead of squeezing until the labels break. */
+.growth .panel-head {
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.growth .panel-head > div:first-child {
+  flex: 1 1 200px;
+}
+
+.growth .seg button,
+.growth .panel-head .btn {
+  white-space: nowrap;
+}
+
 /* ── Area chart ───────────────────────────────────────────────────────── */
 .panel.growth {
   display: flex;
@@ -1023,7 +1052,7 @@
    own small caps label above its own rows — .task's own top border already
    separates rows within a group, so only the group boundary itself needs a
    gap. */
-.loops-group + .loops-group {
+.loops-group {
   margin-top: 14px;
 }
 

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { initializeDatabase, resetDatabaseInit } from "../../src/db/init";
 import { makeMemoryKV, makeTestEnv } from "../helpers/make-env";
 import { makeSqliteD1, type SqliteD1 } from "../helpers/sqlite-d1";
-import { VERSIONS_SINCE_KV_KEY } from "../../src/constants";
+import { UPGRADED_AT_KV_KEY, VERSIONS_SINCE_KV_KEY } from "../../src/constants";
 
 let d1: SqliteD1;
 const envFor = (sqlite: SqliteD1, kv: KVNamespace = makeMemoryKV()) =>
@@ -120,6 +120,7 @@ describe("versions:since", () => {
     await initializeDatabase(envFor(d1, kv));
     const fresh = await kv.get(VERSIONS_SINCE_KV_KEY);
     expect(Number(fresh)).toBeGreaterThan(0);
+    expect(await kv.get(UPGRADED_AT_KV_KEY)).toBeNull();
 
     // Later isolate on the same brain: table present, so the value is not rewritten.
     resetDatabaseInit();
@@ -135,6 +136,7 @@ describe("versions:since", () => {
     kv = makeMemoryKV();
     await initializeDatabase(envFor(d1, kv));
     expect(Number(await kv.get(VERSIONS_SINCE_KV_KEY))).toBeGreaterThan(0);
+    expect(Number(await kv.get(UPGRADED_AT_KV_KEY))).toBeGreaterThan(0);
   });
 
   it("a failed probe never writes versions:since", async () => {

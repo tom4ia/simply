@@ -4,7 +4,7 @@ import { resolveConfig, type Config } from "../config";
 import { z } from "zod";
 import { registerMemoryExplorer, memoryExplorerToolMeta } from "../ui/memory-explorer";
 import { SB_VERSION, type Env } from "../env";
-import { RECALL_MAX_TOP_K, SEMANTIC_UNAVAILABLE_DETAIL, VECTORIZE_FIX_HINT } from "../constants";
+import { RECALL_MAX_TOP_K, semanticUnavailableDetail, vectorizeFixHint } from "../constants";
 import { buildEntryFilterQuery, captureEntry } from "../capture/entry";
 import { COUNTERPARTY_NAME_MAX_CHARS, partitionIgnoredTags, t7ReplyText, validateT7Capture, type T7CaptureInput } from "../capture/t7-capture";
 import { appendToEntry, EntryGoneError, updateEntryContent, WriteConflictError } from "../capture/store";
@@ -973,7 +973,7 @@ export function buildMcpServer(
         content: [{
           type: "text",
           text: `Appended to entry ${id}. The original content is preserved and your update has been added with today's date.`
-            + (indexed ? "" : ` Note: it was not indexed for semantic search because the Vectorize index is missing, so it is findable by keyword only. Fix: ${VECTORIZE_FIX_HINT}.`),
+            + (indexed ? "" : ` Note: it was not indexed for semantic search because the Vectorize index is missing, so it is findable by keyword only. Fix: ${vectorizeFixHint(cfg.EMBEDDING_DIM)}.`),
         }],
       };
     }
@@ -1110,7 +1110,7 @@ export function buildMcpServer(
         return {
           content: [{
             type: "text",
-            text: `Updated memory ${id}. Search by meaning is unavailable because the Vectorize index is missing, so it is findable by its words only. Fix: ${VECTORIZE_FIX_HINT}.${noteSuffix}${endSuffix}`,
+            text: `Updated memory ${id}. Search by meaning is unavailable because the Vectorize index is missing, so it is findable by its words only. Fix: ${vectorizeFixHint(cfg.EMBEDDING_DIM)}.${noteSuffix}${endSuffix}`,
           }],
         };
       }
@@ -1273,7 +1273,7 @@ export function buildMcpServer(
       const { matches, insight, semanticUnavailable, queryTokens, compoundStale, asOf: asOfHeader, standing, receipt } = await recallEntries({ query, topK, tag, after, before, kind: kind as MemoryKind | undefined, hops, synthesize: false, project: projectRows, explain, channel: "mcp" }, env, ctx, cfg, { identity, workspaceFilter: workspace, teamId: teamRead.teamId, asOf });
 
       const notice = semanticUnavailable
-        ? `Note: semantic search was unavailable or incomplete for this query, so these results may be keyword matches only. ${SEMANTIC_UNAVAILABLE_DETAIL}\n\n`
+        ? `Note: semantic search was unavailable or incomplete for this query, so these results may be keyword matches only. ${semanticUnavailableDetail(cfg.EMBEDDING_DIM)}\n\n`
         : "";
 
       if (!matches.length) {

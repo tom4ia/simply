@@ -56,6 +56,8 @@ Los recuerdos marcados como tareas aparecen en un tablero, para que lo que le de
 
 Mira en un grafo cómo se conectan tus recuerdos, o pídele a un agente las conexiones de uno de ellos.
 
+<img src="assets/readme/graph-light.png" alt="El grafo de recuerdos en el panel, con datos de ejemplo" width="900">
+
 ### Y además
 
 - **Historial y deshacer.** Mira qué cambió en un recuerdo y revierte el último cambio. Los recuerdos olvidados quedan en la papelera 14 días, si no cambias ese plazo.

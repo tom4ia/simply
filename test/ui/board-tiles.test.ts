@@ -22,7 +22,7 @@ function fakeDoc() {
       tag,
       children: [] as any[],
       dataset: {},
-      style: {},
+      style: { setProperty(k: string, v: string) { this[k] = String(v); } } as any,
       hidden: false,
       className: "",
       textContent: "",

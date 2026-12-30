@@ -379,9 +379,11 @@ function normalizeEntry(e) {
 function vectorizeHealthBanner(health) {
   if (!health || !health.vectorize || health.vectorize.ok) return null;
   const name = health.vectorize.indexName || 'mempal-vectors';
+  // A Worker too old to report its dimensions is a 384 install.
+  const dim = Number(health.vectorize.dimensions) || 384;
   return {
     title: t('upkeep.vectorizeBannerTitle', { name }),
-    command: 'npx wrangler vectorize create ' + name + ' --dimensions=384 --metric=cosine\n\n' +
+    command: 'npx wrangler vectorize create ' + name + ' --dimensions=' + dim + ' --metric=cosine\n\n' +
       'npx wrangler vectorize create-metadata-index ' + name + ' --propertyName=workspace_id --type=string',
     gui: t('upkeep.vectorizeBannerGui'),
   };
@@ -1232,9 +1234,45 @@ function editedCanonicalAt(tags) {
   return null
 }
 
+/**
+ * Decides which labels fit. Candidates come in priority order, each with the
+ * boxes it would accept, best first; one that would touch a box already taken
+ * gets null instead of being drawn over it.
+ */
+function placeLabels(candidates, taken) {
+  const placed = [...taken]
+  const hits = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+  return candidates.map((boxes) => {
+    const box = boxes.find((b) => !placed.some((p) => !(p.owner && p.owner === b.owner) && hits(b, p)))
+    if (!box) return null
+    placed.push({ x: box.x, y: box.y, w: box.w, h: box.h })
+    return box
+  })
+}
+
+/** Widens panels so every row of the 12-column board ends at the right edge. Shares the spare columns from the last panel back. */
+function fillRowSpans(spans) {
+  const out = []
+  let row = []
+  let used = 0
+  const flush = () => {
+    for (let i = row.length - 1; used < 12 && row.length; i = (i || row.length) - 1) { row[i]++; used++ }
+    out.push(...row)
+    row = []
+    used = 0
+  }
+  for (const s of spans) {
+    if (used + s > 12) flush()
+    row.push(s)
+    used += s
+  }
+  flush()
+  return out
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   // downloadTextFile is deliberately absent: it needs a live URL and Blob, and
   // it is exercised through its two callers (exportMemories in js/settings.js
   // and exportActivityCsv in js/activity.js) rather than in isolation.
-  module.exports = { escHtml, escAttr, toDateStr, parseRecallResult, normalizeEntry, vectorizeHealthBanner, vectorizeBannerHtml, syncVectorizeBanner, workspaceFilterChip, syncWorkspaceFilterChip, isSystemTag, humanTags, projectTagsOf, projectChipsHtml, assignGraphClusters, packGraphNodes, packGraphCircles, filterGraphByActor, memoryTagsOf, memoryHasTag, memoryPassesTaskVisibility, taskVisibilityForTag, filterGraphByTaskVisibility, captureDefaultKey, csvCell, csvDocument, layerChipHtml, standingBadgeHtml, heldReason, heldChipHtml, editedCanonicalAt, providerName };
+  module.exports = { escHtml, escAttr, toDateStr, parseRecallResult, normalizeEntry, vectorizeHealthBanner, vectorizeBannerHtml, syncVectorizeBanner, workspaceFilterChip, syncWorkspaceFilterChip, isSystemTag, humanTags, projectTagsOf, projectChipsHtml, assignGraphClusters, packGraphNodes, packGraphCircles, placeLabels, fillRowSpans, filterGraphByActor, memoryTagsOf, memoryHasTag, memoryPassesTaskVisibility, taskVisibilityForTag, filterGraphByTaskVisibility, captureDefaultKey, csvCell, csvDocument, layerChipHtml, standingBadgeHtml, heldReason, heldChipHtml, editedCanonicalAt, providerName };
 }

@@ -333,6 +333,11 @@ describe("vectorizeHealthBanner", () => {
     expect(b.gui).toContain("Vectorize Edit");
   });
 
+  it("asks for the dimensions the Worker reports, not always 384", () => {
+    const b = vectorizeHealthBanner({ ok: false, vectorize: { ok: false, indexName: "mempal-vectors", dimensions: 1024 } });
+    expect(b.command).toContain("--dimensions=1024 ");
+  });
+
   it("falls back to the default index name when indexName is absent", () => {
     const b = vectorizeHealthBanner({ ok: false, vectorize: { ok: false } });
     expect(b.command).toContain("mempal-vectors");
