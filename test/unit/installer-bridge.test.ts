@@ -49,6 +49,10 @@ describe("what it relays", () => {
       ["GET", "/zones"],
       ["GET", "/user/tokens"],
       ["DELETE", at("/workers/scripts/mempal")],
+      ["DELETE", at("/workers/scripts/simply")],
+      ["GET", at("/workers/scripts/simply")],
+      ["GET", at("/workers/scripts/simply/secrets")],
+      ["DELETE", at("/workers/scripts/simply/secrets/AUTH_TOKEN")],
       ["DELETE", at("/d1/database/x")],
       ["PUT", at("/workers/scripts/another-worker")],
       ["GET", at("/workers/scripts/mempal")],
@@ -76,14 +80,34 @@ describe("what it relays", () => {
     }
   });
 
+  it("relays the same calls for both Worker names, and for nothing that resembles them", () => {
+    const calls = [
+      ["GET", "/settings"], ["PUT", ""], ["PUT", "/secrets"], ["PUT", "/schedules"],
+      ["POST", "/subdomain"], ["POST", "/assets-upload-session"],
+    ];
+    const allowed = (name: string) =>
+      calls.filter(([method, rest]) => allowedTarget(method, at(`/workers/scripts/${name}${rest}`), new URLSearchParams()));
+    expect(allowed("simply")).toEqual(calls);
+    expect(allowed("mempal")).toEqual(calls);
+    for (const other of [
+      "simply2", "xsimply", "simply-db", "Simply", "SIMPLY", "mempal2", "xmempal", "mempal-bridge", "simplymempal",
+      "simply|mempal", "simply/mempal", "simply%20", "simply.", "simpl", "", ".*",
+    ]) {
+      expect(allowed(other), other).toEqual([]);
+    }
+    for (const index of ["simply-vectors", "simply"]) {
+      expect(allowedTarget("GET", at(`/vectorize/v2/indexes/${index}`), new URLSearchParams()), index).toBeNull();
+    }
+  });
+
   it("can never delete, and never reads a database", () => {
     expect(ALLOWED.map((r) => r.method)).not.toContain("DELETE");
     expect(ALLOWED.some((r) => r.path.test(at("/d1/database/some-id/query")))).toBe(false);
   });
 
-  it("sets the simply memory's password and no other secret", async () => {
-    cf.scripts.set("mempal", { bindings: [] });
-    const put = (body: string) => call(`/api${at("/workers/scripts/mempal/secrets")}`, { method: "PUT", body });
+  it.each(["simply", "mempal"])("sets the password of %s and no other secret", async (name) => {
+    cf.scripts.set(name, { bindings: [] });
+    const put = (body: string) => call(`/api${at(`/workers/scripts/${name}/secrets`)}`, { method: "PUT", body });
     const good = { name: "AUTH_TOKEN", text: "a new password", type: "secret_text" };
     for (const body of [
       "",
@@ -101,7 +125,7 @@ describe("what it relays", () => {
     expect(cf.upstream).toEqual([]);
 
     expect((await put(JSON.stringify({ ...good, extra: "dropped" }))).status).toBe(200);
-    expect(cf.scripts.get("mempal")!.bindings).toEqual([good]);
+    expect(cf.scripts.get(name)!.bindings).toEqual([good]);
     expect(cf.upstream.map((u) => u.url).join()).not.toContain("password");
   });
 
@@ -138,7 +162,7 @@ describe("what it relays", () => {
     expect((await cf.throughBridge(request)).status).toBe(401);
   });
 
-  it("covers the names the Worker is really deployed with", () => {
+  it("covers the names the Deploy button and the command line use, which existing installs have", () => {
     const wrangler = read("wrangler.jsonc");
     expect(wrangler).toContain('"name": "mempal"');
     expect(wrangler).toContain('"index_name": "mempal-vectors"');
@@ -192,7 +216,7 @@ describe("the sign-in", () => {
 
 describe("nothing is kept", () => {
   it("has no storage and no logging, in the bridge or in the page", () => {
-    const files = ["client", "backend", "provision", "mempal", "oauth", "popup", "bundle"].map(
+    const files = ["client", "backend", "provision", "names", "mempal", "oauth", "popup", "bundle"].map(
       (f) => `installer/src/cloudflare/${f}.ts`,
     );
     for (const file of ["bridge/src/index.ts", "installer/src/web/callback.ts", ...files]) {

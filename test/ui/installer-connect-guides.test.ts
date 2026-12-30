@@ -4,7 +4,7 @@ import type { Page } from "puppeteer-core";
 import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS, chatPrompt } from "../../installer/src/web/apps";
 import { VIEWPORTS, chromePath, headingIs, press, run, shot, startInstaller, type Installer } from "../helpers/installer-page";
 
-const LINK = "https://mempal.example.com/mcp";
+const LINK = "https://simply.example.com/mcp";
 const READY = [...PERSONAL_AGENTS, ...CODING_TOOLS];
 
 /** Every highlighted button on screen. There must only ever be one. */

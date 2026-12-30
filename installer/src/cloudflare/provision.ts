@@ -6,6 +6,7 @@
 import type { ProvisionStep, ResetStep } from "../platform/backend";
 import type { WorkerBundle, WorkerManifest } from "./bundle";
 import { CfError, type Binding, type CfClient, type Sleep } from "./client";
+import { FIRST_WORKER_NAME, WORKER_NAME, WORKER_NAMES, type WorkerName } from "./names";
 import { NEW_INSTALL_SEARCH } from "./search";
 import { w } from "../i18n/web-text";
 import { checkCapture, checkHealth, checkSearchModel, probeExisting, turnOnTeamMode, type Answer } from "./mempal";
@@ -19,7 +20,8 @@ const WAIT_MS = 8000;
 export type ResourceKind = "memoryStorage" | "smartSearch" | "webApp";
 
 export type Preflight =
-  | { kind: "clear" }
+  /** `script` is the Worker to create, or to finish. */
+  | { kind: "clear"; script: WorkerName }
   | { kind: "existing"; url: string }
   | { kind: "conflict"; resourceKind: ResourceKind };
 
@@ -32,6 +34,8 @@ export interface Created {
   d1?: string;
   kv?: string;
   vectorize?: boolean;
+  /** The Worker it is for. Missing in one started before the rename. */
+  script?: string;
 }
 
 /** One hostname label, so a value from an API can never move an address to another host. */
@@ -50,7 +54,10 @@ export function looksLikeMempal(bindings: Binding[], vectorizeName: string): boo
   );
 }
 
-/** Reads everything with a fixed name before anything is created. */
+/**
+ * Reads everything with a fixed name before anything is created. An account has
+ * one install: a simply memory under either name is found, never doubled.
+ */
 export async function preflight(client: CfClient, manifest: WorkerManifest, created: Created): Promise<Preflight> {
   const [subdomain, scripts, d1, kv, vectorize] = await Promise.all([
     client.accountSubdomain(),
@@ -59,41 +66,54 @@ export async function preflight(client: CfClient, manifest: WorkerManifest, crea
     client.findKv(KV_TITLE),
     client.vectorizeExists(manifest.vectorizeName),
   ]);
-  if (scripts.includes(manifest.scriptName)) {
-    const bindings = await client.scriptBindings(manifest.scriptName).catch((error: unknown) => {
+  let unfinished: WorkerName | undefined;
+  const taken: WorkerName[] = [];
+  for (const name of WORKER_NAMES.filter((n) => scripts.includes(n))) {
+    const bindings = await client.scriptBindings(name).catch((error: unknown) => {
       if (error instanceof CfError && error.kind === "api") return [];
       throw error;
     });
     // Ours, but setup stopped before it could be opened: nobody has used it.
     if (created.d1 && d1 === created.d1 && bindings.some((b) => b.type === "d1" && (b.database_id ?? b.id) === d1)) {
-      return { kind: "clear" };
+      unfinished = name;
+    } else if (looksLikeMempal(bindings, manifest.vectorizeName) && subdomain && isSafeLabel(subdomain)) {
+      return { kind: "existing", url: workersDevUrl(name, subdomain) };
+    } else {
+      taken.push(name);
     }
-    if (looksLikeMempal(bindings, manifest.vectorizeName) && subdomain && isSafeLabel(subdomain)) {
-      return { kind: "existing", url: workersDevUrl(manifest.scriptName, subdomain) };
-    }
-    return { kind: "conflict", resourceKind: "webApp" };
   }
+  if (unfinished) return { kind: "clear", script: unfinished };
+  // Whatever this browser started is finished under its own name. No name stored
+  // beside it means it was started before the rename.
+  const started = Boolean((d1 && d1 === created.d1) || (kv && kv === created.kv) || (vectorize && created.vectorize));
+  const script = started && created.script !== WORKER_NAME ? FIRST_WORKER_NAME : WORKER_NAME;
+  // An unrecognised `mempal` always stops: it may be an install we cannot read.
+  if (taken.includes(script) || taken.includes(FIRST_WORKER_NAME)) return { kind: "conflict", resourceKind: "webApp" };
   if ((d1 && d1 !== created.d1) || (kv && kv !== created.kv)) {
     return { kind: "conflict", resourceKind: "memoryStorage" };
   }
   if (vectorize && !created.vectorize) return { kind: "conflict", resourceKind: "smartSearch" };
-  return { kind: "clear" };
+  return { kind: "clear", script };
 }
 
-export async function discover(client: CfClient, manifest: WorkerManifest): Promise<{ name: string; url: string }[]> {
+export async function discover(client: CfClient, manifest: WorkerManifest): Promise<{ name: WorkerName; url: string }[]> {
   const subdomain = await client.accountSubdomain();
   if (!subdomain || !isSafeLabel(subdomain)) {
     throw w("error.noWebAddress");
   }
-  const name = manifest.scriptName;
-  if (!(await client.listWorkers()).includes(name)) return [];
-  if (!looksLikeMempal(await client.scriptBindings(name), manifest.vectorizeName)) return [];
-  return [{ name, url: workersDevUrl(name, subdomain) }];
+  const scripts = await client.listWorkers();
+  const found: { name: WorkerName; url: string }[] = [];
+  for (const name of WORKER_NAMES.filter((n) => scripts.includes(n))) {
+    if (looksLikeMempal(await client.scriptBindings(name), manifest.vectorizeName)) {
+      found.push({ name, url: workersDevUrl(name, subdomain) });
+    }
+  }
+  return found;
 }
 
 export function slugify(name: string): string {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").slice(0, 40).replace(/-$/, "");
-  return slug || "mempal";
+  return slug || "simply";
 }
 
 async function ensureSubdomain(client: CfClient, accountName: string): Promise<string> {
@@ -169,6 +189,8 @@ export function workerMetadata(
 export interface ProvisionInput {
   client: CfClient;
   bundle: WorkerBundle;
+  /** From `preflight`. */
+  script: WorkerName;
   accountName: string;
   password: string;
   teamMode: boolean;
@@ -182,9 +204,9 @@ export interface ProvisionInput {
 
 /** Returns the new Mempal's address once it has answered and saved something. */
 export async function provision(input: ProvisionInput): Promise<string> {
-  const { client, bundle, password, created, save, sleep } = input;
+  const { client, bundle, script, password, created, save, sleep } = input;
   const { manifest } = bundle;
-  const script = manifest.scriptName;
+  created.script = script;
 
   const step = async <T>(id: ProvisionStep["step"], work: () => Promise<T>): Promise<T> => {
     input.onStep({ step: id, status: "running" });
@@ -265,6 +287,7 @@ export async function provision(input: ProvisionInput): Promise<string> {
     delete created.d1;
     delete created.kv;
     delete created.vectorize;
+    delete created.script;
     save();
     await settle(() => checkHealth(input.fetch, url, password), w("error.notAnswering"));
     if (multilingual) {

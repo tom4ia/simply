@@ -12,7 +12,7 @@ import { w, type WebKey } from "../i18n/web-text";
 import type { CloudflareBackend, InstallDetails, ProvisionStep } from "./backend";
 
 // example.com is reserved, so a sample link can never reach somebody's Worker.
-const SAMPLE_URL = "https://mempal.example.com";
+const SAMPLE_URL = "https://simply.example.com";
 
 const scenario = new URLSearchParams(window.location.search).get("preview");
 const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
@@ -99,7 +99,7 @@ export const previewBackend: CloudflareBackend = {
 
   async discover() {
     await wait(1200);
-    return [{ name: "mempal", url: SAMPLE_URL }];
+    return [{ name: "simply", url: SAMPLE_URL }];
   },
 
   // The address and password are ignored on purpose, so a real one typed here

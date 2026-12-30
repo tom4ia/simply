@@ -28,8 +28,8 @@ describe("installing for one person", () => {
     const details = await install(backend);
 
     expect(details).toEqual({
-      workerUrl: "https://mempal.acme-corp-s-account.workers.dev",
-      mcpUrl: "https://mempal.acme-corp-s-account.workers.dev/mcp",
+      workerUrl: "https://simply.acme-corp-s-account.workers.dev",
+      mcpUrl: "https://simply.acme-corp-s-account.workers.dev/mcp",
       teamMode: false,
     });
     expect(counts()).toEqual(ONE_OF_EACH);
@@ -48,7 +48,7 @@ describe("installing for one person", () => {
     const backend = cf.backend();
     await backend.signIn();
     await install(backend);
-    expect(cf.scripts.get("mempal")!.bindings).toEqual([
+    expect(cf.scripts.get("simply")!.bindings).toEqual([
       { type: "d1", name: "DB", database_id: "d1-0" },
       { type: "vectorize", name: "VECTORIZE", index_name: "mempal-vectors" },
       { type: "kv_namespace", name: "OAUTH_KV", namespace_id: "0".repeat(32) },
@@ -106,7 +106,7 @@ describe("the search model", () => {
     const puts = cf.upstream.filter((u) => u.method === "PUT").map((u) => u.url);
     expect(puts.findIndex((u) => u.endsWith("/values/config:overrides"))).toBeGreaterThan(-1);
     expect(puts.findIndex((u) => u.endsWith("/values/config:overrides"))).toBeLessThan(
-      puts.findIndex((u) => u.endsWith("/workers/scripts/mempal")),
+      puts.findIndex((u) => u.endsWith("/workers/scripts/simply")),
     );
     expect(cf.mempalCalls.indexOf("GET /config")).toBeLessThan(cf.mempalCalls.indexOf("POST /capture"));
   });
@@ -255,7 +255,7 @@ describe("when an install stops halfway", () => {
     ["the search index", "POST", "/vectorize/v2/indexes"],
     ["the search filter", "POST", "/metadata_index/create"],
     ["the dashboard files", "POST", "/assets-upload-session"],
-    ["the Worker", "PUT", "/workers/scripts/mempal"],
+    ["the Worker", "PUT", "/workers/scripts/simply"],
   ];
 
   for (const [what, method, end] of POINTS) {
@@ -294,7 +294,7 @@ describe("when an install stops halfway", () => {
   const LATER: typeof POINTS = [
     ...POINTS,
     ["the schedule", "PUT", "/schedules"],
-    ["the web address", "POST", "/workers/scripts/mempal/subdomain"],
+    ["the web address", "POST", "/workers/scripts/simply/subdomain"],
   ];
 
   for (const [what, method, end] of LATER) {
@@ -357,7 +357,7 @@ describe("when an install stops halfway", () => {
     await backend.signIn();
     await expect(install(backend)).rejects.toMatchObject({
       kind: "existingBrainFound",
-      url: "https://mempal.acme-corp-s-account.workers.dev",
+      url: "https://simply.acme-corp-s-account.workers.dev",
     });
     expect(counts()).toEqual(ONE_OF_EACH);
   });
@@ -380,12 +380,12 @@ describe("an account that is not empty", () => {
 
     const third = cf.backend();
     await third.signIn();
-    expect(await third.discover(ACCOUNT)).toEqual([{ name: "mempal", url: workerUrl }]);
+    expect(await third.discover(ACCOUNT)).toEqual([{ name: "simply", url: workerUrl }]);
     expect(cf.tokens.size).toBe(0);
   });
 
   it("never takes over a Worker or a database it did not create", async () => {
-    cf.scripts.set("mempal", { bindings: [{ type: "kv_namespace", name: "X" }] });
+    cf.scripts.set("simply", { bindings: [{ type: "kv_namespace", name: "X" }] });
     let backend = cf.backend();
     await backend.signIn();
     await expect(install(backend)).rejects.toMatchObject({ kind: "resourceNameConflict", resourceKind: "webApp" });
@@ -441,14 +441,14 @@ describe("a forgotten password", () => {
     Response.json({ success: false, errors: [{ code: 1, message }] }, { status });
 
   it("is replaced in place, with one write, and leaves everything else alone", async () => {
-    const before = cf.scripts.get("mempal")!.bindings.filter((b) => b.name !== "AUTH_TOKEN");
+    const before = cf.scripts.get("simply")!.bindings.filter((b) => b.name !== "AUTH_TOKEN");
     const backend = await reset(url, `  ${NEW} `);
 
     expect(cf.password).toBe(NEW);
     expect(writes().map((u) => [u.method, new URL(u.url).pathname.split(ACCOUNT)[1]])).toEqual([
-      ["PUT", "/workers/scripts/mempal/secrets"],
+      ["PUT", "/workers/scripts/simply/secrets"],
     ]);
-    expect(cf.scripts.get("mempal")!.bindings.filter((b) => b.name !== "AUTH_TOKEN")).toEqual(before);
+    expect(cf.scripts.get("simply")!.bindings.filter((b) => b.name !== "AUTH_TOKEN")).toEqual(before);
     expect(cf.memories).toEqual(["simply setup complete"]);
     expect(cf.mempalCalls).toEqual(["GET /health"]);
     expect(steps).toEqual(["secret:running", "secret:done", "confirm:running", "confirm:done"]);
@@ -536,23 +536,125 @@ describe("a forgotten password", () => {
     expect(cf.password).toBe(NEW);
     cf.upstream = [];
 
-    await expect(reset("https://mempal.someone-else.workers.dev")).rejects.toMatchObject({
+    await expect(reset("https://simply.someone-else.workers.dev")).rejects.toMatchObject({
       stage: "notSent",
       detail: expect.stringMatching(/didn't find this simply memory/),
     });
     await expect(reset("https://memory.example.com")).rejects.toMatchObject({ stage: "notSent" });
-    cf.scripts.set("mempal", { bindings: [{ type: "kv_namespace", name: "X" }] });
+    cf.scripts.set("simply", { bindings: [{ type: "kv_namespace", name: "X" }] });
     await expect(reset()).rejects.toMatchObject({ detail: expect.stringMatching(/didn't find this simply memory/) });
     expect(writes()).toEqual([]);
   });
 
   it("explains the manual way for an address it cannot reach", () => {
     const { resettableAddress } = cf.backend();
+    expect(resettableAddress("simply.acme.workers.dev/mcp")).toBe("https://simply.acme.workers.dev");
     expect(resettableAddress("mempal.acme.workers.dev/mcp")).toBe("https://mempal.acme.workers.dev");
-    for (const other of ["https://memory.example.com", "https://other.acme.workers.dev", "https://mempal.workers.dev"]) {
+    for (const other of ["https://memory.example.com", "https://other.acme.workers.dev", "https://simply.workers.dev", "https://simply2.acme.workers.dev", "https://xsimply.acme.workers.dev"]) {
       expect(() => resettableAddress(other), other).toThrow(/Cloudflare dashboard/);
     }
     expect(() => resettableAddress("")).toThrow(/complete web address/);
+  });
+});
+
+describe("an account from before the rename to simply", () => {
+  const KV = "0".repeat(32);
+  const url = "https://mempal.acme.workers.dev";
+  const writes = () =>
+    cf.upstream.filter((u) => u.method !== "GET" && u.url.includes("/client/v4/")).map((u) => u.url.split(ACCOUNT)[1]);
+  const saved = (record: object) => {
+    const items = new Map([[`simply-unfinished-setup:${ACCOUNT}`, JSON.stringify(record)]]);
+    return {
+      items,
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+      removeItem: (key: string) => void items.delete(key),
+    };
+  };
+  const worker = () => ({
+    bindings: [
+      { type: "d1", name: "DB", database_id: "d1-0" },
+      { type: "vectorize", name: "VECTORIZE", index_name: "mempal-vectors" },
+      { type: "kv_namespace", name: "OAUTH_KV", namespace_id: KV },
+      { type: "secret_text", name: "AUTH_TOKEN", text: PASSWORD },
+    ],
+  });
+  const UNRELATED = { bindings: [{ type: "kv_namespace", name: "X" }] };
+
+  beforeEach(() => {
+    cf.subdomain = "acme";
+    cf.d1.push({ uuid: "d1-0", name: "mempal-db" });
+    cf.kv.push({ id: KV, title: "mempal-oauth" });
+    cf.vectorize.push("mempal-vectors");
+    cf.dimensions.set("mempal-vectors", 1024);
+  });
+
+  it("finds its mempal Worker and creates nothing beside it", async () => {
+    cf.scripts.set("mempal", worker());
+    cf.live = true;
+    let backend = cf.backend();
+    await backend.signIn();
+    await expect(install(backend)).rejects.toMatchObject({ kind: "existingBrainFound", url });
+    backend = cf.backend();
+    await backend.signIn();
+    expect(await backend.discover(ACCOUNT)).toEqual([{ name: "mempal", url }]);
+    expect(writes()).toEqual([]);
+    expect([...cf.scripts.keys()]).toEqual(["mempal"]);
+  });
+
+  it("resets the password of the mempal Worker, also next to an unrelated one called simply", async () => {
+    cf.scripts.set("simply", UNRELATED);
+    cf.scripts.set("mempal", worker());
+    cf.live = true;
+    const backend = cf.backend();
+    await backend.signIn();
+    await expect(install(backend)).rejects.toMatchObject({ kind: "existingBrainFound", url });
+    await backend.signIn();
+    await backend.resetPassword(url, "a brand new password", () => undefined);
+    expect(cf.password).toBe("a brand new password");
+    expect(writes()).toEqual(["/workers/scripts/mempal/secrets"]);
+    expect(cf.scripts.get("simply")).toBe(UNRELATED);
+  });
+
+  // What the installer stored before the rename: ids, and no Worker name.
+  const RECORD = { d1: "d1-0", kv: KV, vectorize: true };
+
+  it("finishes a half-done mempal install as mempal, on its own database", async () => {
+    for (const started of [false, true]) {
+      cf.scripts.clear();
+      cf.live = false;
+      // An unrelated `simply` must not get in the way, or be touched.
+      cf.scripts.set("simply", UNRELATED);
+      if (started) cf.scripts.set("mempal", worker());
+      const storage = saved(RECORD);
+      const backend = cf.backend({ storage });
+      await backend.signIn();
+      expect((await install(backend)).workerUrl).toBe(url);
+      expect(cf.scripts.get("simply")).toBe(UNRELATED);
+      expect(cf.scripts.get("mempal")!.bindings).toContainEqual({ type: "d1", name: "DB", database_id: "d1-0" });
+      expect(counts()).toMatchObject({ d1: 1, kv: 1, vectorize: 1 });
+      expect(storage.items.size).toBe(0);
+    }
+  });
+
+  it("starts as simply when nothing of the old attempt is left", async () => {
+    cf.d1 = [];
+    cf.kv = [];
+    cf.vectorize = [];
+    const backend = cf.backend({ storage: saved(RECORD) });
+    await backend.signIn();
+    expect((await install(backend)).workerUrl).toBe("https://simply.acme.workers.dev");
+  });
+
+  it("does not install beside a Worker called mempal it cannot recognise", async () => {
+    cf.d1 = [];
+    cf.kv = [];
+    cf.vectorize = [];
+    cf.scripts.set("mempal", UNRELATED);
+    const backend = cf.backend();
+    await backend.signIn();
+    await expect(install(backend)).rejects.toMatchObject({ resourceKind: "webApp" });
+    expect(writes()).toEqual([]);
   });
 });
 

@@ -163,7 +163,7 @@ npx wrangler deploy --secrets-file .dev.vars
 - El despliegue crea la base de datos `mempal-db` y el espacio KV, así que no tienes que crearlos tú. Si pregunta por el espacio KV, elige **Create new**.
 - El primer despliegue necesita `--secrets-file` porque `AUTH_TOKEN` es obligatorio y no se puede definir antes de que exista el Worker. Para los siguientes basta con `npx wrangler deploy`.
 
-El Worker y sus recursos conservan el nombre anterior del proyecto, `mempal`, para que las instalaciones existentes sigan funcionando.
+El instalador del navegador llama `simply` a tu Worker, así que su dirección es `simply.<tu-subdominio>.workers.dev`. El botón Deploy y la línea de comandos usan el nombre anterior del proyecto, `mempal`, para que actualizar una instalación existente nunca cree otra. La base de datos y el índice de búsqueda se llaman `mempal-db` y `mempal-vectors` en todas las instalaciones.
 
 ## Contribuir
 

@@ -4,6 +4,7 @@
  * bridge. A port of the probes in src-tauri/src/cf/api.rs.
  */
 import { w } from "../i18n/web-text";
+import { WORKER_NAMES } from "./names";
 
 type Fetch = typeof fetch;
 
@@ -87,14 +88,16 @@ export async function probeExisting(fetchImpl: Fetch, url: string, password: str
   }
 }
 
+const RESETTABLE = new RegExp(`^https://(?:${WORKER_NAMES.join("|")})\\.[a-z0-9-]+\\.workers\\.dev$`);
+
 /**
  * The address of a Mempal whose password this page can replace. The bridge only
- * reaches the Worker name the installer uses, so any other address gets the
+ * reaches the Worker names the installer uses, so any other address gets the
  * steps for doing it by hand. Throws the message to show.
  */
 export function resettableAddress(input: string): string {
   const url = normalizeAddress(input);
-  if (/^https:\/\/mempal\.[a-z0-9-]+\.workers\.dev$/.test(url)) return url;
+  if (RESETTABLE.test(url)) return url;
   throw w("error.notResettable");
 }
 

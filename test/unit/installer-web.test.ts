@@ -75,7 +75,7 @@ describe("the browser password helpers", () => {
 });
 
 describe("the apps in the Tools step", () => {
-  const LINK = "https://mempal.sample.workers.dev/mcp";
+  const LINK = "https://simply.sample.workers.dev/mcp";
   const names = (apps: { name: string }[]) => apps.map((a) => a.name);
   const ready = [...PERSONAL_AGENTS, ...CODING_TOOLS];
 
@@ -88,7 +88,7 @@ describe("the apps in the Tools step", () => {
   it("connects Pana and Muse with one text built from the person's own link", () => {
     const text = chatPrompt(LINK);
     expect(text).toContain(`(Streamable HTTP): ${LINK}\n`);
-    expect(text).toContain("at https://mempal.sample.workers.dev/.well-known/oauth-authorization-server,");
+    expect(text).toContain("at https://simply.sample.workers.dev/.well-known/oauth-authorization-server,");
     expect(text).toContain("Never ask me for my simply password.");
     for (const name of ["Pana", "Muse"]) {
       const [first, signIn] = ready.find((a) => a.name === name)!.steps(LINK);
@@ -105,9 +105,21 @@ describe("the apps in the Tools step", () => {
       expect(steps.filter((s) => s.text.includes("sign-in page opens")), app.name).toHaveLength(1);
       const last = steps.at(-1)!.action;
       expect(last?.kind === "copy" && last.text, app.name).toMatch(
-        /^Use simply (\(the “mempal” server\) )?to remember this: "[^"]+ is connected to my simply memory\." Then read that memory back from simply and show me its text and its ID\.$/,
+        /^Use simply to remember this: "[^"]+ is connected to my simply memory\." Then read that memory back from simply and show me its text and its ID\.$/,
       );
     }
+  });
+
+  it("calls the connection simply, and keeps the id an install from before the rename already uses", () => {
+    const copied = (link: string) =>
+      CODING_TOOLS.flatMap((app) => app.steps(link)).map((s) => `${s.text} ${s.note ?? ""} ${s.action?.kind === "copy" ? s.action.text : ""}`).join("\n");
+    const fresh = copied(LINK);
+    expect(fresh).not.toMatch(/mempal/i);
+    expect(fresh).toContain(`claude mcp add --transport http simply --scope user "${LINK}"`);
+    const old = copied("https://mempal.sample.workers.dev/mcp");
+    expect(old).toContain('claude mcp add --transport http mempal --scope user "https://mempal.sample');
+    expect(old).toContain("codex mcp login mempal");
+    expect(old).toContain("Use simply (the “mempal” server) to remember");
   });
 
   it("names a source for every app, and shares a connection both ways", () => {

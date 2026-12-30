@@ -2,6 +2,7 @@ import { w } from "../i18n/web-text";
 
 /** The Worker this site installs, packed by scripts/bundle-web-worker.mjs. */
 export interface WorkerManifest {
+  /** The desktop app's Worker name. This site uses WORKER_NAME (names.ts). */
   scriptName: string;
   compatibilityDate: string;
   compatibilityFlags: string[];

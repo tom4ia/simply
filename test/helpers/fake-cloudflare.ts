@@ -114,7 +114,9 @@ export class FakeCloudflare {
       this.kvValues.set(`${value[1]}/${value[2]}`, await request.text());
       return ok(null);
     }
-    switch (`${request.method} ${rest}`) {
+    const script = /^\/workers\/scripts\/([^/]+)/.exec(rest)?.[1] ?? "";
+    // One set of routes for every Worker name; `script` says which one was asked for.
+    switch (`${request.method} ${rest.replace(/^(\/workers\/scripts\/)[^/]+/, "$1:script")}`) {
       case "GET /workers/subdomain":
         return this.subdomain ? ok({ subdomain: this.subdomain }) : fail("no subdomain", 404);
       case "PUT /workers/subdomain":
@@ -122,8 +124,8 @@ export class FakeCloudflare {
         return ok({ subdomain: this.subdomain });
       case "GET /workers/scripts":
         return ok([...this.scripts.keys()].map((id) => ({ id })));
-      case "GET /workers/scripts/mempal/settings":
-        return ok(this.scripts.get("mempal"));
+      case "GET /workers/scripts/:script/settings":
+        return this.scripts.has(script) ? ok(this.scripts.get(script)) : fail("no such Worker", 404);
       case "GET /d1/database":
         return ok(this.d1);
       case "POST /d1/database": {
@@ -156,7 +158,7 @@ export class FakeCloudflare {
       case "POST /vectorize/v2/indexes/mempal-vectors/metadata_index/create":
         this.metadataIndexes.push((await body()).propertyName);
         return ok({ mutationId: "m" });
-      case "POST /workers/scripts/mempal/assets-upload-session":
+      case "POST /workers/scripts/:script/assets-upload-session":
         // No `success` field: this endpoint really leaves it out.
         return Response.json({ result: { jwt: "session-jwt", buckets: [["0".repeat(32)]] } });
       case "POST /workers/assets/upload": {
@@ -164,43 +166,48 @@ export class FakeCloudflare {
         const file = form.get("0".repeat(32)) as unknown as Blob;
         return (await file.text()) === "aGVsbG8=" ? Response.json({ result: { jwt: "done-jwt" } }) : fail("bad asset");
       }
-      case "PUT /workers/scripts/mempal": {
+      case "PUT /workers/scripts/:script": {
         const form = await request.formData();
         const metadata = JSON.parse(await (form.get("metadata") as unknown as Blob).text());
         const code = form.get("worker.js") as unknown as File;
         if (metadata.assets.jwt !== "done-jwt" || metadata.main_module !== code.name) return fail("bad deploy");
         if (code.type !== "application/javascript+module") return fail("not a module");
-        this.scripts.set("mempal", metadata);
+        this.scripts.set(script, metadata);
         return ok({});
       }
-      case "PUT /workers/scripts/mempal/secrets": {
+      case "PUT /workers/scripts/:script/secrets": {
         const { name, text, type } = await body();
-        const bindings = this.scripts.get("mempal")!.bindings.filter((b) => b.name !== name);
-        this.scripts.set("mempal", { ...this.scripts.get("mempal"), bindings: [...bindings, { type, name, text }] });
+        const bindings = this.scripts.get(script)!.bindings.filter((b) => b.name !== name);
+        this.scripts.set(script, { ...this.scripts.get(script), bindings: [...bindings, { type, name, text }] });
         return ok({ name, type });
       }
-      case "PUT /workers/scripts/mempal/schedules":
+      case "PUT /workers/scripts/:script/schedules":
         this.cron = ((await request.json()) as { cron: string }[]).map((c) => c.cron);
         return ok({});
-      case "POST /workers/scripts/mempal/subdomain":
+      case "POST /workers/scripts/:script/subdomain":
         this.live = (await body()).enabled;
         return ok({});
     }
     return fail(`no route for ${request.method} ${rest}`, 404);
   }
 
+  /** The simply memory in the account, under whichever name it has. */
+  private get installed() {
+    return [...this.scripts.values()].find((s) => s.bindings.some((b) => b.name === "AUTH_TOKEN"));
+  }
+
   get password(): string | undefined {
-    return this.scripts.get("mempal")?.bindings.find((b) => b.name === "AUTH_TOKEN")?.text as string | undefined;
+    return this.installed?.bindings.find((b) => b.name === "AUTH_TOKEN")?.text as string | undefined;
   }
 
   private get boundKv(): unknown {
-    return this.scripts.get("mempal")?.bindings.find((b) => b.type === "kv_namespace")?.namespace_id;
+    return this.installed?.bindings.find((b) => b.type === "kv_namespace")?.namespace_id;
   }
 
   private async mempal(request: Request): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const { pathname, hostname } = new URL(request.url);
     this.mempalCalls.push(`${request.method} ${pathname}`);
-    if (!this.live) throw new TypeError("no such host");
+    if (!this.live || !this.scripts.has(hostname.split(".")[0])) throw new TypeError("no such host");
     const token = request.headers.get("Authorization");
     if (this.settling > 0 || token !== `Bearer ${this.password}`) {
       this.settling--;

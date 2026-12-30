@@ -5,8 +5,8 @@
  * What it must keep true:
  *   - it stores and logs nothing: no bindings, no console calls, and request
  *     logging is off in wrangler.jsonc;
- *   - it is not an open proxy: only the calls in ALLOWED are relayed, for one
- *     Worker name and one index name, and nothing can be deleted through it;
+ *   - it is not an open proxy: only the calls in ALLOWED are relayed, for two
+ *     Worker names and one index name, and nothing can be deleted through it;
  *   - the only secret it can set by itself is the Mempal's password;
  *   - it answers only the installer's own origin;
  *   - it never talks to an installed Mempal, so no memory passes through it.
@@ -23,10 +23,11 @@ const REVOKE_URL = "https://dash.cloudflare.com/oauth2/revoke";
 const MAX_SMALL_BODY = 8 * 1024;
 const MAX_API_BODY = 30 * 1024 * 1024;
 
+import { WORKER_NAMES } from "../../installer/src/cloudflare/names";
 import { SETTINGS_BODY, SETTINGS_KEY } from "../../installer/src/cloudflare/search";
 
-/** The only Worker and index the installer touches (wrangler.jsonc at the root). */
-const SCRIPT = "mempal";
+/** The only Workers and index the installer touches: new installs, and those from before the rename. */
+const SCRIPT = `(?:${WORKER_NAMES.join("|")})`;
 const INDEX = "mempal-vectors";
 
 interface Rule {

@@ -61,13 +61,13 @@ describe.each(CATALOGS)("the Spanish for $name", ({ english, spanish }) => {
     expect(same.filter((text) => !["simply", "Apps", "English", "Italiano", "{message}.", "Claude Code", "Cursor", "Devin", "Codex CLI", "OpenCode", "ChatGPT"].includes(text))).toEqual([]);
     for (const [key, text] of spanish) {
       expect(text.trim(), key).not.toBe("");
-      expect(text, key).not.toMatch(/\bSimply\b|\bvos\b|\bvosotros\b|\busted(es)?\b|\bordenador|\bmempal\b(?!\.)/);
+      expect(text, key).not.toMatch(/\bSimply\b|\bvos\b|\bvosotros\b|\busted(es)?\b|\bordenador|\bmempal\b/);
     }
   });
 });
 
 describe("the guides in Spanish", () => {
-  const LINK = "https://mempal.sample.workers.dev/mcp";
+  const LINK = "https://simply.sample.workers.dev/mcp";
   const guides = () => [...PERSONAL_AGENTS, ...CODING_TOOLS].map((app) => ({ name: app.name, steps: app.steps(LINK) }));
 
   it("have the same steps, and copy the same links, commands and settings", () => {

@@ -69,7 +69,7 @@ export const webTextEs: Record<WebKey, string> = {
   "error.notInAccount":
     "No encontramos esta memoria de simply en la cuenta de Cloudflare con la que iniciaste sesión. Inicia sesión en la cuenta donde está. Si alguien te invitó a su equipo, pídele un nuevo token de acceso.",
   "error.notResettable":
-    "Esta página solo puede restablecer una memoria de simply con una dirección como mempal.tu-nombre.workers.dev. Si la tuya es distinta, abre el Worker de tu memoria de simply en el panel de Cloudflare, ve a Settings y luego a Variables and Secrets, edita AUTH_TOKEN, escribe tu nueva contraseña como valor y elige Deploy. Después vuelve y conéctate con ella.",
+    "Esta página solo puede restablecer una memoria de simply con una dirección como simply.tu-nombre.workers.dev. Si la tuya es distinta, abre el Worker de tu memoria de simply en el panel de Cloudflare, ve a Settings y luego a Variables and Secrets, edita AUTH_TOKEN, escribe tu nueva contraseña como valor y elige Deploy. Después vuelve y conéctate con ella.",
   "error.loadFailed": "No pudimos cargar lo necesario. Revisa tu conexión.",
   "error.notAllowed":
     "Cloudflare no permitió el cambio. Vuelve a iniciar sesión con la cuenta donde está esta memoria de simply.",

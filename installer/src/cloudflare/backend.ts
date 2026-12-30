@@ -86,12 +86,13 @@ export function createBackend(options: BackendOptions): LiveBackend {
     return { workerUrl: url, mcpUrl: `${url}/mcp`, teamMode };
   };
 
-  /** The signed-in account that really holds the Mempal at `url`, by its bindings and not its name alone. */
-  const accountHolding = async (url: string, manifest: WorkerBundle["manifest"]) => {
+  /** The signed-in account and Worker that really holds the Mempal at `url`, by its bindings and not its name alone. */
+  const holderOf = async (url: string, manifest: WorkerBundle["manifest"]) => {
     let problem: unknown;
     for (const { id } of accounts) {
       try {
-        if ((await discover(client(id), manifest)).some((found) => found.url === url)) return id;
+        const held = (await discover(client(id), manifest)).find((found) => found.url === url);
+        if (held) return { accountId: id, script: held.name };
       } catch (error) {
         // An account without a web address throws a string: it holds no Mempal.
         if (error instanceof Error) problem = error;
@@ -156,6 +157,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
         const url = await provision({
           client: api,
           bundle,
+          script: found.script,
           accountName: account.name,
           password,
           teamMode,
@@ -244,9 +246,9 @@ export function createBackend(options: BackendOptions): LiveBackend {
       try {
         url = resettableAddress(address);
         const { manifest } = await options.loadBundle();
-        const accountId = await accountHolding(url, manifest);
+        const { accountId, script } = await holderOf(url, manifest);
         sent = true;
-        await client(accountId).putPassword(manifest.scriptName, password);
+        await client(accountId).putPassword(script, password);
       } catch (error) {
         onStep({ step: "secret", status: "error" });
         if (!(error instanceof Error)) throw resetError("notSent", String(error));

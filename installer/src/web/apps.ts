@@ -11,6 +11,7 @@
 // Where a page does not name a button or field, the step says it in general words
 // and a comment says so.
 
+import { FIRST_WORKER_NAME } from "../cloudflare/names";
 import { w } from "../i18n/web-text";
 
 export type StepAction =
@@ -47,11 +48,19 @@ export interface WaitingApp extends Listed {
   readonly reason: string;
 }
 
-/** The name the connection gets inside each app. Commands use the server id, which existing installs already have. */
+/** The name the connection gets inside each app. */
 const NAME = "simply";
-const SERVER = "mempal";
-/** Coding tools list the connection under its server id, so their test message names both. */
-const inCode = () => w("step.inCode", { name: NAME, server: SERVER });
+/**
+ * The id commands and settings files use. An install from before the rename
+ * keeps the id its connections already have, so a second guide adds no duplicate.
+ */
+const serverId = (link: string) =>
+  new URL(link).hostname.startsWith(`${FIRST_WORKER_NAME}.`) ? FIRST_WORKER_NAME : NAME;
+/** Coding tools list the connection under its server id, so their test message names it when it differs. */
+const inCode = (link: string) => {
+  const server = serverId(link);
+  return server === NAME ? NAME : w("step.inCode", { name: NAME, server });
+};
 
 const CHATGPT_PLUGINS = "https://chatgpt.com/plugins";
 const CLAUDE_CONNECTORS = "https://claude.ai/customize/connectors";
@@ -221,10 +230,10 @@ const command = (text: string, line: string, note?: string): Step => ({
 const settings = (link: string): StepAction => ({
   kind: "copy",
   label: w("code.copySettings"),
-  text: JSON.stringify({ mcpServers: { [SERVER]: { url: link } } }, null, 2),
+  text: JSON.stringify({ mcpServers: { [serverId(link)]: { url: link } } }, null, 2),
 });
 const paste = (): Step => ({ text: w("code.paste") });
-const intoFile = (file: string): Step => ({ text: w("code.file", { file }), note: w("code.fileNote", { server: SERVER }) });
+const intoFile = (file: string, link: string): Step => ({ text: w("code.file", { file }), note: w("code.fileNote", { server: serverId(link) }) });
 
 export const CODING_TOOLS: ReadyApp[] = [
   {
@@ -233,11 +242,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     sources: ["https://code.claude.com/docs/en/mcp"],
     steps: (link) => [
       // User scope, or it would only work in the folder the command ran in.
-      command(w("code.add"), `claude mcp add --transport http ${SERVER} --scope user "${link}"`),
+      command(w("code.add"), `claude mcp add --transport http ${serverId(link)} --scope user "${link}"`),
       paste(),
-      command(w("code.signIn"), `claude mcp login ${SERVER}`),
+      command(w("code.signIn"), `claude mcp login ${serverId(link)}`),
       signIn(),
-      tryIt("Claude Code", w("code.where", { app: "Claude Code" }), inCode()),
+      tryIt("Claude Code", w("code.where", { app: "Claude Code" }), inCode(link)),
     ],
   },
   {
@@ -245,11 +254,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     status: "ready",
     sources: ["https://developers.openai.com/codex/mcp"],
     steps: (link) => [
-      command(w("code.add"), `codex mcp add ${SERVER} --url "${link}"`),
+      command(w("code.add"), `codex mcp add ${serverId(link)} --url "${link}"`),
       paste(),
-      command(w("code.signInIfNeeded"), `codex mcp login ${SERVER}`),
+      command(w("code.signInIfNeeded"), `codex mcp login ${serverId(link)}`),
       signIn(),
-      tryIt("Codex", w("code.where", { app: "Codex" }), inCode()),
+      tryIt("Codex", w("code.where", { app: "Codex" }), inCode(link)),
     ],
   },
   {
@@ -258,11 +267,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     sources: ["https://cursor.com/docs/mcp"],
     steps: (link) => [
       { text: w("code.settings"), action: settings(link) },
-      intoFile("~/.cursor/mcp.json"),
+      intoFile("~/.cursor/mcp.json", link),
       // The page says servers are managed in Customize, not what the sign-in button is called.
-      { text: w("cursor.signIn", { server: SERVER }) },
+      { text: w("cursor.signIn", { server: serverId(link) }) },
       signIn(),
-      tryIt("Cursor", w("cursor.where"), inCode()),
+      tryIt("Cursor", w("cursor.where"), inCode(link)),
     ],
   },
   {
@@ -271,11 +280,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     sources: ["https://docs.devin.ai/desktop/cascade/mcp"],
     steps: (link) => [
       { text: w("code.settings"), action: settings(link) },
-      intoFile("~/.config/devin/mcp_config.json"),
-      { text: w("devin.find", { server: SERVER }) },
+      intoFile("~/.config/devin/mcp_config.json", link),
+      { text: w("devin.find", { server: serverId(link) }) },
       { text: w("devin.authenticate") },
       signIn(),
-      tryIt("Devin", w("code.where", { app: "Devin" }), inCode()),
+      tryIt("Devin", w("code.where", { app: "Devin" }), inCode(link)),
     ],
   },
   {
@@ -283,11 +292,11 @@ export const CODING_TOOLS: ReadyApp[] = [
     status: "ready",
     sources: ["https://opencode.ai/docs/mcp-servers/"],
     steps: (link) => [
-      command(w("code.add"), `opencode mcp add ${SERVER} --global --url "${link}"`),
+      command(w("code.add"), `opencode mcp add ${serverId(link)} --global --url "${link}"`),
       paste(),
-      command(w("code.signIn"), `opencode mcp auth ${SERVER}`),
+      command(w("code.signIn"), `opencode mcp auth ${serverId(link)}`),
       signIn(),
-      tryIt("OpenCode", w("code.where", { app: "OpenCode" }), inCode()),
+      tryIt("OpenCode", w("code.where", { app: "OpenCode" }), inCode(link)),
     ],
   },
 ];

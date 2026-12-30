@@ -72,7 +72,7 @@ export const webTextEn = {
   "error.notInAccount":
     "We didn't find this simply memory in the Cloudflare account you signed in to. Sign in to the account that hosts it. If someone invited you to their team, ask them for a new sign-in token instead.",
   "error.notResettable":
-    "This page can only reset a simply memory whose address looks like mempal.your-name.workers.dev. For any other address, open your simply memory's Worker in the Cloudflare dashboard, go to Settings, then Variables and Secrets, edit AUTH_TOKEN, type your new password as its value, and choose Deploy. Then come back and connect with it.",
+    "This page can only reset a simply memory whose address looks like simply.your-name.workers.dev. For any other address, open your simply memory's Worker in the Cloudflare dashboard, go to Settings, then Variables and Secrets, edit AUTH_TOKEN, type your new password as its value, and choose Deploy. Then come back and connect with it.",
   "error.loadFailed": "We couldn't load what this needs. Check your connection.",
   "error.notAllowed": "Cloudflare did not allow the change. Sign in again with the account that hosts this simply memory.",
   "error.cloudflareUnreachable": "We couldn't reach Cloudflare. Check your connection.",

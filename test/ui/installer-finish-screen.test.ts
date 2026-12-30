@@ -64,7 +64,7 @@ describe.skipIf(!chromePath())("the last screen", () => {
       await page.keyboard.press("Enter");
       expect(await buttons(page)).toEqual(["Open your dashboard", "Copy", "Copy", "Star on GitHub"]);
       expect(await run(page, '[...document.querySelectorAll(".url-value")].map((v) => v.textContent)'))
-        .toEqual(["https://mempal.example.com", "https://mempal.example.com/mcp"]);
+        .toEqual(["https://simply.example.com", "https://simply.example.com/mcp"]);
       await shot(page, `finish-existing-open-${viewport}`);
       await page.close();
     }, 60_000);
