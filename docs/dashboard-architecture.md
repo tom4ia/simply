@@ -65,7 +65,7 @@ against the page rather than maintained by hand.
 | Menu stats, digest, vectorize, classify, export | `js/settings.js` |
 | Trash sheet (`GET /trash`, Restore, Delete forever), Memories foot and menu Data group entry points | `js/trash.js` |
 | Settings panel (trash retention, versions kept; shared with desktop Advanced Settings, contract 4.6) | `js/settings-panel.js` |
-| Brain-version what's-new line (dismissible, 14 days from `history_since`) | `js/whats-new.js` |
+| Brain-version what's-new line (dismissible, upgraded installs only, 14 days from `upgraded_at`) | `js/whats-new.js` |
 | "Out of date" banner (Worker version behind `main`; not dismissible below 4.0.4) | `js/update-banner.js` |
 | Home board "AI tools changed N memories" line, expand/collapse, Undo/Release, Undo all/Release all (`GET /brief`'s `changes`, `POST /undo`, `POST /undo/group`) | `js/ai-changes.js`, `css/ai-changes.css` |
 | Free-plan daily database limit banner (wraps `fetch`; any 429 `daily_limit` response) | `js/daily-limit-banner.js` |

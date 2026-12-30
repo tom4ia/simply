@@ -2,7 +2,7 @@ import { validInputTags, projectSlugError, projectTagError, withProjectTag, MAX_
 import { autoCreateProject } from "../projects/autocreate";
 import type { Env } from "../env";
 import { resolveConfig, type Config } from "../config";
-import { VECTORIZE_FIX_HINT } from "../constants";
+import { vectorizeFixHint } from "../constants";
 import { json } from "../lib/http";
 import { requireIdentity, type Identity } from "../lib/identity";
 import { assertCanEditContent, getReadableEntry } from "../lib/entry-access";
@@ -333,7 +333,7 @@ export async function handleCaptureRoutes(
       semantic_unavailable: !indexed,
       message: indexed
         ? "Update appended successfully with timestamp"
-        : `Update appended, but not indexed for semantic search (Vectorize unavailable) — it is still findable by keyword. Fix: ${VECTORIZE_FIX_HINT}.`,
+        : `Update appended, but not indexed for semantic search (Vectorize unavailable) — it is still findable by keyword. Fix: ${vectorizeFixHint(cfg.EMBEDDING_DIM)}.`,
     });
   }
 
@@ -478,7 +478,7 @@ export async function handleCaptureRoutes(
         id,
         vectors: 0,
         semantic_unavailable: true,
-        message: `Updated. Search by meaning is unavailable because Vectorize is unavailable, so it is findable by its words only. Fix: ${VECTORIZE_FIX_HINT}.`,
+        message: `Updated. Search by meaning is unavailable because Vectorize is unavailable, so it is findable by its words only. Fix: ${vectorizeFixHint(cfg.EMBEDDING_DIM)}.`,
       }, ignoredReservedTags));
     }
 

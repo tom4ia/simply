@@ -1,7 +1,7 @@
 /**
  * The brain-version what's-new line (T-0101.8.4, TR-3).
  *
- * Dismissible, shown for 14 days from history_since, to everyone: owners
+ * Dismissible, shown for 14 days from upgraded_at, to everyone: owners
  * and teammates alike (Q8). There is no static container for it in
  * index.html (this lane's regions are the Memories foot, the menu groups and
  * the two new sheets), so it builds and inserts its own element; this fake
@@ -91,7 +91,7 @@ const line = (ctx: any) => ctx.document.getElementById("whats-new-line");
 describe("hidden on a 3.x brain", () => {
   it("a Worker version below major 4 shows nothing", async () => {
     const ctx = load();
-    await ctx.renderWhatsNewLine({ version: "3.7.2", history_since: Date.now() });
+    await ctx.renderWhatsNewLine({ version: "3.7.2", upgraded_at: Date.now() });
     expect(line(ctx)).toBeNull();
   });
 
@@ -102,10 +102,10 @@ describe("hidden on a 3.x brain", () => {
   });
 });
 
-describe("shown on 4.x within 14 days of history_since", () => {
+describe("shown on 4.x within 14 days of upgraded_at", () => {
   it("renders the line when the brain turned 4.0 five days ago", async () => {
     const ctx = load();
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx)).not.toBeNull();
     expect(line(ctx).hidden).toBe(false);
     expect(line(ctx).innerHTML).toContain("New in 4.0");
@@ -113,7 +113,7 @@ describe("shown on 4.x within 14 days of history_since", () => {
 
   it("the link opens the trash", async () => {
     const ctx = load();
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx).innerHTML).toContain('onclick="openTrashSheet()"');
   });
 });
@@ -121,23 +121,15 @@ describe("shown on 4.x within 14 days of history_since", () => {
 describe("hidden after 14 days", () => {
   it("a brain that turned 4.0 fifteen days ago shows nothing", async () => {
     const ctx = load();
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 15 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 15 * DAY });
     expect(line(ctx)?.hidden ?? true).toBe(true);
   });
 });
 
-describe("first-seen fallback without history_since", () => {
-  it("starts its own 14-day clock the first time it renders", async () => {
+describe("hidden on an install that started on 4.x", () => {
+  it("shows nothing without an upgrade marker, even right after install", async () => {
     const ctx = load();
-    await ctx.renderWhatsNewLine({ version: "4.0.0" });
-    expect(line(ctx)).not.toBeNull();
-    expect(line(ctx).hidden).toBe(false);
-    expect(ctx.__store.get("sb-whats-new-4-first-seen")).toBeTruthy();
-  });
-
-  it("hides once this browser's own first-seen marker is 14 days old", async () => {
-    const ctx = load({ "sb-whats-new-4-first-seen": String(Date.now() - 15 * DAY) });
-    await ctx.renderWhatsNewLine({ version: "4.0.0" });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() });
     expect(line(ctx)?.hidden ?? true).toBe(true);
   });
 });
@@ -145,7 +137,7 @@ describe("first-seen fallback without history_since", () => {
 describe("dismiss persists", () => {
   it("dismissing hides it and a later render (a reload) never shows it again", async () => {
     const ctx = load();
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx).hidden).toBe(false);
 
     ctx.dismissWhatsNew();
@@ -155,7 +147,7 @@ describe("dismiss persists", () => {
     // A fresh render pass, as a reload would do, with the dismissal already
     // in storage from before.
     const ctx2 = load({ "sb-whats-new-4": "1" });
-    await ctx2.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx2.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx2)?.hidden ?? true).toBe(true);
   });
 });
@@ -164,7 +156,7 @@ describe("n follows TRASH_RETENTION_DAYS", () => {
   it("the line's day count reads the Worker's configured retention", async () => {
     const ctx = load();
     ctx.readTeamConfig = async () => ({ config: { TRASH_RETENTION_DAYS: 30 } });
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx).innerHTML).toContain("30 days");
   });
 
@@ -173,7 +165,7 @@ describe("n follows TRASH_RETENTION_DAYS", () => {
     ctx.readTeamConfig = async () => {
       throw new Error("offline");
     };
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx).innerHTML).toContain("14 days");
   });
 });
@@ -182,7 +174,7 @@ describe("both locales", () => {
   it("speaks Italian when the page does", async () => {
     const ctx = load();
     ctx.initI18n("it");
-    await ctx.renderWhatsNewLine({ version: "4.0.0", history_since: Date.now() - 5 * DAY });
+    await ctx.renderWhatsNewLine({ version: "4.0.0", upgraded_at: Date.now() - 5 * DAY });
     expect(line(ctx).innerHTML).toContain("Novità della 4.0");
     expect(line(ctx).innerHTML).toContain("Apri il cestino");
   });

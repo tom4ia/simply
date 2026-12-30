@@ -1,5 +1,5 @@
 import type { Env } from "../env";
-import { FTS_BACKFILL_CURSOR_KV_KEY, FTS_READY_KV_KEY, VERSIONS_SINCE_KV_KEY } from "../constants";
+import { FTS_BACKFILL_CURSOR_KV_KEY, FTS_READY_KV_KEY, UPGRADED_AT_KV_KEY, VERSIONS_SINCE_KV_KEY } from "../constants";
 
 // The schema work below is idempotent but not free. All four nightly jobs run inside a
 // single scheduled() invocation and therefore share one subrequest budget, and each of
@@ -652,6 +652,8 @@ async function applySchema(env: Env): Promise<boolean> {
   if (existing !== null && existing.objects.get("entry_versions") !== "table") {
     try {
       await env.OAUTH_KV.put(VERSIONS_SINCE_KV_KEY, String(Date.now()));
+      // Memories without a history table means a pre-4.0 install; a new one has neither.
+      if (existing.objects.get("entries") === "table") await env.OAUTH_KV.put(UPGRADED_AT_KV_KEY, String(Date.now()));
     } catch (e) {
       console.error("versions:since write failed (non-fatal):", e);
     }

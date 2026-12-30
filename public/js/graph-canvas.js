@@ -401,11 +401,14 @@ function initGraphSim(canvas, nodes, edges) {
     }
   })
 
+  const LABEL_PX = 11.5
+  const LABEL_H = 17
   function shortLabel(n) {
     const t = (n.label || '').replace(/\s+/g, ' ').trim()
     return t.length > 22 ? t.slice(0, 22).trimEnd() + '…' : t
   }
   // A rounded label pill centered horizontally at cx, with its top at topY (world coords).
+  // Screen-constant like the cluster labels, so zooming in makes room for more of them.
   //
   // Theme-aware (T-0101.6.1 UI review, graph-superseded dark mode): a light pill lost
   // almost all contrast against the dark canvas once a dimmed node's own alpha stacked on
@@ -414,11 +417,11 @@ function initGraphSim(canvas, nodes, edges) {
   // constant light-mode treatment regardless of theme.
   function labelPill(text, cx, topY, emphasize, alpha) {
     const darkTheme = document.documentElement.getAttribute('data-theme') === 'dark'
-    ctx.font = (emphasize ? '600 ' : '') + '11px "Geist", system-ui, sans-serif'
+    ctx.font = (emphasize ? '600 ' : '') + `${LABEL_PX / cam.scale}px "Geist", system-ui, sans-serif`
     const tw = ctx.measureText(text).width
-    const padX = 5,
-      h = 16,
-      rr = 5
+    const padX = 5 / cam.scale,
+      h = LABEL_H / cam.scale,
+      rr = 5 / cam.scale
     const x = cx - tw / 2 - padX
     const w = tw + padX * 2
     ctx.globalAlpha = alpha
@@ -547,37 +550,12 @@ function initGraphSim(canvas, nodes, edges) {
       }
       ctx.globalAlpha = 1
     }
-    // labels scale with zoom; hide the always-on ones when zoomed far out to avoid clutter
-    //
-    // T-0101.6.1 UI review: two nodes close enough to touch (the common case inside one small
-    // cluster ring) drew their labels on top of each other, both fully illegible. Each label's
-    // own rectangle (measured with the same font labelPill uses) is checked against every
-    // rectangle already placed this frame; a collision nudges it down one row rather than
-    // stacking in place, so a crowded cluster reads as a short list under it instead of a
-    // smear of overlapping text. Capped at a few nudges — past that, a cluster is dense enough
-    // that hovering (which always draws its own label alone, at full alpha) is the real way to
-    // read one, not the always-on layer.
-    if (SHOW_LABELS && cam.scale >= 0.5) {
-      ctx.font = '11px "Geist", system-ui, sans-serif'
-      const placed = []
-      const rowH = 18 / cam.scale
-      const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
-      for (const n of nodes) {
-        if (n === hover) continue
-        const text = shortLabel(n)
-        const tw = ctx.measureText(text).width
-        const w = tw + 10
-        const x = n.x - w / 2
-        let y = n.y + nodeRadius(n) + 4
-        let tries = 0
-        while (tries < 4 && placed.some((p) => overlaps({ x, y, w, h: rowH }, p))) {
-          y += rowH
-          tries++
-        }
-        placed.push({ x, y, w, h: rowH })
-        labelPill(text, n.x, y, false, isDimmedGraphNode(n) ? 0.5 : 1)
-      }
-    }
+    // Everything a node label must not cover: the dots, then the cluster and
+    // sub-topic names as they are drawn below. Node labels go last, into what is left.
+    const taken = nodes.map((n) => {
+      const r = nodeRadius(n)
+      return { owner: n, x: n.x - r, y: n.y - r, w: r * 2, h: r * 2 }
+    })
     // Cluster labels: a bold, cluster-colored pill above each cluster's top edge.
     //
     // Drawn in world space but with every pixel dimension divided by cam.scale, the
@@ -613,6 +591,7 @@ function initGraphSim(canvas, nodes, edges) {
         const x = cx - tw / 2 - padX
         const w = tw + padX * 2
         const topY = cy - h / 2
+        taken.push({ x, y: topY, w, h })
         ctx.globalAlpha = 0.92
         ctx.fillStyle = 'rgba(252,251,247,0.9)'
         ctx.beginPath()
@@ -642,6 +621,8 @@ function initGraphSim(canvas, nodes, edges) {
         const x = cx - tw / 2 - padX
         const w = tw + padX * 2
         const topY = cy - h / 2
+        if (!placeLabels([[{ x, y: topY, w, h }]], taken.filter((b) => !b.owner))[0]) continue
+        taken.push({ x, y: topY, w, h })
         ctx.globalAlpha = 0.9
         ctx.fillStyle = 'rgba(252,251,247,0.88)'
         ctx.beginPath()
@@ -658,13 +639,34 @@ function initGraphSim(canvas, nodes, edges) {
         ctx.globalAlpha = 1
       }
     }
+    // Node labels: the most important memories first, each under its dot or else
+    // above it. One that has no free spot is left out; hovering its dot shows it
+    // whole, tapping opens the memory, and zooming in makes room for it.
+    if (SHOW_LABELS && cam.scale >= 0.5) {
+      const k = 1 / cam.scale
+      ctx.font = `${LABEL_PX * k}px "Geist", system-ui, sans-serif`
+      const order = nodes.filter((n) => n !== hover && shortLabel(n)).sort((a, b) => (b.importance || 0) - (a.importance || 0))
+      const boxes = placeLabels(order.map((n) => {
+        const w = ctx.measureText(shortLabel(n)).width + 10 * k
+        const h = LABEL_H * k
+        const gap = nodeRadius(n) + 4 * k
+        return [n.y + gap, n.y - gap - h].map((y) => ({ owner: n, x: n.x - w / 2, y, w, h }))
+      }), taken)
+      order.forEach((n, i) => {
+        if (boxes[i]) labelPill(shortLabel(n), n.x, boxes[i].y, false, isDimmedGraphNode(n) ? 0.5 : 1)
+      })
+    }
     if (hover) {
-      const full = (hover.label || '').replace(/\s+/g, ' ').trim()
-      const text = full.length > 48 ? full.slice(0, 48).trimEnd() + '…' : full
+      const text = (hover.label || '').replace(/\s+/g, ' ').trim()
       const withKind = [hover.kind, hover.actor_name ? t('graph.byAuthor', { name: hover.actor_name }) : null, text]
         .filter(Boolean)
         .join(' · ')
-      labelPill(withKind, hover.x, hover.y + nodeRadius(hover) + 4, true, 1)
+      ctx.font = `600 ${LABEL_PX / cam.scale}px "Geist", system-ui, sans-serif`
+      // Kept inside the canvas: the whole label is wide, and a dot can sit by an edge.
+      const half = ctx.measureText(withKind).width / 2 + 9 / cam.scale
+      const left = -cam.x / cam.scale + half
+      const right = (W - cam.x) / cam.scale - half
+      labelPill(withKind, left > right ? (left + right) / 2 : Math.max(left, Math.min(right, hover.x)), hover.y + nodeRadius(hover) + 4, true, 1)
     }
     // Legend (screen space): color swatch + label + count per cluster, top-left,
     // fixed while the graph pans/zooms. Ivory pill + dark text reads on both themes.

@@ -136,14 +136,15 @@ export const WHEN_PASS_MAX_TOKENS = 1200;
 export const DIGEST_MAX_TOKENS = 400;
 
 // Recall filters on workspace_id, which matches nothing without its metadata index (#394).
-export const VECTORIZE_FIX_HINT =
-  "run `npx wrangler vectorize create mempal-vectors --dimensions=384 --metric=cosine` and then `npx wrangler vectorize create-metadata-index mempal-vectors --propertyName=workspace_id --type=string` (if the index already held memories, re-embed afterwards as the README describes), or grant the build token Vectorize Edit and redeploy";
+// The dimensions must match the install's embedding model, so callers pass the configured EMBEDDING_DIM.
+export const vectorizeFixHint = (dim: number): string =>
+  `run \`npx wrangler vectorize create mempal-vectors --dimensions=${dim} --metric=cosine\` and then \`npx wrangler vectorize create-metadata-index mempal-vectors --propertyName=workspace_id --type=string\` (if the index already held memories, re-embed afterwards as the README describes), or grant the build token Vectorize Edit and redeploy`;
 
 // Shared by REST and MCP recall so the two never diverge in what they claim:
 // a failed Vectorize call does not establish WHY it failed, so the assertion
 // is neutral and the missing-index diagnosis is offered only as a possibility.
-export const SEMANTIC_UNAVAILABLE_DETAIL =
-  `This is often temporary; if it persists, the Vectorize index may be missing (fix: ${VECTORIZE_FIX_HINT}).`;
+export const semanticUnavailableDetail = (dim: number): string =>
+  `This is often temporary; if it persists, the Vectorize index may be missing (fix: ${vectorizeFixHint(dim)}).`;
 
 // Durable marker written once, by src/recall/search.ts and src/capture/duplicate.ts,
 // the first time this isolate's workspace-filter latch (src/vectorize/scope.ts)
@@ -313,6 +314,8 @@ export const RECEIPT_TIME_BUCKET_MS = 60 * 1000;
 // ── Content versions and trash (4.0, Track 1) ──
 /** KV key holding when entry_versions came into being; history before it does not exist. Read through getVersionsSince. */
 export const VERSIONS_SINCE_KV_KEY = "versions:since";
+/** KV key holding when an install that predates 4.0 was upgraded to it. Never set on a new install. */
+export const UPGRADED_AT_KV_KEY = "versions:upgraded_at";
 /** Versions kept for a mirrored (integration-synced) row that no user has edited. */
 export const MIRROR_VERSION_KEEP = 3;
 /** Ceiling on trash rows purged after one forget; the version-count read may choose fewer. */

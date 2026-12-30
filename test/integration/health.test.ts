@@ -3,7 +3,7 @@ import worker from "../../src/index"; import { SB_VERSION } from "../../src/env"
 import { makeTestEnv, makeTestDb, makeVectorizeMock, makeMemoryKV } from "../helpers/make-env";
 import { req } from "../helpers/make-request";
 import { D1Mock } from "../helpers/d1-mock";
-import { VERSIONS_SINCE_KV_KEY } from "../../src/constants";
+import { UPGRADED_AT_KV_KEY, VERSIONS_SINCE_KV_KEY, vectorizeFixHint } from "../../src/constants";
 
 const ctx = { waitUntil: (_: Promise<any>) => {} } as any;
 
@@ -68,6 +68,24 @@ describe("GET /health", () => {
     const resWithMarker = await worker.fetch(req("GET", "/health"), envWithMarker, ctx);
     const dataWithMarker = await resWithMarker.json() as any;
     expect(dataWithMarker.history_since).toBe(1789500000000);
+  });
+
+  it("reports the configured embedding dimensions, 384 unless the install says otherwise", async () => {
+    const VECTORIZE = makeVectorizeMock({ describe: vi.fn().mockRejectedValue(new Error("index not found")) });
+    const older = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db, { VECTORIZE }), ctx)).json() as any;
+    expect(older.vectorize.dimensions).toBe(384);
+    const newer = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db, { VECTORIZE, EMBEDDING_DIM: "1024" } as any), ctx)).json() as any;
+    expect(newer.vectorize.dimensions).toBe(1024);
+    expect(vectorizeFixHint(newer.vectorize.dimensions)).toContain("--dimensions=1024 ");
+  });
+
+  it("includes upgraded_at only on an upgraded install", async () => {
+    const fresh = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db), ctx)).json() as any;
+    expect(fresh.upgraded_at).toBeUndefined();
+    const kv = makeMemoryKV();
+    await kv.put(UPGRADED_AT_KV_KEY, "1789500000000");
+    const upgraded = await (await worker.fetch(req("GET", "/health"), makeTestEnv(db, { OAUTH_KV: kv }), ctx)).json() as any;
+    expect(upgraded.upgraded_at).toBe(1789500000000);
   });
 
   it("adds no D1 statement for history_since", async () => {

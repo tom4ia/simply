@@ -1,7 +1,8 @@
 // ── Brain-version what's-new line (T-0101.8.4, TR-3) ──────────────────────
 //
-// Shown for 14 days from history_since (the 3.7-to-4.0 upgrade marker),
-// to every reader — owners and teammates alike (Q8). Dismissing it is
+// Shown for 14 days from upgraded_at, which the Worker only reports on an
+// install that was upgraded to 4.0: "new in 4.0" means nothing to someone who
+// started there. Shown to every reader — owners and teammates alike (Q8). Dismissing it is
 // permanent for that browser; nothing else nags about it again.
 //
 // There is no static container for this in index.html (5.3: this lane's
@@ -10,9 +11,6 @@
 // directly above the board tiles.
 
 const WHATS_NEW_DISMISS_KEY = 'sb-whats-new-4';
-/** Fallback clock for a brain whose /health has no history_since (older Worker,
- * or the marker was never set) — 14 days from the first time THIS browser saw it. */
-const WHATS_NEW_FIRST_SEEN_KEY = 'sb-whats-new-4-first-seen';
 const WHATS_NEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
 function whatsNewMajor(version) {
@@ -25,21 +23,6 @@ function whatsNewIsDismissed() {
     return localStorage.getItem(WHATS_NEW_DISMISS_KEY) === '1';
   } catch {
     return false;
-  }
-}
-
-/** history_since when the Worker sent one; otherwise this browser's own
- * first-seen marker, set the first time this function is asked. */
-function whatsNewWindowStart(historySince) {
-  if (typeof historySince === 'number') return historySince;
-  try {
-    const stored = localStorage.getItem(WHATS_NEW_FIRST_SEEN_KEY);
-    if (stored != null) return Number(stored);
-    const now = Date.now();
-    localStorage.setItem(WHATS_NEW_FIRST_SEEN_KEY, String(now));
-    return now;
-  } catch {
-    return Date.now();
   }
 }
 
@@ -70,19 +53,19 @@ function ensureWhatsNewLine() {
 }
 
 /**
- * @param {{version?: string, history_since?: number}|null|undefined} health
+ * @param {{version?: string, upgraded_at?: number}|null|undefined} health
  *   the /health body renderRailNote already fetched, passed through rather
  *   than fetched a second time.
  */
 async function renderWhatsNewLine(health) {
   const major = whatsNewMajor(health && health.version);
-  if (major == null || major < 4 || whatsNewIsDismissed()) {
+  const upgradedAt = health && health.upgraded_at;
+  if (major == null || major < 4 || typeof upgradedAt !== 'number' || whatsNewIsDismissed()) {
     hideWhatsNewLine();
     return;
   }
 
-  const windowStart = whatsNewWindowStart(health && health.history_since);
-  if (Date.now() >= windowStart + WHATS_NEW_WINDOW_MS) {
+  if (Date.now() >= upgradedAt + WHATS_NEW_WINDOW_MS) {
     hideWhatsNewLine();
     return;
   }

@@ -1,6 +1,6 @@
 import type { Env } from "../env";
 import { resolveConfig } from "../config";
-import { RECALL_MAX_TOP_K, LLM_MODEL, SEMANTIC_UNAVAILABLE_DETAIL } from "../constants";
+import { RECALL_MAX_TOP_K, LLM_MODEL, semanticUnavailableDetail } from "../constants";
 import { buildEntryFilterQuery } from "../capture/entry";
 import { compressTag } from "../compression/digest";
 import { CORS_HEADERS, intParam, json, readWorkspaceParam, readTeamQueryParam } from "../lib/http";
@@ -215,7 +215,7 @@ export async function handleRecallRoutes(
         // A standing instruction can fire above zero results (spec 15 2.8 step 5).
         ...(standing?.length ? { standing: standing.map(standingJson) } : {}),
         message: semanticUnavailable
-          ? `Semantic search was unavailable or incomplete for this query, so only keyword and tag matches were considered. ${SEMANTIC_UNAVAILABLE_DETAIL}`
+          ? `Semantic search was unavailable or incomplete for this query, so only keyword and tag matches were considered. ${semanticUnavailableDetail(cfg.EMBEDDING_DIM)}`
           : "Nothing found matching that query.",
       });
     }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-const { assignGraphClusters, packGraphNodes, packGraphCircles, filterGraphByActor } = require("../../public/utils.js");
+const { assignGraphClusters, packGraphNodes, packGraphCircles, placeLabels, fillRowSpans, filterGraphByActor } = require("../../public/utils.js");
 
 type N = { id: string; tags: string[]; cluster?: string; sub?: string | null };
 type E = { source: string; target: string; weight?: number };
@@ -416,5 +416,32 @@ describe("filterGraphByActor", () => {
     const { nodes: n, edges: e } = filterGraphByActor(nodes, edges, "Nobody Here");
     expect(n).toEqual([]);
     expect(e).toEqual([]);
+  });
+});
+
+describe("placeLabels", () => {
+  const box = (x: number, y: number, owner?: object) => ({ x, y, w: 10, h: 4, owner });
+
+  it("keeps the first of two colliding labels and drops the second", () => {
+    expect(placeLabels([[box(0, 0)], [box(5, 2)], [box(20, 0)]], [])).toEqual([box(0, 0), null, box(20, 0)]);
+  });
+
+  it("uses the second spot when the first is taken", () => {
+    expect(placeLabels([[box(0, 0), box(0, 10)]], [box(2, 1)])).toEqual([box(0, 10)]);
+  });
+
+  it("never covers another node's dot, but ignores its own", () => {
+    const own = {}, other = {};
+    expect(placeLabels([[box(0, 0, own)]], [box(0, 0, own)])[0]).not.toBeNull();
+    expect(placeLabels([[box(0, 0, own)]], [box(0, 0, other)])[0]).toBeNull();
+  });
+});
+
+describe("fillRowSpans", () => {
+  it("widens a short row to twelve columns and leaves full ones alone", () => {
+    expect(fillRowSpans([8, 3, 7, 5])).toEqual([8, 4, 7, 5]);
+    expect(fillRowSpans([3, 3, 3])).toEqual([4, 4, 4]);
+    expect(fillRowSpans([8, 4, 6])).toEqual([8, 4, 12]);
+    expect(fillRowSpans([])).toEqual([]);
   });
 });
