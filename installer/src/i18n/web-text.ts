@@ -164,7 +164,7 @@ export const webTextEn = {
   "where.app": "to {app}",
 
   "chatgpt.before":
-    "Use ChatGPT in a web browser. OpenAI's help page offers this on Business, Enterprise and Edu plans, where an admin may need to allow it. If you can't find “Add custom MCP server”, your account doesn't have it.",
+    "Use ChatGPT in a web browser. If you can't find “Add custom MCP server”, your account doesn't have it.",
   "chatgpt.open": "Open Plugins in ChatGPT.",
   "chatgpt.openButton": "Open ChatGPT",
   "chatgpt.add": "Select the plus button, then **Add custom MCP server**.",
