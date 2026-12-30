@@ -35,7 +35,7 @@
  *
  * USAGE
  *
- *   node scripts/seed-test-brain.mjs --url https://second-brain.<sub>.workers.dev \
+ *   node scripts/seed-test-brain.mjs --url https://mempal.<sub>.workers.dev \
  *                                    --token <the brain's password> \
  *                                    [--count 120]
  *

@@ -43,7 +43,7 @@ describe("core.resolveWorkspace", () => {
 
 describe("core.parseProjectName", () => {
   it("uses the git remote basename without .git, else the cwd basename", () => {
-    expect(core.parseProjectName("git@github.com:rahilp/second-brain-cloudflare.git", "/x")).toBe("second-brain-cloudflare");
+    expect(core.parseProjectName("git@github.com:acme/notes-worker.git", "/x")).toBe("notes-worker");
     expect(core.parseProjectName(null, "/home/u/code/brain-app")).toBe("brain-app");
   });
   it("returns null for $HOME and the filesystem root", () => {

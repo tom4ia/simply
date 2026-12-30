@@ -1,5 +1,5 @@
 /**
- * Rahil's decision (18-copy-deck.md section 6.8): cap a single saved note at 128 KB (131,072
+ * Product decision (18-copy-deck.md section 6.8): cap a single saved note at 128 KB (131,072
  * bytes), measured as the stored content's UTF-8 byte length, because very large pastes risk
  * Cloudflare's 10 ms CPU limit. Applied on every write path that takes note content.
  */

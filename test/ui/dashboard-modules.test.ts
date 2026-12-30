@@ -141,9 +141,9 @@ describe("dashboard modules", () => {
     vm.runInContext(readFileSync(resolve(ROOT, "public/credits.js"), "utf8"), sandbox);
     expect(typeof sandbox.renderAboutCredits).toBe("function");
     (sandbox.renderAboutCredits as () => void)();
-    expect(creditsRoot.innerHTML).toMatch(/Created by/);
-    expect(creditsRoot.innerHTML).toMatch(/Maintainers/);
-    expect(creditsRoot.innerHTML).toMatch(/Rahil Pirani/);
+    expect(creditsRoot.innerHTML).toMatch(/License/);
+    expect(creditsRoot.innerHTML).toMatch(/Contributors/);
+    expect(creditsRoot.innerHTML).toContain('href="/LICENSE.txt"');
   });
 });
 

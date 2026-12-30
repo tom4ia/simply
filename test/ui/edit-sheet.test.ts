@@ -196,7 +196,7 @@ describe("saving", () => {
 });
 
 /**
- * The 128 KB size cap (Rahil's decision, T-0101.10). Any write can 413 with
+ * The 128 KB size cap (product decision, T-0101.10). Any write can 413 with
  * { ok:false, error:"too_large", limit_bytes, message } - edit is REST, so
  * this is read straight off the response; append goes through the MCP tool,
  * whose own reply is an English-only sentence (copy deck 6.8, meant for an

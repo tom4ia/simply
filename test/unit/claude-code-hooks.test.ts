@@ -45,8 +45,8 @@ describe("common.resolveWorkspace", () => {
 
 describe("common.parseProjectName", () => {
   it("uses the git remote basename without .git", () => {
-    expect(common.parseProjectName("git@github.com:rahilp/second-brain-cloudflare.git", "/x")).toBe("second-brain-cloudflare");
-    expect(common.parseProjectName("https://github.com/rahilp/My-App/", "/x")).toBe("my-app");
+    expect(common.parseProjectName("git@github.com:acme/notes-worker.git", "/x")).toBe("notes-worker");
+    expect(common.parseProjectName("https://github.com/acme/My-App/", "/x")).toBe("my-app");
   });
   it("falls back to the cwd basename", () => {
     expect(common.parseProjectName(null, "/home/u/code/brain-app")).toBe("brain-app");

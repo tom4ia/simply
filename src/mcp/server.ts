@@ -732,7 +732,7 @@ export function buildMcpServer(
       // Same grammar checks, same messages, as POST /capture. Bad input fails before any write.
       const badProjectTag = tags === undefined ? null : projectTagError(tags);
       if (badProjectTag) return { content: [{ type: "text", text: badProjectTag }] };
-      // Rahil's decision (18-copy-deck.md 6.8): 128 KB per note.
+      // Product decision (18-copy-deck.md 6.8): 128 KB per note.
       if (isOverContentLimit(content)) return { content: [{ type: "text", text: tooLargeMcpMessage() }] };
 
       const t7Input: T7CaptureInput = { standing, decision, confidence, confidence_source, review_by, owed_by, owed_to, when, when_kind };
@@ -922,7 +922,7 @@ export function buildMcpServer(
         return { content: [{ type: "text", text: mirrorEditError(source) }] };
       }
 
-      // Rahil's decision (18-copy-deck.md 6.8): checks the RESULTING total, not the addition
+      // Product decision (18-copy-deck.md 6.8): checks the RESULTING total, not the addition
       // alone, and reads "Not added" rather than "Not saved" — the new text is what could not
       // be added, the existing memory is untouched.
       if (contentByteLength(existingContent) + contentByteLength(a) > MAX_CONTENT_BYTES) {
@@ -1017,7 +1017,7 @@ export function buildMcpServer(
       }
       const badProjectTag = tags === undefined ? null : projectTagError(tags);
       if (badProjectTag) return { content: [{ type: "text", text: badProjectTag }] };
-      // Rahil's decision (18-copy-deck.md 6.8): 128 KB per note.
+      // Product decision (18-copy-deck.md 6.8): 128 KB per note.
       if (isOverContentLimit(newContent)) return { content: [{ type: "text", text: tooLargeMcpMessage() }] };
 
       // Refuse before anything is written — same guard, same read, as POST /update.

@@ -9,7 +9,7 @@
    of search, invisible to AI tools) so it earns the border and the top
    position. --warn, not --danger: a held memory is a common, reviewable
    state, not an error. Stacked like .view-standing, for the same reason
-   (Rahil's mobile rules: no side-by-side squeeze that orphans a word). */
+   (mobile rules: no side-by-side squeeze that orphans a word). */
 .view-held {
   display: flex;
   flex-direction: column;

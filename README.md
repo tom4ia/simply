@@ -87,6 +87,8 @@ Every agent uses the same address, `https://YOUR-WORKER-URL/mcp`, and signs in w
 
 Some apps only allow custom connections on certain plans or in their desktop version. Clients without OAuth can send an `Authorization: Bearer <token>` header. Scripts can use the same server over plain HTTP.
 
+If a connection fails, see [Connection troubleshooting](docs/troubleshooting.md).
+
 To make an agent use its memory without being asked, paste the text for your app from [AI_Instructions](AI_Instructions) into its custom instructions.
 
 ## How it works
@@ -108,7 +110,7 @@ flowchart LR
 2. Another agent calls `recall`. simply looks for matches by meaning and by keyword, and returns the best ones with their source and date.
 3. A nightly job links related memories, writes summaries and flags notes that may be out of date.
 
-Agents get tools to save, search, edit, link, share and undo. The code is organized as described in [src/ARCHITECTURE.md](src/ARCHITECTURE.md).
+Agents get [tools](docs/memory-tools.md) to save, search, edit, link, share and undo. The code is organized as described in [src/ARCHITECTURE.md](src/ARCHITECTURE.md).
 
 ## Your data
 
@@ -172,8 +174,6 @@ npm run dev:local
 
 Found a security problem? Report it privately, as [SECURITY.md](SECURITY.md) explains.
 
-## Credits and license
-
-simply is a rebranded fork of [second-brain-cloudflare](https://github.com/rahilp/second-brain-cloudflare) by Rahil Pirani and its contributors, who built the memory server it stands on. The original documentation is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
+## License
 
 MIT licensed, see [LICENSE](LICENSE). Not affiliated with Cloudflare.

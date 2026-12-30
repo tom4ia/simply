@@ -166,7 +166,7 @@ const NEW_RESERVED_NAMES = new Set<string>([OWED_TO_ME_TAG]);
  * Codex review, T-0102: a prefix-only check here stripped a 3.7 brain's own pre-existing tag
  * that happens to share a prefix this contract later reserved (an `outcome:won` or
  * `quarantine:review` from before 4.0 existed) the moment it passed back through capture or
- * replacement — contradicting CHANGELOG's own promise that such a tag "keeps showing normally;
+ * replacement — contradicting the 4.0 release notes' promise that such a tag "keeps showing normally;
  * nothing stored is rewritten." isRecognizedReservedTagFormat already drew this exact line for
  * display (public/utils.js's isSystemTag); the write-time guard now draws it the same way, so
  * stripping and display never disagree about which tag is really the system's.

@@ -166,7 +166,7 @@ const CHANGE_NEWEST = {
   reason: "update",
   channel: "mcp",
   client: "Claude",
-  actor_name: "Rahil",
+  actor_name: "Sam",
   before_preview: "Uses Postgres 15 for the analytics stack, chosen for JSON support.",
   before_status: "canonical",
   can_undo: true,
@@ -180,7 +180,7 @@ const CHANGE_OLDER = {
   reason: "append",
   channel: "rest",
   client: null,
-  actor_name: "Rahil",
+  actor_name: "Sam",
   before_preview: "Older text before the append.",
   before_status: "canonical",
   can_undo: false,
@@ -324,7 +324,7 @@ describe("renderHistory — change and event rows", () => {
       const { tl } = await renderAndWire(ctx, { id: "e1", history: { items: [CHANGE_NEWEST, CHANGE_OLDER] } });
       expect(tl.innerHTML).toContain("by you via Claude"); // CHANGE_NEWEST: channel mcp, client Claude
       expect(tl.innerHTML).toContain("by you"); // CHANGE_OLDER: channel rest, byDashboard
-      expect(tl.innerHTML).not.toContain("by Rahil");
+      expect(tl.innerHTML).not.toContain("by Sam");
     });
 
     it("leaves an integration row's own phrasing untouched", async () => {
@@ -339,25 +339,25 @@ describe("renderHistory — change and event rows", () => {
     it('renders the viewer\'s own change as "you", via memoryAuthors', async () => {
       const ctx = load();
       ctx.TEAM_MODE = true;
-      ctx.memoryAuthors = { you: "u1", members: [{ userId: "u1", name: "Rahil" }] };
+      ctx.memoryAuthors = { you: "u1", members: [{ userId: "u1", name: "Sam" }] };
       const { tl } = await renderAndWire(ctx, { id: "e1", history: { items: [CHANGE_NEWEST] } });
       expect(tl.innerHTML).toContain("by you via Claude");
-      expect(tl.innerHTML).not.toContain("by Rahil via Claude");
+      expect(tl.innerHTML).not.toContain("by Sam via Claude");
     });
 
     it("keeps the real name for a change that is not the viewer's own", async () => {
       const ctx = load();
       ctx.TEAM_MODE = true;
-      ctx.memoryAuthors = { you: "u2", members: [{ userId: "u1", name: "Rahil" }, { userId: "u2", name: "Ana" }] };
+      ctx.memoryAuthors = { you: "u2", members: [{ userId: "u1", name: "Sam" }, { userId: "u2", name: "Ana" }] };
       const { tl } = await renderAndWire(ctx, { id: "e1", history: { items: [CHANGE_NEWEST] } });
-      expect(tl.innerHTML).toContain("by Rahil via Claude");
+      expect(tl.innerHTML).toContain("by Sam via Claude");
     });
 
     it("keeps the real name when memoryAuthors has not resolved yet", async () => {
       const ctx = load();
       ctx.TEAM_MODE = true;
       const { tl } = await renderAndWire(ctx, { id: "e1", history: { items: [CHANGE_NEWEST] } });
-      expect(tl.innerHTML).toContain("by Rahil via Claude");
+      expect(tl.innerHTML).toContain("by Sam via Claude");
     });
   });
 

@@ -5,7 +5,7 @@ the start, and one capture when the conversation ends.
 
 They are independent of the MCP server. **For recall you can rely on, also
 connect the MCP server and let the model call its `recall` tool** (see
-[Cursor Instructions](https://github.com/rahilp/second-brain-cloudflare/wiki/Cursor-Instructions)).
+[Cursor Instructions](../../AI_Instructions/CURSOR_INSTRUCTIONS.md)).
 The session-start hook is a head start, not a guarantee; the reason is below.
 
 ## What the hooks do

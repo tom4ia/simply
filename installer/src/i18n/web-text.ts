@@ -94,8 +94,6 @@ export const webTextEn = {
   "language.label": "Language",
   "links.inSettings": "Your simply address and connection link are always in your dashboard's Settings.",
   "links.show": "Show my links",
-  "credit.builtOn": "Built on ",
-  "credit.by": " by Rahil P, ",
   "credit.license": "MIT licensed",
   "credit.notAffiliated": ". Not affiliated with Cloudflare.",
 

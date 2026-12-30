@@ -520,20 +520,19 @@ describe("tool definitions have a single source of truth", () => {
 });
 
 /**
- * The table now lives in docs/UPSTREAM_README.md; Mempal's own README has none.
+ * The table lives in docs/memory-tools.md, linked from the README.
  *
- * The README's "Memory tools" table is the first thing a new user reads, and it
- * is the one place the tool list is written out by hand. It described six tools
+ * It is the one place the tool list is written out by hand. It described six tools
  * for the whole of v3's development while the server exposed twelve — `share`,
  * the tool the team edition is built around, was never mentioned. Nothing failed,
  * because nothing was looking.
  */
-describe("README's memory-tools table matches the server", () => {
-  const README = resolve(import.meta.dirname, "../../docs/UPSTREAM_README.md");
+describe("the memory-tools table matches the server", () => {
+  const README = resolve(import.meta.dirname, "../../docs/memory-tools.md");
 
   it("names every tool the MCP server exposes, and no others", () => {
     const readme = readFileSync(README, "utf8");
-    const table = readme.slice(readme.indexOf("### Memory tools"));
+    const table = readme.slice(readme.indexOf("# Memory tools"));
     const documented = [...table.matchAll(/^\| `([a-z_]+)`\s*\|/gm)].map(m => m[1]);
 
     expect(documented.length).toBeGreaterThan(0);
@@ -544,7 +543,7 @@ describe("README's memory-tools table matches the server", () => {
   // as_of/validity, and a line under the table explains what that buys the reader.
   it("names as_of on recall and validity on remember and update, with a line on time under the table", () => {
     const readme = readFileSync(README, "utf8");
-    const table = readme.slice(readme.indexOf("### Memory tools"), readme.indexOf("### Projects"));
+    const table = readme.slice(readme.indexOf("# Memory tools"), readme.indexOf("## Projects"));
     const rowFor = (tool: string) => table.match(new RegExp(`^\\| \`${tool}\`.*$`, "m"))?.[0] ?? "";
 
     expect(rowFor("recall")).toMatch(/as_of|past date/i);

@@ -3335,7 +3335,7 @@
 
       /* Phones give the tags their own full-width line. Squeezing them between
          the source badge and the action buttons leaves ~120px, which truncates
-         chips mid-word ("second-brain-cl…") no matter how they wrap. */
+         chips mid-word ("my-long-proje…") no matter how they wrap. */
       .card-footer {
         flex-wrap: wrap;
       }

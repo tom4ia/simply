@@ -571,7 +571,7 @@ mod tests {
         assert_eq!(peak_stored_dimensions(2_100, 384, 384, true), 806_400);
     }
 
-    /// Rahil's brain: ~1,620 memories, ~2,100 vectors. Every option fits, which
+    /// A real brain: ~1,620 memories, ~2,100 vectors. Every option fits, which
     /// is the case this feature actually ships into.
     #[test]
     fn a_typical_brain_stays_inside_the_free_allowance() {

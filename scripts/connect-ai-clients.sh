@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-RAW_BASE="https://raw.githubusercontent.com/rahilp/second-brain-cloudflare/main"
+RAW_BASE="https://raw.githubusercontent.com/tomascnavas/mempal/main"
 
 WORKER_URL="${1:-}"
 
@@ -148,7 +148,7 @@ echo "  • On first use you'll be prompted in your browser to enter your AUTH_T
 echo "    that's the one-time OAuth handshake. (If you connect both Claude Code and"
 echo "    Codex in the same browser session, you may only be asked once.)"
 echo "  • Also using Cursor? Install the agent rule — see AI_Instructions/CURSOR_INSTRUCTIONS.md"
-echo "    or the wiki Cursor Instructions page. Quick copy:"
+echo "    for the full text. Quick copy:"
 echo "    mkdir -p ~/.cursor/rules && curl -fsSL ${RAW_BASE}/.cursor/rules/second-brain-memory.mdc -o ~/.cursor/rules/second-brain-memory.mdc"
 echo "  • Also using the ChatGPT or Claude apps (not Codex CLI / Claude Code)? Their"
 echo "    personalization / custom-instruction settings are account-level and have no"
@@ -157,4 +157,4 @@ echo "    Settings → Personalization → Custom Instructions, and a similar bl
 echo "    claude.ai's profile preferences, by hand."
 echo "  • Team Edition (v3.0.0): re-run this script after upgrades to refresh AI_Instructions/*.md."
 echo "    v3.0.0 ships one shared team per brain; optional team/list_teams params are API plumbing"
-echo "    for a future multi-team release. See CHANGELOG.md."
+echo "    for a future multi-team release. See docs/memory-tools.md."

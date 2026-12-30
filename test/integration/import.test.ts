@@ -466,7 +466,7 @@ describe("POST /import", () => {
     expect(db.edges).toHaveLength(51);
   });
 
-  describe("Rahil's decision: 128 KB per note (18-copy-deck.md 6.8)", () => {
+  describe("Product decision: 128 KB per note (18-copy-deck.md 6.8)", () => {
     // Codex review, T-0102 B2: skipping an oversize row here silently lost real 3.7 data on an
     // upgrade (the note existed, and now does not, with no record of it). It is imported instead,
     // forced held too_long -- the same state a too-long note reaches on a fresh 4.0 write.

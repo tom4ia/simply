@@ -216,7 +216,7 @@ describe("connect-ai-clients scripts", () => {
 
     it(`${label}: reminds about Team Edition instruction sync`, () => {
       expect(text).toMatch(/Team Edition/i);
-      expect(text).toContain("CHANGELOG.md");
+      expect(text).toContain("docs/memory-tools.md");
       expect(text).toContain("AI_Instructions");
     });
   }

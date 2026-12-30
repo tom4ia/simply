@@ -171,7 +171,7 @@ of this piece of work.
 Nothing here blocks the chat session. A failed hook costs you the recall, not
 the conversation.
 
-## Smoke test (for Rahil, against a real VS Code Copilot Local harness)
+## Smoke test (against a real VS Code Copilot Local harness)
 
 Nothing above this line has been run against a real session - see
 "Unverified" below. To actually prove it:

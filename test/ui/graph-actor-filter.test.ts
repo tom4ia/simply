@@ -122,7 +122,7 @@ describe("graph author filter: resolving the selected id to a node's actor_name"
 
   it("shows the caller's own nodes as the literal server string 'You', not their real name", async () => {
     const { ctx, lastCall } = setup(nodes, edges);
-    ctx.memoryAuthors = { you: "u1", members: [{ userId: "u1", name: "Rahil Pirani" }, { userId: "u2", name: "Grace Hopper" }] };
+    ctx.memoryAuthors = { you: "u1", members: [{ userId: "u1", name: "Ada Lovelace" }, { userId: "u2", name: "Grace Hopper" }] };
     ctx.memoryActorFilter = "u1";
     await ctx.loadGraph();
     expect(lastCall()!.nodes.map((n) => n.id)).toEqual(["mine"]);

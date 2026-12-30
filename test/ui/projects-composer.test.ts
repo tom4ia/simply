@@ -282,7 +282,7 @@ describe("capturing into a project", () => {
   });
 
   /**
-   * The 128 KB size cap (Rahil's decision, T-0101.10): POST /capture can 413
+   * The 128 KB size cap (product decision, T-0101.10): POST /capture can 413
    * with { ok:false, error:"too_large", limit_bytes, message }. The composer
    * shows the copy deck's own inline line, and — its explicit promise — keeps
    * the text in the box rather than clearing it like a normal capture does.

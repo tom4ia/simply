@@ -136,7 +136,7 @@ export function temporal(seed: number): CorpusSpec {
       // Actually-true semantics: the move never really happened, so "bad" declares an empty validity window (validUntil
       // equals validFrom, half-open and never valid) rather than one closed by the retraction. retractedAt still records
       // when the correction landed (aug), so the two fields answer different questions: was it ever true (no), and when
-      // did we learn that (aug). D-RET (Rahil, 2026-09-27): retracting "bad" restores "old"'s validity, so "old" is
+      // did we learn that (aug). D-RET (2026-09-27): retracting "bad" restores "old"'s validity, so "old" is
       // current again and "bad" is forbidden everywhere, never a second, lower-grade gold. Tagged status:deprecated:
       // a retraction runs deprecateEntry in production (T-0089.2.6 adversary round), and release/v4 recall already
       // excludes deprecated rows (search.ts:872) independent of Track 2, so the recorded baseline must reflect that

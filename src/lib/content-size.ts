@@ -1,5 +1,5 @@
 /**
- * Rahil's decision, 2026-09-27 (18-copy-deck.md section 6.8): cap a single saved note at 128 KB,
+ * Product decision, 2026-09-27 (18-copy-deck.md section 6.8): cap a single saved note at 128 KB,
  * because very large pastes risk Cloudflare's 10 ms CPU limit. Measured as the stored content's
  * UTF-8 byte length, not its character or UTF-16 length — a script that reaches the cap sooner in
  * bytes than in characters (CJK, emoji) is exactly why the copy always says "about 20,000 words"

@@ -14,13 +14,10 @@ export function whereTheLinksAre(details: ConnectionDetails): HTMLElement {
   return h("details", { class: "links" }, [h("summary", {}, [w("links.show")]), ...detailCards(details)]);
 }
 
-/** The MIT credit, in the landing page's words. */
+/** The license link and the Cloudflare disclaimer. */
 export function attribution(): HTMLElement {
   const external = { target: "_blank", rel: "noopener noreferrer" };
   return h("p", { class: "footnote attribution" }, [
-    w("credit.builtOn"),
-    h("a", { href: "https://github.com/rahilp/second-brain-cloudflare", ...external }, ["Second Brain"]),
-    w("credit.by"),
     h("a", { href: "/LICENSE.txt", ...external }, [w("credit.license")]),
     w("credit.notAffiliated"),
   ]);

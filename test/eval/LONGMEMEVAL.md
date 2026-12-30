@@ -94,4 +94,4 @@ per-item embedding rate to estimate the full run from, rather than guessing.
   never recomputed once present — the sample run's own recordings are already in it and
   are reused, not redone.
 - **Publishing:** these numbers are for the benchmark page (Track 5, `05-proof.md`), but
-  whether and when to publish is Rahil's call, not made here.
+  whether and when to publish is the maintainer's call, not made here.

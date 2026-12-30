@@ -1,6 +1,5 @@
-/** Human project credits (keep in sync with installer/src-tauri/src/credits.rs). */
+/** Human project credits (the desktop app's own list is installer/src-tauri/src/credits.rs). */
 window.SB_CREDITS = {
-  creator: { name: "Rahil Pirani", github: "rahilp" },
   maintainers: [
     { name: "Vincenzo Fabiano", github: "FaberVi" },
     { name: "Aneesh Grover", github: "Aneesh-382005" },
@@ -23,7 +22,7 @@ window.renderAboutCredits = function renderAboutCredits() {
   const root = document.getElementById("about-credits");
   if (!root) return;
 
-  const { creator, maintainers } = window.SB_CREDITS;
+  const { maintainers } = window.SB_CREDITS;
   const personLine = (p) => {
     if (p.github) {
       const url = `https://github.com/${p.github}`;
@@ -34,7 +33,7 @@ window.renderAboutCredits = function renderAboutCredits() {
 
   root.innerHTML = `
     <div class="about-credits-label">${escHtml(t('menu.about'))}</div>
-    <p class="about-credits-line"><span class="about-credits-kicker">${escHtml(t('menu.createdBy'))}</span> ${personLine(creator)}</p>
+    <p class="about-credits-line"><span class="about-credits-kicker">${escHtml(t('menu.license'))}</span> <a href="/LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT</a></p>
     <p class="about-credits-kicker">${escHtml(t('menu.maintainers'))}</p>
     <ul class="about-credits-list">
       ${maintainers.map((p) => `<li>${personLine(p)}</li>`).join("")}

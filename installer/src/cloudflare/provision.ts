@@ -10,7 +10,7 @@ import { NEW_INSTALL_SEARCH } from "./search";
 import { w } from "../i18n/web-text";
 import { checkCapture, checkHealth, checkSearchModel, probeExisting, turnOnTeamMode, type Answer } from "./mempal";
 
-/** Not the desktop app's "second-brain-oauth": that name is the original project's. */
+/** Not the desktop app's "second-brain-oauth": that one belongs to desktop installs. */
 export const KV_TITLE = "mempal-oauth";
 const WORKSPACE_PROPERTY = "workspace_id";
 const ATTEMPTS = 12;

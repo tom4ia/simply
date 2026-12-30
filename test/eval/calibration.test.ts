@@ -1,6 +1,6 @@
 // CALIBRATION RECORD (Task 11)
 //
-// Threshold sign-off (plan Step 7 / Decision 6): decided by the orchestrator on Rahil's delegation, Sep 24 2026.
+// Threshold sign-off (plan Step 7 / Decision 6): decided by the orchestrator by delegation, Sep 24 2026.
 // DEFAULT_GATE stands as provisional-then-approved: headline regression 0.01, improvement margin 0.02, target margin
 // 0.05, minClusters 30, minCategoryClusters 10, with two rule changes made from the measurements below:
 //  1. A category regression must lose STRICTLY MORE than one query's worth, max(0.03, 1/n); a single flipped query in a

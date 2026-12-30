@@ -76,7 +76,7 @@ describe("volatility supplied by the calling model", () => {
   describe("POST /capture", () => {
     it("stores the supplied verdict as a volatility tag", async () => {
       const res = await worker.fetch(
-        req("POST", "/capture", { body: { content: "Rahil is head of product at Acme", volatility: "state" } }),
+        req("POST", "/capture", { body: { content: "Sam is head of product at Acme", volatility: "state" } }),
         env, ctx,
       );
       expect(res.status).toBe(200);

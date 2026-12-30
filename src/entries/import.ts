@@ -158,7 +158,7 @@ export interface ImportSummary {
   skipped: number;
   /** Of `skipped`, ids in the importer's own trash: restore them instead of importing over them. */
   skipped_in_trash: number;
-  /** Rahil's decision (18-copy-deck.md 6.8): entries skipped for being over the 128 KB cap, a
+  /** Product decision (18-copy-deck.md 6.8): entries skipped for being over the 128 KB cap, a
    * subset of `skipped` broken out so the dashboard's "{n} memory was too long to import"
    * summary line has its own clear count. */
   skipped_too_large: number;
@@ -859,7 +859,7 @@ export async function importExportPayload(
   for (const p of parsedPage) {
     if ("failure" in p) {
       // "skipped" (currently only the too_large case) is not a validation failure: the record
-      // is well-formed, it is simply over Rahil's 128 KB cap, and the whole import must not
+      // is well-formed, it is simply over the 128 KB cap, and the whole import must not
       // fail because of it — see the copy deck's own distinct import summary line for it.
       if (p.failure.status === "skipped") {
         skipped++;
@@ -1013,7 +1013,7 @@ function parseEntryRow(entry: ExportEntry): { row: PendingInsert } | { failure: 
 
   const contentParsed = parseRequiredString(entry.content, "missing_content", "invalid_content");
   if (!contentParsed.ok) return { failure: { id, status: "failed", reason: contentParsed.reason } };
-  // Rahil's decision (18-copy-deck.md 6.8): 128 KB per note is the cap on a NEW capture. A 3.7
+  // Product decision (18-copy-deck.md 6.8): 128 KB per note is the cap on a NEW capture. A 3.7
   // export can carry a note that was already over it (Codex review, T-0102 B2: skipping it here
   // silently lost real data on an upgrade). Import keeps the row instead, forced held too_long by
   // applyImportHold below -- the same state a too-long note reaches on a fresh 4.0 write, never

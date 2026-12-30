@@ -14,7 +14,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RawBase = "https://raw.githubusercontent.com/rahilp/second-brain-cloudflare/main"
+$RawBase = "https://raw.githubusercontent.com/tomascnavas/mempal/main"
 
 if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
   $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
@@ -151,7 +151,7 @@ Write-Host "  - On first use you'll be prompted in your browser to enter your AU
 Write-Host "    that's the one-time OAuth handshake. (If you connect both Claude Code and"
 Write-Host "    Codex in the same browser session, you may only be asked once.)"
 Write-Host "  - Also using Cursor? Install the agent rule - see AI_Instructions/CURSOR_INSTRUCTIONS.md"
-Write-Host "    or the wiki Cursor Instructions page. Quick copy (PowerShell):"
+Write-Host "    for the full text. Quick copy (PowerShell):"
 Write-Host '    New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE ".cursor\rules") | Out-Null'
 Write-Host "    Invoke-WebRequest -Uri `"$RawBase/.cursor/rules/second-brain-memory.mdc`" -OutFile (Join-Path `$env:USERPROFILE `".cursor\rules\second-brain-memory.mdc`")"
 Write-Host "  - Also using the ChatGPT or Claude apps (not Codex CLI / Claude Code)? Their"
@@ -161,4 +161,4 @@ Write-Host "    Settings -> Personalization -> Custom Instructions, and a simila
 Write-Host "    claude.ai's profile preferences, by hand."
 Write-Host "  - Team Edition (v3.0.0): re-run this script after upgrades to refresh AI_Instructions/*.md."
 Write-Host "    v3.0.0 ships one shared team per brain; optional team/list_teams params are API plumbing"
-Write-Host "    for a future multi-team release. See CHANGELOG.md."
+Write-Host "    for a future multi-team release. See docs/memory-tools.md."

@@ -1,7 +1,7 @@
 /**
  * The free-plan daily database limit banner (T-0101.10).
  *
- * Rahil's rule: a team on the free plan must hit a clear, visible limit,
+ * Product rule: a team on the free plan must hit a clear, visible limit,
  * never silent breakage. Any dashboard API call can answer 429 with
  * { ok:false, error:"daily_limit", limit, resets_at, message }, so this
  * wraps window.fetch once rather than needing every call site across every

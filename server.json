@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.rahilp/second-brain",
+  "name": "io.github.tomascnavas/mempal",
   "title": "Mempal",
   "description": "One memory for Claude, ChatGPT, Cursor and other MCP tools, running on your own Cloudflare account.",
   "repository": {
     "url": "https://github.com/tomascnavas/mempal",
     "source": "github",
-    "id": "1234232707"
+    "id": "1515844394"
   },
-  "websiteUrl": "https://www.thesecondbrain.dev",
+  "websiteUrl": "https://heysimply.ai",
   "version": "4.2.1",
   "icons": [
     {
-      "src": "https://www.thesecondbrain.dev/logos/sb-mark-square.svg",
+      "src": "https://heysimply.ai/logo.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
@@ -25,7 +25,7 @@
       "url": "https://{worker_host}/mcp",
       "variables": {
         "worker_host": {
-          "description": "Hostname only of the Mempal Worker in your own Cloudflare account, with no https:// and no /mcp. Example: second-brain.<your-subdomain>.workers.dev, or a custom domain at origin.",
+          "description": "Hostname only of the Mempal Worker in your own Cloudflare account, with no https:// and no /mcp. Example: mempal.<your-subdomain>.workers.dev, or a custom domain at origin.",
           "isRequired": true
         }
       },

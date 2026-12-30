@@ -1,5 +1,5 @@
 /**
- * Rahil's decision (18-copy-deck.md section 6.8): a single saved note is capped at 128 KB
+ * Product decision (18-copy-deck.md section 6.8): a single saved note is capped at 128 KB
  * (131,072 bytes), measured as the stored content's UTF-8 byte length. Applied on every write
  * path that takes note content: REST /capture, /append, /update; MCP remember, append, update.
  * Tested at exactly the limit (must succeed) and one byte over (must be refused).

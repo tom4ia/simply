@@ -90,9 +90,7 @@ export const webTextEs: Record<WebKey, string> = {
   "language.label": "Idioma",
   "links.inSettings": "La dirección de tu simply y tu enlace de conexión siempre están en los Ajustes de tu panel.",
   "links.show": "Ver mis enlaces",
-  "credit.builtOn": "Basado en ",
-  "credit.by": " de Rahil P, ",
-  "credit.license": "con licencia MIT",
+  "credit.license": "Con licencia MIT",
   "credit.notAffiliated": ". Sin afiliación con Cloudflare.",
 
   "guide.intro": "Empieza con la app que más usas. Conectar te muestra cada paso.",

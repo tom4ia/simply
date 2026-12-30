@@ -183,7 +183,7 @@ describe("the dashboard hides every T7 and trust tag as a system tag, when its v
   });
 
   it("a pre-existing user tag that merely looks like a reserved namespace stays a normal tag", () => {
-    // Rahil's own examples from the review: outcome:won, confidence:high.
+    // Examples from the review: outcome:won, confidence:high.
     const { isSystemTag, humanTags } = loadUtils();
     expect(isSystemTag("outcome:won")).toBe(false);
     expect(isSystemTag("confidence:high")).toBe(false);

@@ -89,6 +89,8 @@ Todos los agentes usan la misma dirección, `https://URL-DE-TU-WORKER/mcp`, y en
 
 Algunas aplicaciones solo permiten conexiones personalizadas en ciertos planes o en su versión de escritorio. Los clientes sin OAuth pueden enviar el encabezado `Authorization: Bearer <token>`. Los scripts pueden usar el mismo servidor por HTTP.
 
+Si una conexión falla, consulta [la guía de problemas de conexión](docs/troubleshooting.md), en inglés.
+
 Para que un agente use su memoria sin que se lo pidas, pega el texto de tu aplicación, que está en [AI_Instructions](AI_Instructions), en sus instrucciones personalizadas.
 
 ## Cómo funciona
@@ -110,7 +112,7 @@ flowchart LR
 2. Otro agente llama a `recall`. simply busca coincidencias por significado y por palabras clave, y devuelve las mejores con su origen y su fecha.
 3. Un proceso nocturno conecta recuerdos relacionados, escribe resúmenes y señala notas que pueden estar desactualizadas.
 
-Los agentes reciben herramientas para guardar, buscar, editar, conectar, compartir y deshacer. La organización del código se explica en [src/ARCHITECTURE.md](src/ARCHITECTURE.md), en inglés.
+Los agentes reciben [herramientas](docs/memory-tools.md) para guardar, buscar, editar, conectar, compartir y deshacer. La organización del código se explica en [src/ARCHITECTURE.md](src/ARCHITECTURE.md), en inglés.
 
 ## Tus datos
 
@@ -174,8 +176,6 @@ npm run dev:local
 
 ¿Encontraste un problema de seguridad? Repórtalo en privado, como explica [SECURITY.md](SECURITY.md).
 
-## Créditos y licencia
-
-simply es un fork con nueva marca de [second-brain-cloudflare](https://github.com/rahilp/second-brain-cloudflare), de Rahil Pirani y sus colaboradores, quienes construyeron el servidor de memoria en el que se basa. La documentación original se conserva en [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
+## Licencia
 
 Licencia MIT, consulta [LICENSE](LICENSE). Sin afiliación con Cloudflare.

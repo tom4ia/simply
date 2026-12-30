@@ -27,7 +27,7 @@ export interface GateThresholds {
   minSubsetClusters: number;
 }
 
-// Provisional: Rahil approves; Task 11 checks them against the measured MDE.
+// Provisional: needs sign-off; Task 11 checks them against the measured MDE.
 export const DEFAULT_GATE: Readonly<GateThresholds> = Object.freeze({
   headlineTolerance: 0.01,
   categoryToleranceFloor: 0.03,

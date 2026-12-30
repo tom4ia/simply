@@ -2,7 +2,7 @@
  * The trash view (T-0101.2.2, TR-1).
  *
  * Trash lives at the Memories foot and in the menu's Data group, never as a
- * tab (Rahil's decision, 12-user-interaction-map.md section 8). Delete
+ * tab (product decision, 12-user-interaction-map.md section 8). Delete
  * forever lives here ONLY — the memory sheet's own button was removed by
  * SH-4, and this is the sole place it is still reachable. A teammate's GET
  * /trash is already pre-filtered server-side (BE-2, Q10); this view only has
@@ -173,7 +173,7 @@ function item(overrides: Partial<Record<string, any>> = {}) {
     reason: "forget",
     channel: "rest",
     client: null,
-    deleted_by_name: "Rahil",
+    deleted_by_name: "Sam",
     source: "notion",
     layer: "personal",
     can_restore: true,
