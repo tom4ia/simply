@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/tomascnavas/simply@3e2e2e250f1aa384c7b2662af70c276bd6626c3b/assets/readme/simply-demo-en.mp4"><img src="assets/readme/demo-poster-en.png" alt="Watch the simply demo video (36 seconds, with sound)" width="900"></a>
+  <a href="https://cdn.jsdelivr.net/gh/tom4ia/simply@3e2e2e250f1aa384c7b2662af70c276bd6626c3b/assets/readme/simply-demo-en.mp4"><img src="assets/readme/demo-poster-en.png" alt="Watch the simply demo video (36 seconds, with sound)" width="900"></a>
 </p>
 
 <p align="center">
@@ -131,7 +131,7 @@ Open **[app.heysimply.ai](https://app.heysimply.ai)**, sign in with Cloudflare, 
 
 ### With the Deploy button
 
-<a href="https://deploy.workers.cloudflare.com/?url=https://github.com/tomascnavas/simply"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare"></a>
+<a href="https://deploy.workers.cloudflare.com/?url=https://github.com/tom4ia/simply"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare"></a>
 
 1. Click the button and sign in with Cloudflare.
 2. Cloudflare creates a Worker, a D1 database, a KV namespace and a Vectorize index.
@@ -143,7 +143,7 @@ Open **[app.heysimply.ai](https://app.heysimply.ai)**, sign in with Cloudflare, 
 You need Node.js 22 or later and a Cloudflare account.
 
 ```bash
-git clone https://github.com/tomascnavas/simply.git
+git clone https://github.com/tom4ia/simply.git
 cd simply
 npm ci
 npx wrangler login

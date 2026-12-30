@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.tomascnavas/simply",
+  "name": "io.github.tom4ia/simply",
   "title": "Mempal",
   "description": "One memory for Claude, ChatGPT, Cursor and other MCP tools, running on your own Cloudflare account.",
   "repository": {
-    "url": "https://github.com/tomascnavas/simply",
+    "url": "https://github.com/tom4ia/simply",
     "source": "github",
     "id": "1515844394"
   },

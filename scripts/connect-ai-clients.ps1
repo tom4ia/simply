@@ -14,7 +14,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RawBase = "https://raw.githubusercontent.com/tomascnavas/simply/main"
+$RawBase = "https://raw.githubusercontent.com/tom4ia/simply/main"
 
 if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
   $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"

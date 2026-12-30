@@ -63,7 +63,7 @@ reported to the repository maintainers through GitHub. If the report should
 stay private, do not open a public issue. You can also use GitHub's
 report-content tools:
 
-https://github.com/contact/report-content?content_url=https://github.com/tomascnavas/simply
+https://github.com/contact/report-content?content_url=https://github.com/tom4ia/simply
 
 All complaints will be reviewed and investigated promptly and fairly.
 

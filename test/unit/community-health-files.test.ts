@@ -24,7 +24,7 @@ describe("community health files", () => {
     const text = readFileSync(resolve(ROOT, "SECURITY.md"), "utf8");
     expect(text).toContain("Do not open a public issue");
     expect(text).toContain(
-      "https://github.com/tomascnavas/simply/security/advisories/new",
+      "https://github.com/tom4ia/simply/security/advisories/new",
     );
     expect(text).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   });

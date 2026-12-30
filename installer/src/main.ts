@@ -1726,7 +1726,7 @@ function detailsScreen() {
   done.addEventListener("click", () => void (IS_WEB ? openDashboard(details!) : invoke("open_dashboard")));
   const star = h("button", { class: "text-link", type: "button" }, [t("details.starOnGitHub")]);
   star.addEventListener("click", () =>
-    void invoke("open_external", { url: "https://github.com/tomascnavas/simply" }),
+    void invoke("open_external", { url: "https://github.com/tom4ia/simply" }),
   );
   const cards = IS_WEB ? null : h("div", {}, detailCards(details!));
   const team = teamMode ? teamCard(connectionRole) : null;

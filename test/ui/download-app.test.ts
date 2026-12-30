@@ -19,7 +19,7 @@ const SHIPPED = readFileSync(resolve(ROOT, "public/js/download-app.js"), "utf8")
 // Mempal has no desktop release yet, so the shipped file keeps the button off.
 // Everything below tests how it behaves once that switch is turned on.
 const SOURCE = SHIPPED.replace("const SB_DESKTOP_RELEASED = false", "const SB_DESKTOP_RELEASED = true");
-const RELEASES_PAGE = "https://github.com/tomascnavas/simply/releases/latest";
+const RELEASES_PAGE = "https://github.com/tom4ia/simply/releases/latest";
 
 type Anchor = {
   id: string; className: string; href: string; target: string;
@@ -180,7 +180,7 @@ describe("download button — resilience", () => {
   });
 
   it("upgrades the href to the exact installer once the API answers", async () => {
-    const dmg = "https://github.com/tomascnavas/simply/releases/download/installer-v1.1.0/Second.Brain_1.1.0_universal.dmg";
+    const dmg = "https://github.com/tom4ia/simply/releases/download/installer-v1.1.0/Second.Brain_1.1.0_universal.dmg";
     const fetchImpl = vi.fn(async () => ({
       ok: true,
       json: async () => ({
