@@ -66,7 +66,7 @@ Mira en un grafo cómo se conectan tus recuerdos, o pídele a un agente las cone
 - **Un resumen al empezar la sesión.** Lo que vence, lo que sigue abierto y lo que cambió.
 - **Modo equipo.** Cada persona tiene un espacio privado y elige qué comparte con el equipo. En la aplicación, los demás miembros y los administradores no ven los recuerdos privados. Quien es dueño de la cuenta de Cloudflare sí puede abrir la base de datos directamente.
 - **Otras fuentes.** Trae páginas de Notion, correos y calendarios, o guarda desde un marcador del navegador y los Atajos de iPhone.
-- **Copia de seguridad.** Exporta todo a un archivo y vuelve a importarlo.
+- **Copia de seguridad.** Exporta tus recuerdos, sus conexiones y tus proyectos a un archivo y vuelve a importarlo. No incluye la papelera, el historial de cambios ni los ajustes.
 - **Panel en español, inglés e italiano.** El instalador web configura un modelo de búsqueda multilingüe, así que la búsqueda también funciona en español. Las instalaciones hechas con el botón Deploy, a mano o antes de sumar ese modelo usan uno en inglés, que encuentra bastante menos en los demás idiomas.
 
 ## Conecta tus agentes
@@ -123,7 +123,7 @@ Los agentes reciben [herramientas](docs/memory-tools.md) para guardar, buscar, e
 - **El panel hace algunas solicitudes externas.** Carga los iconos desde un CDN público y consulta GitHub para saber si hay versiones nuevas.
 - **Puedes irte cuando quieras.** Exporta tus recuerdos, borra los que quieras o elimina todo de tu cuenta de Cloudflare.
 
-Si superas los límites gratuitos, Cloudflare le cobra directamente a tu cuenta.
+En el plan gratis de Cloudflare, si superas los límites diarios de la base de datos o de la IA, verás errores hasta que se reinicien a medianoche UTC, no un cobro. En un plan pago de Workers, Cloudflare le cobra a tu cuenta el uso adicional.
 
 ## Instalación
 

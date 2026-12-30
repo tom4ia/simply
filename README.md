@@ -64,7 +64,7 @@ Browse how memories connect in a graph, or ask an agent for the connections of o
 - **A brief at the start of a session.** What is due, what is still open and what changed.
 - **Team mode.** Each person has a private space and chooses what to share with the team. Private memories are hidden from other members and admins in the app. Whoever owns the Cloudflare account can still open the database itself.
 - **Other sources.** Bring in Notion pages, email and calendars, or save from a browser bookmarklet and iPhone Shortcuts.
-- **Backup.** Export everything to a file and import it again.
+- **Backup.** Export your memories, their connections and your projects to a file and import it again. Trash, edit history and settings are not included.
 - **Dashboard in English, Spanish and Italian.** The web installer sets up a multilingual search model, so recall works in Spanish too. Installs made with the Deploy button, by hand or before that model was added use an English one, and recall in other languages is noticeably weaker there.
 
 ## Connect your agents
@@ -121,7 +121,7 @@ Agents get [tools](docs/memory-tools.md) to save, search, edit, link, share and 
 - **The dashboard makes a few outside requests.** It loads its icons from a public CDN and checks GitHub for new versions.
 - **You can leave.** Export your memories, delete any of them, or remove everything from your Cloudflare account.
 
-Cloudflare bills your account directly if you go past the free allowances.
+On Cloudflare's free plan, going past the daily database or AI limits gives you errors until they reset at midnight UTC, not a bill. On a paid Workers plan, Cloudflare bills your account for the extra usage.
 
 ## Install
 
