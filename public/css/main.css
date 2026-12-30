@@ -4312,6 +4312,12 @@
           align-items: center;
         }
 
+        /* Card and scrim are near the same black, so the shadow alone shows no
+           edge: same hairline as the sign-in page card (oauth/pages.ts). */
+        html[data-theme='dark'] .auth-card {
+          box-shadow: inset 0 0 0 1px var(--line), var(--shadow-float);
+        }
+
         #app {
           flex-direction: row;
           height: 100vh;

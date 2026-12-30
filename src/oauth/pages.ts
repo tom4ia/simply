@@ -18,7 +18,7 @@ const OAUTH_PAGE_STYLES = `
         --focus: #f8f8f6; --danger: #ff8a7a;
       }
     }
-    body { background: var(--bg); font-family: var(--font-sans); color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    body { background: var(--bg); font-family: var(--font-sans); color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0 18px; }
     .auth-card { width: 100%; max-width: 400px; padding: 40px 32px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); border-radius: 28px; display: flex; flex-direction: column; align-items: center; animation: fade-in 0.5s var(--ease); }
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
     .brand-lockup { display: block; width: 131px; height: 33px; margin-bottom: 28px; }

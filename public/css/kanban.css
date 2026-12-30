@@ -216,6 +216,20 @@
   font-size: 12px;
 }
 
+/* Phones: same 18px gutter as the other tabs. The board needs it as scroll
+   padding too, or snapping pulls the first column flush to the screen edge. */
+@media (max-width: 767px) {
+  .kanban-bar,
+  .kanban-board {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .kanban-board {
+    scroll-padding-inline: 18px;
+  }
+}
+
 @media (min-width: 768px) {
   .kanban-col {
     flex: 1 1 0;
