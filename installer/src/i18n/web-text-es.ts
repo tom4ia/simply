@@ -21,6 +21,11 @@ export const webTextEs: Record<WebKey, string> = {
   "error.shortPassword": "Usa al menos {count} caracteres.",
   "error.existing":
     "Encontramos la memoria de simply que ya tienes. Conéctate con su contraseña o con un token de acceso del equipo.",
+  "existing.another": "Usar otra cuenta de Cloudflare",
+  "existing.anotherHow":
+    "Vas a iniciar sesión de nuevo. En la página de Cloudflare, selecciona “Edit” para elegir otra cuenta y luego “Authorize”.",
+  "existing.oneAccount":
+    "Si solo ves una cuenta, cierra la sesión de Cloudflare en este navegador y vuelve a intentarlo con otro usuario.",
   "error.conflict":
     "Esta cuenta de Cloudflare ya tiene {resource} con el nombre que necesita este instalador. No se cambió nada. Elige otra cuenta o vuelve atrás.",
   "resource.memoryStorage": "un almacenamiento de recuerdos",

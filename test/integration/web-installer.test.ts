@@ -384,6 +384,28 @@ describe("an account that is not empty", () => {
     expect(cf.tokens.size).toBe(0);
   });
 
+  it("starts over with only the other account when the person signs in again", async () => {
+    const first = cf.backend();
+    await first.signIn();
+    await install(first);
+
+    const backend = cf.backend();
+    await backend.signIn();
+    await expect(install(backend)).rejects.toMatchObject({ kind: "existingBrainFound" });
+    const before = counts();
+    const old = cf.revoked.at(-1);
+    cf.upstream = [];
+
+    const other = { id: "b".repeat(32), name: "Another account" };
+    cf.accounts = [other];
+    expect(await backend.signIn()).toEqual([other]);
+    // The first account cannot be reached any more, by its id or by its access.
+    await expect(install(backend)).rejects.toMatch(/sign in to Cloudflare first/);
+    expect(cf.upstream.map((u) => u.headers.get("Authorization"))).not.toContain(`Bearer ${old}`);
+    expect(writes()).toEqual([]);
+    expect(counts()).toEqual(before);
+  });
+
   it("never takes over a Worker or a database it did not create", async () => {
     cf.scripts.set("mempal", { bindings: [{ type: "kv_namespace", name: "X" }] });
     let backend = cf.backend();
