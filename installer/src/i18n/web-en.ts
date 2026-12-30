@@ -18,7 +18,7 @@ export const webEn: Messages = {
     lostPassword: "Forgot your password?",
     footnote: "Find the address in your invitation, or in your browser's address bar when your dashboard is open.",
     signInFootnote:
-      "For a simply memory you set up yourself, Cloudflare lets us look up its address. Cloudflare handles the sign-in; simply memory never sees your Cloudflare password. If someone invited you to their team, you do not need a Cloudflare account: choose 'I have an address or team sign-in token.'",
+      "For a simply memory you set up yourself, Cloudflare lets us look up its address. Cloudflare handles the sign-in; simply never sees your Cloudflare password. If someone invited you to their team, you do not need a Cloudflare account: choose 'I have an address or team sign-in token.'",
     pickLedeOne: "Choose it to continue, or enter an address from an invitation.",
     unlockLede:
       "Use the password for this simply memory, or the team sign-in token from your invitation.",
@@ -34,15 +34,15 @@ export const webEn: Messages = {
     lede: "Cloudflare will host this new simply memory in an account you control. Sign in to an existing Cloudflare account, or create a free one.",
     signIn: "Sign in with Cloudflare",
     footnote:
-      "Cloudflare handles the sign-in, and simply memory never sees your Cloudflare password. We use the access only for this setup, give it back when setup ends, and keep no record of you.",
+      "Cloudflare handles the sign-in, and simply never sees your Cloudflare password. We use the access only for this setup, give it back when setup ends, and keep no record of you.",
     waitingTitle: "Finish signing in with Cloudflare",
-    waitingLede: "Complete the sign-in or account creation. Setup continues here when it is finished.",
+    waitingLede: "Complete the sign-in or account creation. Setup continues here when it is finished. If you closed the Cloudflare window, go back and sign in again.",
   },
   // Reached only from "Forgot your password?".
   changePassword: {
     ...en.changePassword,
     signInFootnote:
-      "Cloudflare handles the sign-in, and simply memory never sees your Cloudflare password. We use the access only for this and give it back right after.",
+      "Cloudflare handles the sign-in, and simply never sees your Cloudflare password. We use the access only for this and give it back right after.",
     waitingLede: "Finish signing in to Cloudflare in the window that just opened. This page continues by itself.",
     lostTitle: "Reset your simply password",
     lostLede:
