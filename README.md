@@ -61,7 +61,7 @@ Browse how memories connect in a graph, or ask an agent for the connections of o
 - **Team mode.** Each person has a private space and chooses what to share with the team. Private memories are hidden from other members and admins in the app. Whoever owns the Cloudflare account can still open the database itself.
 - **Other sources.** Bring in Notion pages, email and calendars, or save from a browser bookmarklet and iPhone Shortcuts.
 - **Backup.** Export everything to a file and import it again.
-- **Dashboard in English, Spanish and Italian.** Search works best in English: the default search model is trained on English, and recall in other languages is noticeably weaker.
+- **Dashboard in English, Spanish and Italian.** The web installer sets up a multilingual search model, so recall works in Spanish too. Installs made with the Deploy button, by hand or before that model was added use an English one, and recall in other languages is noticeably weaker there.
 
 ## Connect your agents
 

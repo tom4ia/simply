@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ALLOWED, allowedTarget } from "../../bridge/src/index";
+import { SETTINGS_BODY, SETTINGS_KEY } from "../../installer/src/cloudflare/search";
+import { CONFIG_KEY } from "../../src/config";
 import { authorizeUrl, challengeFor, codeFrom, randomToken, readCallback } from "../../installer/src/cloudflare/oauth";
 import { ACCOUNT, BRIDGE, FakeCloudflare, SITE } from "../helpers/fake-cloudflare";
 
@@ -101,6 +103,22 @@ describe("what it relays", () => {
     expect((await put(JSON.stringify({ ...good, extra: "dropped" }))).status).toBe(200);
     expect(cf.scripts.get("mempal")!.bindings).toEqual([good]);
     expect(cf.upstream.map((u) => u.url).join()).not.toContain("password");
+  });
+
+  it("stores a new install's search settings and no other value", async () => {
+    const kv = "0".repeat(32);
+    cf.kv.push({ id: kv, title: "mempal-oauth" });
+    const put = (key: string, body: string) =>
+      call(`/api${at(`/storage/kv/namespaces/${kv}/values/${key}`)}`, { method: "PUT", body });
+    for (const body of ["", "{}", `${SETTINGS_BODY} `, JSON.stringify({ TEAM_MODE: "on" }), "x".repeat(9000)]) {
+      expect((await put(SETTINGS_KEY, body)).status, body.slice(0, 80)).toBe(400);
+    }
+    expect((await put("another-key", SETTINGS_BODY)).status).toBe(403);
+    expect(allowedTarget("GET", at(`/storage/kv/namespaces/${kv}/values/${SETTINGS_KEY}`), new URLSearchParams())).toBeNull();
+    expect(cf.upstream).toEqual([]);
+
+    expect((await put(SETTINGS_KEY, SETTINGS_BODY)).status).toBe(200);
+    expect([...cf.kvValues]).toEqual([[`${kv}/${CONFIG_KEY}`, SETTINGS_BODY]]);
   });
 
   it("stays on Cloudflare's API whatever the path says", async () => {

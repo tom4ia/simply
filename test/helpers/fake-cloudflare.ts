@@ -4,6 +4,7 @@
  * a test can count what exists afterwards. No test here reaches the network.
  */
 import bridge from "../../bridge/src/index";
+import { resolveConfig } from "../../src/config";
 import type { WorkerBundle } from "../../installer/src/cloudflare/bundle";
 import { createBackend, type BackendOptions } from "../../installer/src/cloudflare/backend";
 
@@ -45,7 +46,10 @@ export class FakeCloudflare {
   subdomain: string | null = null;
   d1: { uuid: string; name: string }[] = [];
   kv: { id: string; title: string }[] = [];
+  /** Values written through Cloudflare's API, by "namespace/key". */
+  kvValues = new Map<string, string>();
   vectorize: string[] = [];
+  dimensions = new Map<string, number>();
   metadataIndexes: string[] = [];
   scripts = new Map<string, { bindings: Record<string, unknown>[] }>();
   cron: string[] = [];
@@ -104,6 +108,12 @@ export class FakeCloudflare {
     if (path === "/accounts") return ok(this.accounts);
     const rest = path.replace(`/accounts/${ACCOUNT}`, "");
     const body = async () => (await request.json()) as Record<string, any>;
+    const value = /^\/storage\/kv\/namespaces\/([^/]+)\/values\/(.+)$/.exec(rest);
+    if (value && request.method === "PUT") {
+      if (!this.kv.some((n) => n.id === value[1])) return fail("namespace not found", 404);
+      this.kvValues.set(`${value[1]}/${value[2]}`, await request.text());
+      return ok(null);
+    }
     switch (`${request.method} ${rest}`) {
       case "GET /workers/subdomain":
         return this.subdomain ? ok({ subdomain: this.subdomain }) : fail("no subdomain", 404);
@@ -127,14 +137,15 @@ export class FakeCloudflare {
       case "POST /storage/kv/namespaces": {
         const { title } = await body();
         if (this.kv.some((n) => n.title === title)) return fail("namespace already exists");
-        this.kv.push({ id: `kv-${this.kv.length}`, title });
+        this.kv.push({ id: String(this.kv.length).padStart(32, "0"), title });
         return ok(this.kv.at(-1));
       }
       case "GET /vectorize/v2/indexes/mempal-vectors":
-        return this.vectorize.includes("mempal-vectors") ? ok({ name: "mempal-vectors" }) : fail("not found", 404);
+        return this.vectorize.includes("mempal-vectors") ? ok({ name: "mempal-vectors", config: { dimensions: this.dimensions.get("mempal-vectors") } }) : fail("not found", 404);
       case "POST /vectorize/v2/indexes": {
-        const { name } = await body();
+        const { name, config } = await body();
         if (this.vectorize.includes(name)) return fail("index already exists");
+        this.dimensions.set(name, config.dimensions);
         this.vectorize.push(name);
         return ok({ name });
       }
@@ -182,6 +193,10 @@ export class FakeCloudflare {
     return this.scripts.get("mempal")?.bindings.find((b) => b.name === "AUTH_TOKEN")?.text as string | undefined;
   }
 
+  private get boundKv(): unknown {
+    return this.scripts.get("mempal")?.bindings.find((b) => b.type === "kv_namespace")?.namespace_id;
+  }
+
   private async mempal(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
     this.mempalCalls.push(`${request.method} ${pathname}`);
@@ -195,6 +210,11 @@ export class FakeCloudflare {
     if (pathname === "/capture") {
       this.memories.push(((await request.json()) as { content: string }).content);
       return Response.json({ ok: true });
+    }
+    if (pathname === "/config" && request.method === "GET") {
+      // The real Worker's own reading of what is stored.
+      const env = { OAUTH_KV: { get: async (key: string) => this.kvValues.get(`${this.boundKv}/${key}`) ?? null } };
+      return Response.json({ ok: true, config: await resolveConfig(env as never) });
     }
     if (pathname === "/config" && request.method === "PATCH") {
       this.teamMode = ((await request.json()) as { TEAM_MODE: string }).TEAM_MODE;

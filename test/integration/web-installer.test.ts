@@ -3,6 +3,7 @@
  * through the real bridge code. Nothing here has touched a real account.
  */
 import { describe, it, expect, beforeEach } from "vitest";
+import { DEFAULTS, resolveConfig } from "../../src/config";
 import { ACCOUNT, BRIDGE, FakeCloudflare } from "../helpers/fake-cloudflare";
 
 const PASSWORD = "a long enough password";
@@ -50,7 +51,7 @@ describe("installing for one person", () => {
     expect(cf.scripts.get("mempal")!.bindings).toEqual([
       { type: "d1", name: "DB", database_id: "d1-0" },
       { type: "vectorize", name: "VECTORIZE", index_name: "mempal-vectors" },
-      { type: "kv_namespace", name: "OAUTH_KV", namespace_id: "kv-0" },
+      { type: "kv_namespace", name: "OAUTH_KV", namespace_id: "0".repeat(32) },
       { type: "ai", name: "AI" },
       { type: "secret_text", name: "AUTH_TOKEN", text: PASSWORD },
       { type: "plain_text", name: "VECTORIZE_GRACE_MS", text: "300000" },
@@ -69,8 +70,119 @@ describe("installing for one person", () => {
     const backend = cf.backend();
     await backend.signIn();
     await install(backend, true);
-    expect(cf.mempalCalls).toEqual(["GET /health", "POST /capture", "PATCH /config"]);
+    expect(cf.mempalCalls).toEqual(["GET /health", "GET /config", "POST /capture", "PATCH /config"]);
     expect(cf.upstream.every((u) => /^https:\/\/(api|dash)\.cloudflare\.com\//.test(u.url))).toBe(true);
+  });
+});
+
+describe("the search model", () => {
+  const refuseAt = (method: string, end: string) => {
+    cf.intercept = (m, p) =>
+      m === method && p.endsWith(end)
+        ? Response.json({ success: false, errors: [{ code: 1, message: "Not now" }] }, { status: 400 })
+        : undefined;
+  };
+  const settingsKey = `${"0".repeat(32)}/config:overrides`;
+  const settingsOf = (stored: string | null) =>
+    resolveConfig({ OAUTH_KV: { get: async () => stored } } as never);
+
+  it("is multilingual in a new install, with an index of its size", async () => {
+    const backend = cf.backend();
+    await backend.signIn();
+    await install(backend);
+    expect(cf.dimensions.get("mempal-vectors")).toBe(1024);
+    expect(await settingsOf(cf.kvValues.get(settingsKey)!)).toEqual({
+      ...DEFAULTS,
+      EMBEDDING_MODEL: "@cf/baai/bge-m3",
+      EMBEDDING_DIM: 1024,
+      STANDING_THRESHOLD: 0.65,
+    });
+  });
+
+  it("is stored before the Worker exists and confirmed before anything is saved", async () => {
+    const backend = cf.backend();
+    await backend.signIn();
+    await install(backend);
+    const puts = cf.upstream.filter((u) => u.method === "PUT").map((u) => u.url);
+    expect(puts.findIndex((u) => u.endsWith("/values/config:overrides"))).toBeGreaterThan(-1);
+    expect(puts.findIndex((u) => u.endsWith("/values/config:overrides"))).toBeLessThan(
+      puts.findIndex((u) => u.endsWith("/workers/scripts/mempal")),
+    );
+    expect(cf.mempalCalls.indexOf("GET /config")).toBeLessThan(cf.mempalCalls.indexOf("POST /capture"));
+  });
+
+  it("creates no Worker when it could not be stored, and a retry finishes", async () => {
+    const backend = cf.backend();
+    await backend.signIn();
+    refuseAt("PUT", "/values/config:overrides");
+    await expect(install(backend)).rejects.toMatchObject({ kind: "provisioningFailed" });
+    expect(cf.scripts.size).toBe(0);
+    cf.intercept = () => undefined;
+    await backend.signIn();
+    await install(backend);
+    expect(counts()).toEqual(ONE_OF_EACH);
+    expect(cf.kvValues.has(settingsKey)).toBe(true);
+  });
+
+  it("saves nothing while the new install still answers with the other model", async () => {
+    const backend = cf.backend();
+    await backend.signIn();
+    cf.intercept = (m, p) =>
+      m === "PUT" && p.endsWith("/values/config:overrides") ? Response.json({ success: true, result: null }) : undefined;
+    await expect(install(backend)).rejects.toMatchObject({ kind: "provisioningFailed" });
+    expect(cf.memories).toEqual([]);
+  });
+
+  it("stays the English one in a setup that was left unfinished with the smaller index", async () => {
+    const backend = cf.backend();
+    await backend.signIn();
+    refuseAt("POST", "/assets-upload-session");
+    await expect(install(backend)).rejects.toMatchObject({ kind: "provisioningFailed" });
+    // As the installer left it before the multilingual model.
+    cf.dimensions.set("mempal-vectors", 384);
+    cf.kvValues.clear();
+    cf.intercept = () => undefined;
+    await backend.signIn();
+    await install(backend);
+    expect(cf.kvValues.size).toBe(0);
+    expect(cf.memories).toEqual(["simply setup complete"]);
+  });
+
+  it("does not change for an install that exists", async () => {
+    // Nothing stored: the model, size and threshold every earlier install runs on.
+    expect(await settingsOf(null)).toMatchObject({
+      EMBEDDING_MODEL: "@cf/baai/bge-small-en-v1.5",
+      EMBEDDING_DIM: 384,
+      STANDING_THRESHOLD: 0.67,
+    });
+
+    cf.subdomain = "acme";
+    cf.live = true;
+    cf.d1.push({ uuid: "d1-0", name: "mempal-db" });
+    cf.kv.push({ id: "0".repeat(32), title: "mempal-oauth" });
+    cf.vectorize.push("mempal-vectors");
+    cf.dimensions.set("mempal-vectors", 384);
+    cf.scripts.set("mempal", {
+      bindings: [
+        { type: "d1", name: "DB", database_id: "d1-0" },
+        { type: "vectorize", name: "VECTORIZE", index_name: "mempal-vectors" },
+        { type: "kv_namespace", name: "OAUTH_KV", namespace_id: "0".repeat(32) },
+        { type: "secret_text", name: "AUTH_TOKEN", text: PASSWORD },
+      ],
+    });
+    const url = "https://mempal.acme.workers.dev";
+    let backend = cf.backend();
+    await backend.signIn();
+    await expect(install(backend)).rejects.toMatchObject({ kind: "existingBrainFound", url });
+    await cf.backend().connectExisting(url, PASSWORD);
+    backend = cf.backend();
+    await backend.signIn();
+    await backend.resetPassword(url, "a brand new password", () => undefined);
+
+    const written = cf.upstream.filter((u) => u.method !== "GET" && u.url.includes("/client/v4/"));
+    expect(written.map((u) => u.url.split(ACCOUNT)[1])).toEqual(["/workers/scripts/mempal/secrets"]);
+    expect(cf.kvValues.size).toBe(0);
+    expect(cf.dimensions.get("mempal-vectors")).toBe(384);
   });
 });
 

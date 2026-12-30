@@ -11,6 +11,7 @@ export interface WorkerManifest {
   d1Name: string;
   vectorizeBinding: string;
   vectorizeName: string;
+  /** The desktop app's index size. This site creates NEW_INSTALL_SEARCH's (search.ts). */
   vectorizeDimensions: number;
   vectorizeMetric: string;
   kvBinding: string;

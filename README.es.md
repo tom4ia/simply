@@ -63,7 +63,7 @@ Mira en un grafo cómo se conectan tus recuerdos, o pídele a un agente las cone
 - **Modo equipo.** Cada persona tiene un espacio privado y elige qué comparte con el equipo. En la aplicación, los demás miembros y los administradores no ven los recuerdos privados. Quien es dueño de la cuenta de Cloudflare sí puede abrir la base de datos directamente.
 - **Otras fuentes.** Trae páginas de Notion, correos y calendarios, o guarda desde un marcador del navegador y los Atajos de iPhone.
 - **Copia de seguridad.** Exporta todo a un archivo y vuelve a importarlo.
-- **Panel en español, inglés e italiano.** La búsqueda funciona mejor en inglés: el modelo de búsqueda predeterminado está entrenado en ese idioma y encuentra bastante menos en los demás, incluido el español.
+- **Panel en español, inglés e italiano.** El instalador web configura un modelo de búsqueda multilingüe, así que la búsqueda también funciona en español. Las instalaciones hechas con el botón Deploy, a mano o antes de sumar ese modelo usan uno en inglés, que encuentra bastante menos en los demás idiomas.
 
 ## Conecta tus agentes
 
