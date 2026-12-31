@@ -87,7 +87,6 @@ describe("destructive-action sheet caller counts match the architecture doc", ()
     expect(FILES.length).toBeGreaterThanOrEqual(25);
     expect(FILES).toContain("public/index.html");
     expect(FILES).toContain("public/utils.js");
-    expect(FILES).toContain("public/credits.js");
     // Added by the phase that wrote the six-file allowlist, and not in it.
     expect(FILES).toContain("public/js/coach.js");
     // Every file the old allowlist did list is still reached.

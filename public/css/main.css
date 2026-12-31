@@ -2447,57 +2447,6 @@
         color: var(--danger);
       }
 
-      .about-credits {
-        margin: 18px 0 14px;
-        padding: 14px 16px;
-        background: var(--surface-muted);
-        border: 1px solid var(--border-card);
-        border-radius: var(--r-card);
-        font-size: 13px;
-        color: var(--text-secondary);
-        line-height: 1.5;
-      }
-
-      .about-credits-label {
-        font-family: var(--font-sans);
-        font-size: 15px;
-        font-weight: 500;
-        color: var(--text-primary);
-        margin-bottom: 10px;
-      }
-
-      .about-credits-kicker {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-weight: 500;
-        color: var(--text-secondary);
-        margin: 0 0 6px;
-      }
-
-      .about-credits-line {
-        margin: 0 0 12px;
-      }
-
-      .about-credits-list {
-        margin: 0;
-        padding-left: 18px;
-      }
-
-      .about-credits-list li {
-        margin-bottom: 4px;
-      }
-
-      .about-credits a {
-        color: var(--accent-ink);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
-      .about-credits a:hover {
-        text-decoration-thickness: 2px;
-      }
-
       /* ── v2.3 settings sheet: grouped by what the thing is ───────────────
          It was fourteen items in one stack — a stats panel, five chore panels, a
          theme toggle, three data actions and an about block — with nothing
@@ -4007,11 +3956,14 @@
         border: 1px solid var(--border-input);
         border-radius: 34px;
         box-shadow: 0 12px 32px -16px rgba(10, 10, 10, 0.1);
-        transition: border-color var(--dur-feedback) var(--ease-standard);
+        transition:
+          border-color var(--dur-feedback) var(--ease-standard),
+          box-shadow var(--dur-feedback) var(--ease-standard);
       }
 
       .composer:focus-within {
-        border-color: var(--text-primary);
+        border-color: var(--text-secondary);
+        box-shadow: 0 0 0 4px var(--accent-soft);
       }
 
       .home-field {
@@ -5248,4 +5200,12 @@
       :is(a, button, input, select, textarea, [tabindex]):focus-visible {
         outline: 3px solid var(--accent-ink);
         outline-offset: 4px;
+      }
+
+      /* These fields sit inside a rounded box that already shows focus, so the
+         ring would draw a second, square border inside it. */
+      .composer .home-field:focus-visible,
+      .input-inner .input-field:focus-visible,
+      .append-input-wrap textarea:focus-visible {
+        outline: none;
       }
