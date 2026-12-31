@@ -582,7 +582,7 @@ async function renderGrowthPanel(board, brief) {
       asTableBtn.setAttribute('aria-expanded', String(!table.hidden))
       asTableBtn.focus()
     }
-  } else {
+  } else if (!initial) {
     // No range control and no table toggle against an older Worker: both
     // would be dead controls with nothing to switch between. Say why.
     const note = document.createElement('p')
