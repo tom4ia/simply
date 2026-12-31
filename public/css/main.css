@@ -320,6 +320,11 @@
         text-decoration: underline;
         cursor: pointer;
       }
+      /* A workers.dev address is one long word. */
+      .auth-hosted-note,
+      #auth-hosted-other {
+        overflow-wrap: anywhere;
+      }
       .auth-invite-help {
         margin-top: 6px;
         font-size: 13px;

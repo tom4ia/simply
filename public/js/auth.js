@@ -1,10 +1,11 @@
 async function connect() {
-  const url = document.getElementById('auth-url').value.trim().replace(/\/$/, '')
+  const hosted = typeof isHostedPanel === 'function' && isHostedPanel()
+  const url = hosted ? hostedConnectAddress() : document.getElementById('auth-url').value.trim().replace(/\/$/, '')
   const tok = document.getElementById('auth-token').value.trim()
   const err = document.getElementById('auth-error')
   const btn = document.getElementById('auth-connect')
   if (!url || !tok) {
-    err.textContent = t('auth.fillBoth')
+    err.textContent = !hosted ? t('auth.fillBoth') : url ? t('auth.hostedNoPassword') : t('auth.hostedBadAddress')
     return
   }
   btn.textContent = t('auth.connecting')
@@ -27,13 +28,19 @@ async function connect() {
       )
     }
     if (!res.ok) throw new Error(t('auth.serverError', { status: res.status }))
+    if (hosted) leavePreviousHosted(url)
+    // The old password goes first, so it is never stored beside a new address.
+    localStorage.removeItem('sb_token')
     localStorage.setItem('sb_url', url)
     localStorage.setItem('sb_token', tok)
     WORKER_URL = url
     AUTH_TOKEN = tok
     showApp()
   } catch (e) {
-    err.textContent = e.message || t('auth.couldNotConnect')
+    // fetch() rejects with a TypeError when nothing answers at that address.
+    err.textContent = hosted && e.name === 'TypeError'
+      ? t('auth.hostedUnreachable', { host: hostOf(url) })
+      : e.message || t('auth.couldNotConnect')
     btn.textContent = t('auth.connect')
     btn.disabled = false
   }
@@ -69,6 +76,7 @@ function sessionEnded(code) {
   if (overlayEl) overlayEl.style.display = 'flex'
   const urlEl = document.getElementById('auth-url')
   if (urlEl) urlEl.value = url
+  if (typeof isHostedPanel === 'function' && isHostedPanel()) renderHostedLogin(url)
   const tokEl = document.getElementById('auth-token')
   if (tokEl) tokEl.value = ''
   const errEl = document.getElementById('auth-error')
@@ -203,7 +211,9 @@ async function showApp() {
 
 function logout() {
   closeMenu()
-  localStorage.removeItem('sb_url')
+  const hosted = typeof isHostedPanel === 'function' && isHostedPanel()
+  // Hosted, the address stays: it is not a secret, and the next login needs it.
+  if (!hosted) localStorage.removeItem('sb_url')
   localStorage.removeItem('sb_token')
   WORKER_URL = ''
   AUTH_TOKEN = ''
@@ -212,4 +222,5 @@ function logout() {
   document.getElementById('auth-url').value = ''
   document.getElementById('auth-token').value = ''
   document.getElementById('auth-error').textContent = ''
+  if (hosted) renderHostedLogin()
 }

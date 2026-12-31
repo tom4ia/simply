@@ -13,6 +13,10 @@ function init() {
   if (typeof applyClickableLinksEnabled === 'function') applyClickableLinksEnabled()
   if (typeof applyKanbanEnabled === 'function') applyKanbanEnabled()
   if (typeof renderDownloadButton === 'function') renderDownloadButton()
+  if (typeof isHostedPanel === 'function' && isHostedPanel()) {
+    startHosted()
+    return
+  }
   // Auto-populate URL from the current page origin (UI is hosted on the same Worker)
   const origin = window.location.origin
   document.getElementById('auth-url').value = origin

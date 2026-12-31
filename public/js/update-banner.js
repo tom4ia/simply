@@ -42,7 +42,10 @@ async function fetchLatestWorkerVersion() {
     if (cached && typeof cached.v === 'string' && Date.now() - cached.at < UPDATE_BANNER_CACHE_MS) return cached.v;
   } catch {}
   try {
-    const res = await fetch(UPDATE_BANNER_SOURCE, { cache: 'no-cache' });
+    // Hosted, the page may only call the user's Worker and itself (its CSP), so
+    // scripts/build-panel.mjs leaves the same line in a file beside the page.
+    const hosted = typeof isHostedPanel === 'function' && isHostedPanel();
+    const res = await fetch(hosted ? 'latest-version.txt' : UPDATE_BANNER_SOURCE, { cache: 'no-cache' });
     if (!res.ok) return null;
     const m = (await res.text()).match(/SB_VERSION\s*=\s*["'](\d+\.\d+\.\d+)["']/);
     if (!m) return null;

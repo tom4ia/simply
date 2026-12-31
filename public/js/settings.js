@@ -8,10 +8,11 @@ function closeMenu() {
   document.getElementById('menu-sheet').classList.remove('open')
 }
 
-/** The dashboard is served by the Mempal itself, so its origin is the address. */
+/** The dashboard is served by the Worker itself, so its origin is the address, except in hosted mode. */
 function renderConnectionLinks() {
-  document.getElementById('mempal-address').textContent = window.location.origin
-  document.getElementById('connection-link').textContent = `${window.location.origin}/mcp`
+  const address = typeof isHostedPanel === 'function' && isHostedPanel() ? WORKER_URL : window.location.origin
+  document.getElementById('mempal-address').textContent = address
+  document.getElementById('connection-link').textContent = `${address}/mcp`
 }
 
 async function copyConnectionLink(id) {

@@ -22,7 +22,7 @@ function urlBase64ToUint8Array(base64Url) {
 
 async function currentPushSubscription() {
   if (!notificationsSupported()) return null
-  const reg = await navigator.serviceWorker.getRegistration('/sw.js')
+  const reg = await navigator.serviceWorker.getRegistration('sw.js')
   return reg ? reg.pushManager.getSubscription() : null
 }
 
@@ -92,7 +92,7 @@ async function enableNotifications() {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') throw new Error(t('notifications.permissionDenied'))
 
-  const reg = await navigator.serviceWorker.register('/sw.js')
+  const reg = await navigator.serviceWorker.register('sw.js')
   const keyRes = await fetch(`${WORKER_URL}/push/vapid-public-key`, {
     headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
   })

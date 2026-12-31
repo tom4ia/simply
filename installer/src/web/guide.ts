@@ -9,6 +9,7 @@ import type { ConnectionRole } from "../connection-role";
 import { t } from "../i18n";
 import { badge, copyText, h, icon, type ConnectionDetails } from "../shared";
 import { w } from "../i18n/web-text";
+import { panelUrl } from "./panel";
 import { CODING_TOOLS, PERSONAL_AGENTS, WAITING_APPS, type ReadyApp, type StepAction } from "./apps";
 
 const READY = [...PERSONAL_AGENTS, ...CODING_TOOLS];
@@ -254,6 +255,6 @@ export function webToolRows(session: Session, next: HTMLButtonElement): HTMLElem
   return list;
 }
 
-/** Opens the dashboard by address: after a reload the page holds no connection of its own. */
+/** Opens the hosted dashboard by address: after a reload the page holds no connection of its own. */
 export const openDashboard = (details: ConnectionDetails) =>
-  IS_PREVIEW ? invoke("open_dashboard") : invoke("open_external", { url: details.workerUrl });
+  IS_PREVIEW ? invoke("open_dashboard") : invoke("open_external", { url: panelUrl(details.workerUrl) });

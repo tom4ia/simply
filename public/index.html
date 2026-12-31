@@ -9,8 +9,8 @@
     <meta name="theme-color" content="#f8f8f6" />
     <title>simply</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
-    <link rel="icon" type="image/svg+xml" href="/sb-mark-square.svg" />
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="sb-mark-square.svg" />
+    <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="css/main.css" />
     <link rel="stylesheet" href="css/graph.css" />
     <link rel="stylesheet" href="css/history.css" />
@@ -24,9 +24,11 @@
   <body>
     <div id="auth-overlay">
       <div class="auth-card">
-        <img class="auth-lockup" src="/brand-lockup.svg" alt="" width="175" height="44" />
+        <img class="auth-lockup" src="brand-lockup.svg" alt="" width="175" height="44" />
         <h1 data-i18n="auth.brand">simply</h1>
-        <p data-i18n="auth.subtitle">Enter your Bearer token to connect to your personal memory layer. This is the password you chose when you set up simply.</p>
+        <p id="auth-subtitle" data-i18n="auth.subtitle">Enter your password to connect to your personal memory layer. It is the one you chose when you set up simply.</p>
+        <!-- Hosted mode only, filled by js/hosted.js. -->
+        <p id="auth-hosted-note" class="auth-hosted-note" hidden></p>
         <form
           class="field-group"
           onsubmit="
@@ -36,10 +38,11 @@
         >
           <input type="text" name="username" value="user" autocomplete="username" style="display: none" />
           <input type="url" id="auth-url" autocomplete="off" autocapitalize="none" />
-          <input type="password" id="auth-token" placeholder="Bearer token (your setup password)" data-i18n="auth.tokenPlaceholder" data-i18n-attr="placeholder" autocomplete="current-password" />
+          <input type="password" id="auth-token" placeholder="Password" data-i18n="auth.tokenPlaceholder" data-i18n-attr="placeholder" autocomplete="current-password" />
           <button id="auth-connect" type="submit" data-i18n="auth.connect">Connect</button>
         </form>
         <div id="auth-error"></div>
+        <button type="button" class="auth-link" id="auth-hosted-other" onclick="switchHostedAddress()" hidden></button>
         <button type="button" class="auth-link" id="auth-invite-toggle" aria-expanded="false" aria-controls="auth-invite-help" onclick="toggleInviteHelp()" data-i18n="auth.haveInvite">I received a team invite</button>
         <div class="auth-invite-help" id="auth-invite-help" style="display: none">
           <ol>
@@ -54,7 +57,7 @@
     <div id="app" style="display: none">
       <div id="sidebar">
         <div class="brand">
-          <img src="/brand-lockup.svg" alt="simply" width="175" height="44" />
+          <img src="brand-lockup.svg" alt="simply" width="175" height="44" />
         </div>
         <div class="rail-status">
           <!-- Which company's shared layer this member writes into. Hidden on a
@@ -86,7 +89,7 @@
 
       <div id="main-panel">
         <div id="topbar">
-          <img src="/brand-mark.svg" alt="" width="28" height="28" />
+          <img src="brand-mark.svg" alt="" width="28" height="28" />
           <div class="topbar-info">
             <div class="topbar-name">simply</div>
             <!-- Same line the sidebar carries. The sidebar is hidden on phone
@@ -1145,6 +1148,7 @@
     <script src="js/home.js"></script>
     <script src="js/nav.js"></script>
     <script src="js/refresh.js"></script>
+    <script src="js/hosted.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/download-app.js"></script>
     <script src="js/app.js"></script>

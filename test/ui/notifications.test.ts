@@ -138,7 +138,7 @@ describe("enableNotifications", () => {
 
     await ctx.enableNotifications();
 
-    expect(ctx.__registerMock).toHaveBeenCalledWith("/sw.js");
+    expect(ctx.__registerMock).toHaveBeenCalledWith("sw.js");
     expect(ctx.__subscribeMock).toHaveBeenCalled();
     const subscribeCall = ctx.__fetchCalls.find((c: any) => c.url === "https://example.test/push/subscribe");
     expect(subscribeCall).toBeTruthy();

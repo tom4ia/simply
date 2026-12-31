@@ -9,6 +9,7 @@ node_modules
 coverage/
 .wrangler/
 .wrangler-dry-run/
+dist-panel/
 .worktrees/
 # docs/* rather than docs/ — git does not descend into an excluded
 # DIRECTORY, so a negation under `docs/` can never re-include anything.

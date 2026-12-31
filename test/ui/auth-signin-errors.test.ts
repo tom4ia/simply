@@ -101,7 +101,7 @@ describe("sign-in 401 messages", () => {
     });
     await ctx.connect();
     expect(errorText(els)).toBe("Your account is suspended. Ask a team admin to restore it.");
-    expect(errorText(els)).not.toBe("Invalid token");
+    expect(errorText(els)).not.toBe("Wrong password");
     expect(errorText(els)).toMatch(/admin/i);
   });
 
@@ -111,16 +111,16 @@ describe("sign-in 401 messages", () => {
     expect(errorText(els)).toBe("Your account has been removed from this team.");
   });
 
-  it("still says Invalid token for a token that is simply wrong", async () => {
+  it("still says Wrong password for a token that is simply wrong", async () => {
     const { ctx, els } = setup(401, { ok: false, error: "Unauthorized", code: "invalid_token" });
     await ctx.connect();
-    expect(errorText(els)).toBe("Invalid token");
+    expect(errorText(els)).toBe("Wrong password");
   });
 
-  it("says Invalid token against a Worker too old to send a code", async () => {
+  it("says Wrong password against a Worker too old to send a code", async () => {
     const { ctx, els } = setup(401, { ok: false, error: "Unauthorized" });
     await ctx.connect();
-    expect(errorText(els)).toBe("Invalid token");
+    expect(errorText(els)).toBe("Wrong password");
   });
 
   it("survives a 401 whose body is not JSON at all", async () => {
@@ -129,7 +129,7 @@ describe("sign-in 401 messages", () => {
     // error page would.
     ctx.fetch = async () => ({ ok: false, status: 401, json: async () => { throw new SyntaxError("not json"); } });
     await ctx.connect();
-    expect(errorText(els)).toBe("Invalid token");
+    expect(errorText(els)).toBe("Wrong password");
   });
 
   it("localises the suspended message", async () => {

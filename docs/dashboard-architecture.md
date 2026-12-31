@@ -12,7 +12,7 @@ The one-shot migration script that performed this split was removed after use; d
 | Infra | `js/i18n.js`, `js/state.js`, `js/api.js` | pure |
 | UI kit | `js/theme.js`, `js/ui-chat.js`, `js/toast.js`, `js/coach.js`, `js/confirm-sheet.js` | pure, state |
 | Feature | `js/clickable-links.js`, `js/recall.js`, `js/recent.js`, `js/remember.js`, `js/undo.js`, `js/history-view.js`, `js/memory-crud.js`, `js/settings.js`, `js/trash.js`, `js/settings-panel.js`, `js/whats-new.js`, `js/update-banner.js`, `js/ai-changes.js`, `js/daily-limit-banner.js`, `js/patterns.js`, `js/stale.js`, `js/loops.js`, `js/pending-due.js`, `js/due.js`, `js/ledger.js`, `js/install-guide.js`, `js/notifications.js`, `js/integrations.js`, `js/team.js`, `js/activity.js`, `js/projects.js`, `js/kanban.js`, `js/graph-canvas.js`, `js/brief.js`, `js/board.js`, `js/chart.js`, `js/home.js` | infra, UI kit, pure |
-| Shell | `js/nav.js`, `js/refresh.js`, `js/auth.js`, `js/download-app.js`, `js/app.js` | feature, infra |
+| Shell | `js/nav.js`, `js/refresh.js`, `js/hosted.js`, `js/auth.js`, `js/download-app.js`, `js/app.js` | feature, infra |
 | Entry | `index.html` | link/script tags only |
 
 Every script `index.html` loads appears above, and the chain below is the page's
@@ -31,13 +31,25 @@ i18n.js → utils.js → clickable-links.js → state.js → toast.js → coach.
 → recall.js → recent.js → remember.js → undo.js → history-view.js → memory-crud.js
 → settings.js → trash.js → settings-panel.js → whats-new.js → update-banner.js → ai-changes.js → daily-limit-banner.js → patterns.js → stale.js → loops.js → pending-due.js → due.js → ledger.js → install-guide.js → notifications.js → integrations.js → team.js → activity.js → projects.js → kanban.js
 → graph-canvas.js → brief.js → board.js → chart.js → home.js
-→ nav.js → refresh.js → auth.js → download-app.js → app.js
+→ nav.js → refresh.js → hosted.js → auth.js → download-app.js → app.js
 ```
 
 `home.js` is the file that sets `TEAM_MODE`, and it loads BEFORE `nav.js` — the
 ordering `nav.js` depends on when it reveals the team surfaces. It was missing
 from this chain, along with six others, which is why the chain is now checked
 against the page rather than maintained by hand.
+
+## Hosted mode
+
+The same files can be served from `https://heysimply.ai/panel/`. `npm run build:panel`
+copies `public/` to `dist-panel/panel/`, marks the page with `data-hosted`, puts the
+icon font beside it and writes `dist-panel/_headers`. Copy the contents of
+`dist-panel/` into the root of the site.
+
+There, `js/hosted.js` supplies the Worker's address in place of the page's origin,
+and the browser calls that Worker directly. So every path to a file of the
+dashboard must be relative, and every link or request to the Worker must start
+from `WORKER_URL`, never from `location.origin`.
 
 ## Module map (original `index.html` sections)
 

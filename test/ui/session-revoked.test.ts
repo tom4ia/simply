@@ -268,7 +268,7 @@ describe("a revoked token ends the session", () => {
     // wording is also deliberately team-free: a solo owner who rotates
     // AUTH_TOKEN and redeploys sees this same string.
     expect(h.els.get("auth-error").textContent).toBe(
-      "Your access token is no longer valid. Sign in again with a current token.",
+      "Your password is no longer valid. Sign in again with the current one.",
     );
     expect(h.els.get("auth-error").textContent).not.toMatch(/admin|team/i);
   });
@@ -282,7 +282,7 @@ describe("a revoked token ends the session", () => {
     await h.ctx.fetch("http://localhost/list?n=50");
 
     expect(h.els.get("auth-error").textContent).toBe(
-      "Il tuo token di accesso non è più valido. Accedi di nuovo con un token aggiornato.",
+      "La tua password non è più valida. Accedi di nuovo con quella attuale.",
     );
   });
 

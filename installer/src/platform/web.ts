@@ -9,6 +9,7 @@ import { w } from "../i18n/web-text";
 import { createBackend } from "../cloudflare/backend";
 import { loadBundle } from "../cloudflare/bundle";
 import { cancelSignIn, signInWindow } from "../cloudflare/popup";
+import { panelUrl } from "../web/panel";
 
 // Set at build time (installer/.env.example). None of these are secret.
 const clientId = import.meta.env.VITE_CF_OAUTH_CLIENT_ID ?? "";
@@ -127,7 +128,7 @@ const commands: Record<string, Handler> = {
   open_external: (a) => openExternal(String(a.url)),
   open_dashboard: () => {
     const url = backend.dashboardUrl();
-    if (url) openExternal(url);
+    if (url) openExternal(panelUrl(url));
     else announce("preview.noDashboard");
   },
 };

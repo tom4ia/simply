@@ -1,13 +1,13 @@
 {
     "name": "simply",
     "short_name": "simply",
-    "start_url": "/",
+    "start_url": "./",
     "display": "standalone",
     "background_color": "#f8f8f6",
     "theme_color": "#f8f8f6",
     "icons": [
         {
-            "src": "/icon.png",
+            "src": "icon.png",
             "sizes": "180x180",
             "type": "image/png"
         }

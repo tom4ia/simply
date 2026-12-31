@@ -15,7 +15,7 @@
 // notification-tap fallback (see handleNotificationClick) lives in one
 // place rather than two copies that could drift.
 if (typeof importScripts === "function") {
-  importScripts("/js/pending-due.js");
+  importScripts("js/pending-due.js");
 }
 
 /** Best-effort JSON parse of the push payload; a malformed one still shows something. */
@@ -91,7 +91,10 @@ function handleNotificationClick(event) {
         return client.focus();
       }
     }
-    const targetUrl = entryId ? `/?due=${encodeURIComponent(entryId)}#due/${encodeURIComponent(entryId)}` : "/";
+    // "/" on a Worker, "/panel/" on the hosted dashboard.
+    const scope = self.registration.scope;
+    const root = scope ? new URL(scope).pathname : "/";
+    const targetUrl = entryId ? `${root}?due=${encodeURIComponent(entryId)}#due/${encodeURIComponent(entryId)}` : root;
     if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     return undefined;
   });
