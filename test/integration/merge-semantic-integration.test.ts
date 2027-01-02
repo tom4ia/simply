@@ -204,7 +204,7 @@ describe("4. A's writers against a row trashed mid-flight", () => {
       if (armed && stmts.length === 3) { armed = false; await forget("race4"); }
       return realBatch(stmts as any);
     };
-    const result = await resolveEntryAction(t.env, ctx, ownerIdentity(), "race4", "snooze", "2027-01-01", change);
+    const result = await resolveEntryAction(t.env, ctx, ownerIdentity(), "race4", "snooze", new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10), change);
     expect(result).toMatchObject({ ok: false, status: 404 });
     expect(await t.one(`SELECT id FROM entries WHERE id = 'race4'`)).toBeNull();
   });

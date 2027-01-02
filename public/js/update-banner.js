@@ -1,4 +1,4 @@
-// ── "Your Mempal is out of date" banner (4.0.4) ──────────────────────
+// ── "Your simply memory is out of date" banner (4.0.4) ──────────────────────
 //
 // Self-hosted brains only update when their owner redeploys, and nothing told
 // them a fix was waiting. This compares the version the Worker reports in

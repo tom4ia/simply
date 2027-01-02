@@ -7,9 +7,9 @@
  *     logging is off in wrangler.jsonc;
  *   - it is not an open proxy: only the calls in ALLOWED are relayed, for two
  *     Worker names and one index name, and nothing can be deleted through it;
- *   - the only secret it can set by itself is the Mempal's password;
+ *   - the only secret it can set by itself is the simply memory's password;
  *   - it answers only the installer's own origin;
- *   - it never talks to an installed Mempal, so no memory passes through it.
+ *   - it never talks to an installed simply memory, so no memory passes through it.
  */
 export interface BridgeEnv {
   ALLOWED_ORIGIN: string;
@@ -155,7 +155,7 @@ async function relay(request: Request, url: URL, origin: string): Promise<Respon
   let body: BodyInit | null | undefined = request.method === "GET" ? undefined : request.body;
   if (request.method === "PUT" && SECRETS.test(target)) {
     body = await passwordBody(request);
-    if (body === null) return refuse(400, "Only the Mempal password can be set", origin);
+    if (body === null) return refuse(400, "Only the simply password can be set", origin);
   }
 
   if (request.method === "PUT" && SETTINGS.test(target)) {

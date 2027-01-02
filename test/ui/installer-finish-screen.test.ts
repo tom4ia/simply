@@ -1,4 +1,4 @@
-/** The web installer's last screen in a real browser: one way on, and no pointer to links an older Mempal doesn't show. */
+/** The web installer's last screen in a real browser: one way on, and no pointer to links an older simply memory doesn't show. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "puppeteer-core";
 import { VIEWPORTS, chromePath, headingIs, press, run, shot, startInstaller, type Installer } from "../helpers/installer-page";

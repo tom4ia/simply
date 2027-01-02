@@ -37,7 +37,7 @@ describe("the value strip", () => {
     expect(itCatalog.value.statSetup).not.toBe(en.value.statSetup);
   });
 
-  // The upstream project's reviews are about upstream, not Mempal.
+  // The upstream project's reviews are about upstream, not simply.
   it("carries no testimonials", () => {
     for (const file of ["valuePanel.ts", "main.ts", "i18n/en.ts", "i18n/it.ts"]) {
       const source = readFileSync(resolve(ROOT, "installer/src", file), "utf8");

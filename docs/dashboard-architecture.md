@@ -1,4 +1,4 @@
-# Mempal Dashboard — module layout
+# simply Dashboard — module layout
 
 Incremental split of the former monolithic `index.html`. Entry point remains `index.html` (Wrangler static assets).
 

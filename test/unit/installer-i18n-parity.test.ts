@@ -55,7 +55,7 @@ describe("the three strings a member-token install depends on", () => {
     "details.teamCardBodyAdmin",
     "details.teamCardBodyMember",
     "connectExisting.passwordPlaceholder",
-    // What a non-owner reads in place of the "Update my Mempal" button.
+    // What a non-owner reads in place of the "Update my simply memory" button.
     "details.updateDescOther",
     // And what an owner reads NEXT TO that button on a brain too old to confirm
     // they are the owner.

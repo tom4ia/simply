@@ -864,7 +864,7 @@ mod tests {
     /// A Worker deployed before #245 has no /config route and answers 404.
     ///
     /// Found by running the real app against a real brain: the generic handler
-    /// reported "Your Mempal returned 404.", which is accurate and
+    /// reported "Your simply memory returned 404.", which is accurate and
     /// useless. The app and the Worker update independently, so this is the
     /// normal state for anyone who updates the app first — it needs to say what
     /// to do, not what happened.

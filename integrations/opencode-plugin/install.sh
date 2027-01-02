@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs, upgrades, checks or removes the Mempal plugin for OpenCode V2.
+# Installs, upgrades, checks or removes the simply plugin for OpenCode V2.
 #
 #   bash install.sh https://your-worker.workers.dev your-token   install or upgrade
 #   bash install.sh                                              reuse ~/.config/second-brain/config.json, or prompt
@@ -62,7 +62,7 @@ if [[ "$MODE" == "install" ]]; then
         echo "Usage: bash install.sh <worker-url> <auth-token>   (no TTY to prompt on)" >&2
         exit 2
       fi
-      [[ -z "$WORKER_URL" ]] && read -rp "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
+      [[ -z "$WORKER_URL" ]] && read -rp "Enter your simply worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
       [[ -z "$TOKEN" ]] && { read -rsp "Enter your AUTH_TOKEN: " TOKEN; echo; }
     fi
     while [[ "$WORKER_URL" == */ ]]; do WORKER_URL="${WORKER_URL%/}"; done
@@ -106,7 +106,7 @@ if [[ "$MODE" == "uninstall" ]]; then
     rm -rf "$TARGET"
     echo "Removed $TARGET"
   elif [[ -e "$TARGET" || -L "$TARGET" ]]; then
-    echo "Refusing to remove $TARGET: it is not a Mempal plugin (or the link is dangling)." >&2
+    echo "Refusing to remove $TARGET: it is not a simply plugin (or the link is dangling)." >&2
     exit 1
   else
     echo "Nothing to remove at $TARGET."
@@ -119,7 +119,7 @@ if is_our_link || is_our_copy; then
   # Replace an older install (link or copy); the checkout is the source of truth.
   rm -rf "$TARGET"
 elif [[ -e "$TARGET" || -L "$TARGET" ]]; then
-  echo "Refusing to replace $TARGET: it is not a Mempal plugin (or the link is dangling)." >&2
+  echo "Refusing to replace $TARGET: it is not a simply plugin (or the link is dangling)." >&2
   exit 1
 fi
 
@@ -135,7 +135,7 @@ if [[ ! -f "$TARGET/index.js" ]]; then
   exit 1
 fi
 
-echo "Done. Mempal plugin installed for OpenCode."
+echo "Done. simply plugin installed for OpenCode."
 echo "  plugin:  $TARGET -> $HOOKS_DIR"
 echo "  recall:  once before a session's first model call, again after compaction"
 echo "  capture: after a quiet period, when a session is interrupted or deleted, and on location shutdown/plugin unload"

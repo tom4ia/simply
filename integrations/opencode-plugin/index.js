@@ -1,4 +1,4 @@
-// OpenCode V2 plugin for Mempal.
+// OpenCode V2 plugin for simply.
 //
 // OpenCode plugins run in the OpenCode server and register callbacks; they are
 // not per-event stdin/stdout scripts. That is why this integration cannot use

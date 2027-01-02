@@ -122,7 +122,7 @@ pub fn build_menu_items(
         .item(&hub_item)
         .item(&settings_item)
         .item(&sync_item)
-        // "Check for updates" is left out: Mempal has no desktop release to check.
+        // "Check for updates" is left out: simply has no desktop release to check.
         .separator()
         .item(&logout_item)
         .build()?;

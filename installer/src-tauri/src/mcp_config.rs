@@ -267,7 +267,7 @@ fn codex_home_for(home: &Path, codex_home: Option<&OsStr>) -> PathBuf {
     present_path(codex_home).unwrap_or_else(|| home.join(".codex"))
 }
 
-/// The command the app runs (through the login shell) to add the Mempal
+/// The command the app runs (through the login shell) to add the simply memory
 /// server to Codex. The URL is the MCP endpoint only; no credential is ever on
 /// it.
 pub fn codex_add_script(mcp_url: &str) -> String {
@@ -284,7 +284,7 @@ fn codex_add_script_for(platform: ConfigPlatform, mcp_url: &str) -> String {
     }
 }
 
-/// What Codex's `config.toml` says about the Mempal server.
+/// What Codex's `config.toml` says about the simply server.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CodexEntry {
     Missing,
@@ -396,7 +396,7 @@ fn codex_insert(doc: &mut toml_edit::DocumentMut, mcp_url: &str) -> Result<(), M
     Ok(())
 }
 
-/// Writes the Mempal server into Codex's `config.toml`. The file is
+/// Writes the simply server into Codex's `config.toml`. The file is
 /// parsed and edited with `toml_edit`, which keeps the person's comments,
 /// spacing and ordering. An entry that already points at `mcp_url` leaves the
 /// file byte for byte as it was; one with another address is updated in
@@ -439,7 +439,7 @@ pub fn connect_codex(
     connect_codex_toml(config_toml, mcp_url)
 }
 
-/// Merges the Mempal server into the tool's MCP config and returns the
+/// Merges the simply server into the tool's MCP config and returns the
 /// path written. Creates the file (and parent dir) when missing.
 pub fn connect(tool: Tool, home: &Path, mcp_url: &str) -> Result<PathBuf, McpConfigError> {
     let path = tool.config_path(home);

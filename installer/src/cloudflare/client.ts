@@ -263,7 +263,7 @@ export class CfClient {
     });
   }
 
-  /** Replaces the Mempal's password and nothing else. It takes effect a little later. */
+  /** Replaces the simply memory's password and nothing else. It takes effect a little later. */
   async putPassword(script: string, password: string): Promise<void> {
     await this.send("PUT", this.account(`/workers/scripts/${script}/secrets`), () =>
       JSON.stringify({ name: "AUTH_TOKEN", text: password, type: "secret_text" }),

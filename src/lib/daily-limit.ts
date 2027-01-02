@@ -35,7 +35,7 @@ export function retryAfterSeconds(resetsAtIso: string, now: number = Date.now())
  * Copy deck 18-copy-deck.md section 6.7 (copywriter-approved, 2026-09-27, revised to end on the
  * neutral "Cloudflare's Workers Paid plan raises this limit." rather than naming the owner — a
  * member reading this has no way to act on "the owner can remove the limit"). Never says "your
- * Mempal used it up" — the limit belongs to the Cloudflare ACCOUNT, and other D1 databases
+ * simply memory used it up" — the limit belongs to the Cloudflare ACCOUNT, and other D1 databases
  * on it share the same cap.
  */
 const REST_MESSAGE: Record<D1DailyLimitKind, string> = {

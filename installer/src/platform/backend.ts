@@ -28,7 +28,7 @@ export interface InstallDetails {
 export interface ProvisionRequest {
   accountId: string;
   teamMode: boolean;
-  /** Becomes the new Mempal's secret. Must not be stored or logged. */
+  /** Becomes the new simply memory's secret. Must not be stored or logged. */
   password: string;
 }
 
@@ -48,13 +48,13 @@ export interface CloudflareBackend {
   /** The address as `resetPassword` takes it. Throws the message to show. */
   resettableAddress(address: string): string;
   /**
-   * Sets a new password on a Mempal in the signed-in account, and waits until it
+   * Sets a new password on a simply memory in the signed-in account, and waits until it
    * works. Rejects with the `RotateError` shape of `rotation-state.ts`.
    */
   resetPassword(address: string, password: string, onStep: (step: ResetStep) => void): Promise<void>;
-  /** The Mempal just connected or reset, or null. */
+  /** The simply memory just connected or reset, or null. */
   connection(): InstallDetails | null;
-  /** Turns team mode on for the Mempal just connected. */
+  /** Turns team mode on for the simply memory just connected. */
   setTeamMode(teamMode: boolean): Promise<void>;
   /** The installed dashboard, or null when there is none to open. */
   dashboardUrl(): string | null;

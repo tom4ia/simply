@@ -1,5 +1,5 @@
 /**
- * Mempal — Calendar provider (iCal .ics).
+ * simply — Calendar provider (iCal .ics).
  *
  * Read-only. Connects each provider's SECRET iCal subscription URL (Gmail's
  * "Secret address in iCal format", Outlook's published ICS link, iCloud's

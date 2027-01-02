@@ -1,6 +1,6 @@
 # Devin CLI / Devin Desktop hooks
 
-Hooks that connect a Devin session to your Mempal: one recall at the
+Hooks that connect a Devin session to your simply memory: one recall at the
 start, and one capture when the session ends. They cover the Devin CLI and
 the Devin Local agent in Devin Desktop, which share the same agent harness,
 user config and hooks.
@@ -154,7 +154,7 @@ project-scoped hooks instead.
 ## Where credentials live
 
 `~/.config/second-brain/config.json` (mode 600): the same file every other
-Mempal hook adapter and the CLI already use:
+simply hook adapter and the CLI already use:
 
 ```json
 { "workerUrl": "https://your-worker.workers.dev", "authToken": "…" }
@@ -252,14 +252,14 @@ reliable channel, matching every other adapter in this repo.
 
 | Line | Meaning |
 |---|---|
-| `[Mempal] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated, re-run the installer |
-| `[Mempal] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
-| `[Mempal] recall failed: no reply within 3.0s` | the Worker did not answer within the 3 s cap |
-| `[Mempal] session capture failed: HTTP 401 …` | a bad or expired token; re-run the installer |
-| `[Mempal] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
-| `Mempal: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.` | the free plan's daily D1 cap is spent; capture spooled, not lost |
-| `Mempal: could not save this session right now. Capture kept on this computer to retry.` | a network error or a 5xx; also spooled |
-| `Mempal: could not save this session, and could not keep it on this computer to retry. This capture is lost.` | the upload failed and the local spool could not be written safely |
+| `[simply] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated, re-run the installer |
+| `[simply] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
+| `[simply] recall failed: no reply within 3.0s` | the Worker did not answer within the 3 s cap |
+| `[simply] session capture failed: HTTP 401 …` | a bad or expired token; re-run the installer |
+| `[simply] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
+| `simply: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.` | the free plan's daily D1 cap is spent; capture spooled, not lost |
+| `simply: could not save this session right now. Capture kept on this computer to retry.` | a network error or a 5xx; also spooled |
+| `simply: could not save this session, and could not keep it on this computer to retry. This capture is lost.` | the upload failed and the local spool could not be written safely |
 
 Nothing here blocks the session. A failed hook costs you the recall or the
 capture, not the conversation.
@@ -321,5 +321,5 @@ with what you actually observed.
 4. Have a short back-and-forth (at least one substantial message) and end
    the session cleanly. Confirm exactly one new memory tagged with this
    project's name appears, with source `devin-session`.
-5. `bash install.sh --uninstall`, restart Devin, and confirm no Mempal
+5. `bash install.sh --uninstall`, restart Devin, and confirm no simply
    entries remain in the user config while unrelated hooks are untouched.

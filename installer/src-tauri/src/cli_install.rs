@@ -1,4 +1,4 @@
-//! Installs the `brain` command for the "Mempal CLI" row, without the
+//! Installs the `brain` command for the "simply CLI" row, without the
 //! person needing Node.js, npm or a terminal.
 //!
 //! The command is the npm package [`CLI_PACKAGE`]. It is installed into a

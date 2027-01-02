@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wires up Mempal for Claude Code and Codex CLI in one shot:
+# Wires up simply for Claude Code and Codex CLI in one shot:
 #   - installs or updates global system instructions in ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md
 #   - registers the /mcp endpoint as an MCP server via OAuth (no token ever stored here)
 #
@@ -13,7 +13,7 @@ RAW_BASE="https://raw.githubusercontent.com/tom4ia/simply/main"
 WORKER_URL="${1:-}"
 
 if [[ -z "$WORKER_URL" ]]; then
-  read -rp "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
+  read -rp "Enter your simply worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
 fi
 
 # Trim trailing slash(es)
@@ -58,7 +58,7 @@ if [[ -n "$FETCHED_INSTRUCTION_BLOCK_HELPER" ]]; then
 fi
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "Error: node is required to install or update Mempal instructions." >&2
+  echo "Error: node is required to install or update simply instructions." >&2
   exit 1
 fi
 
@@ -95,7 +95,7 @@ apply_instructions() {
       ;;
     appended-legacy-kept)
       echo "[$label] Appended instructions to $target_file"
-      echo "[$label] An older Mempal block is still in that file. We could not tell where it ended, so nothing was deleted — please remove the old copy by hand."
+      echo "[$label] An older simply block is still in that file. We could not tell where it ended, so nothing was deleted — please remove the old copy by hand."
       ;;
     *)
       echo "[$label] Installed instructions in $target_file"

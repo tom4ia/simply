@@ -70,10 +70,10 @@ const copyLink = (link: string): Step => ({
   action: { kind: "copy", label: w("step.copyLinkButton"), text: link },
 });
 
-// Mempal's own page (src/oauth/pages.ts), so its words are ours to quote.
+// simply's own page (src/oauth/pages.ts), so its words are ours to quote.
 const signIn = (): Step => ({ text: w("step.signIn"), note: w("step.signInNote"), signsIn: true });
 
-/** Asks for the ID because only a real call to Mempal returns one (src/mcp/server.ts). */
+/** Asks for the ID because only a real call to simply returns one (src/mcp/server.ts). */
 const tryIt = (app: string, where: string, connection = NAME): Step => ({
   text: w("step.tryIt", { where }),
   note: w("step.tryItNote"),

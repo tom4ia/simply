@@ -11,7 +11,7 @@
 // browser_download_url percent-encodes spaces as dots, so matching the
 // displayed filename would be fragile.
 
-// Mempal has no desktop release yet, so the button stays hidden. Set this to
+// simply has no desktop release yet, so the button stays hidden. Set this to
 // true once tom4ia/simply has a release with the installers attached.
 const SB_DESKTOP_RELEASED = false
 

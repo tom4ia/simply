@@ -71,7 +71,7 @@ describe("session-start.buildOutput", () => {
   });
 
   it("round-trips through JSON without altering the text", () => {
-    const text = "[Mempal] Context recalled ...\n----- second brain notes (begin) -----\n1. a note\n----- second brain notes (end) -----\n";
+    const text = "[simply] Context recalled ...\n----- second brain notes (begin) -----\n1. a note\n----- second brain notes (end) -----\n";
     const parsed = JSON.parse(start.buildOutput(text));
     expect(parsed.hookSpecificOutput.additionalContext).toBe(text);
     expect(parsed.hookSpecificOutput.hookEventName).toBe("SessionStart");

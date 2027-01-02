@@ -65,7 +65,7 @@ describe("session-start.emitAdditionalContext (output-shape builder)", () => {
   });
 
   it("round-trips through JSON without altering the text", () => {
-    const text = "[Mempal] Context recalled ...\n----- second brain notes (begin) -----\n1. a note\n----- second brain notes (end) -----\n";
+    const text = "[simply] Context recalled ...\n----- second brain notes (begin) -----\n1. a note\n----- second brain notes (end) -----\n";
     const printed = captureStdout(() => { start.emitAdditionalContext(text); });
     expect(JSON.parse(printed).additional_context).toBe(text);
   });

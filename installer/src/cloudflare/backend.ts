@@ -1,5 +1,5 @@
 /**
- * The real `CloudflareBackend`. The access token and the password of the Mempal
+ * The real `CloudflareBackend`. The access token and the password of the simply memory
  * in use live in this page's memory only. The ids of what an unfinished install
  * created also go to `storage`, so a refresh does not strand it.
  *
@@ -86,7 +86,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
     return { workerUrl: url, mcpUrl: `${url}/mcp`, teamMode };
   };
 
-  /** The signed-in account and Worker that really holds the Mempal at `url`, by its bindings and not its name alone. */
+  /** The signed-in account and Worker that really holds the simply memory at `url`, by its bindings and not its name alone. */
   const holderOf = async (url: string, manifest: WorkerBundle["manifest"]) => {
     let problem: unknown;
     for (const { id } of accounts) {
@@ -94,7 +94,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
         const held = (await discover(client(id), manifest)).find((found) => found.url === url);
         if (held) return { accountId: id, script: held.name };
       } catch (error) {
-        // An account without a web address throws a string: it holds no Mempal.
+        // An account without a web address throws a string: it holds no simply memory.
         if (error instanceof Error) problem = error;
       }
     }
@@ -273,7 +273,7 @@ export function createBackend(options: BackendOptions): LiveBackend {
     connection: () => current && use(current.url, current.password, false),
 
     async setTeamMode(teamMode) {
-      // "Just me" is already how a Mempal without a team behaves.
+      // "Just me" is already how a simply memory without a team behaves.
       if (!teamMode) return;
       if (!current || !(await turnOnTeamMode(request, current.url, current.password))) {
         throw w("error.teamMode");

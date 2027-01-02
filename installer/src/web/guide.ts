@@ -1,6 +1,6 @@
 // The web Tools step: a list of apps, and one open guide at a time.
 //
-// Nothing here says "connected" by itself. An installed Mempal has no call that
+// Nothing here says "connected" by itself. An installed simply memory has no call that
 // lists its connections, and the app name it keeps with a memory is whatever the
 // app called itself, so the last step gives the person a test and records their
 // own answer as theirs.
@@ -52,7 +52,7 @@ function load(): Saved | null {
   return kept;
 }
 
-/** The Mempal whose Tools step this tab was on before it reloaded. */
+/** The simply memory whose Tools step this tab was on before it reloaded. */
 export const savedSession = (): Session | null => load();
 
 /** Bold for **names**, as text nodes: nothing here is parsed as HTML. */

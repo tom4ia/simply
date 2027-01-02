@@ -16,7 +16,7 @@ import { installI18n } from "./_i18n-harness";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const SHIPPED = readFileSync(resolve(ROOT, "public/js/download-app.js"), "utf8");
-// Mempal has no desktop release yet, so the shipped file keeps the button off.
+// simply has no desktop release yet, so the shipped file keeps the button off.
 // Everything below tests how it behaves once that switch is turned on.
 const SOURCE = SHIPPED.replace("const SB_DESKTOP_RELEASED = false", "const SB_DESKTOP_RELEASED = true");
 const RELEASES_PAGE = "https://github.com/tom4ia/simply/releases/latest";

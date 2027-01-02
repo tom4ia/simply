@@ -1,5 +1,5 @@
 /**
- * Mempal — Email (IMAP) provider.
+ * simply — Email (IMAP) provider.
  *
  * Connects Gmail / iCloud via an app password over IMAP (see ./imap), fetches
  * new INBOX messages incrementally, filters out noise, and ingests the cleaned

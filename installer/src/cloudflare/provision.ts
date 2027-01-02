@@ -1,5 +1,5 @@
 /**
- * Creates a Mempal in the signed-in account. A port of
+ * Creates a simply memory in the signed-in account. A port of
  * src-tauri/src/cf/provision.rs and discover.rs: same order, same guards, and
  * every create is preceded by a look, so a retry never duplicates anything.
  */
@@ -27,7 +27,7 @@ export type Preflight =
 
 /**
  * What an unfinished install created in one account, so a retry recognises its
- * own work, also after a refresh. Forgotten once the Mempal can be opened: from
+ * own work, also after a refresh. Forgotten once the simply memory can be opened: from
  * then on it is somebody's. Anything else with one of our names is never reused.
  */
 export interface Created {
@@ -42,7 +42,7 @@ export interface Created {
 const isSafeLabel = (name: string) => /^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/.test(name);
 const workersDevUrl = (script: string, subdomain: string) => `https://${script}.${subdomain}.workers.dev`;
 
-/** Every index a Mempal may use, including the ones a better search model moves it to. */
+/** Every index a simply memory may use, including the ones a better search model moves it to. */
 const indexNames = (base: string) => [base, `${base}-768`, `${base}-1024`, `${base}-m3`];
 
 /** Bindings are account state: unlike anything it serves, a Worker cannot fake them. */
@@ -202,7 +202,7 @@ export interface ProvisionInput {
   sleep: Sleep;
 }
 
-/** Returns the new Mempal's address once it has answered and saved something. */
+/** Returns the new simply memory's address once it has answered and saved something. */
 export async function provision(input: ProvisionInput): Promise<string> {
   const { client, bundle, script, password, created, save, sleep } = input;
   const { manifest } = bundle;
@@ -306,8 +306,8 @@ export async function provision(input: ProvisionInput): Promise<string> {
 }
 
 /**
- * Waits until the Mempal accepts its new password. Until the change reaches
- * every Cloudflare location, a refusal is the expected answer. A Mempal whose
+ * Waits until the simply memory accepts its new password. Until the change reaches
+ * every Cloudflare location, a refusal is the expected answer. A simply memory whose
  * search is unwell still counts: the question is only whether the password works.
  */
 export async function confirmPassword(
