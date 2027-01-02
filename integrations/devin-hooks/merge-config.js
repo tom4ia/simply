@@ -212,7 +212,7 @@ function main(argv = process.argv.slice(2)) {
     const args = parseArgs(argv);
     file = args.file;
     writeMergedConfig(args);
-    console.log(`${args.mode === 'uninstall' ? 'Removed Mempal hooks from' : 'Updated'} ${args.file}`);
+    console.log(`${args.mode === 'uninstall' ? 'Removed simply hooks from' : 'Updated'} ${args.file}`);
   } catch (e) {
     const target = file || 'Devin configuration';
     if (e instanceof MergeConfigError) {

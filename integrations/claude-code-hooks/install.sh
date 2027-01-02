@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs, upgrades, checks or removes the Mempal hooks in Claude Code's
+# Installs, upgrades, checks or removes the simply hooks in Claude Code's
 # user settings (~/.claude/settings.json).
 #
 #   bash install.sh https://your-worker.workers.dev your-token   install or upgrade
@@ -50,7 +50,7 @@ if [[ "$MODE" == "install" ]]; then
         echo "Usage: bash install.sh <worker-url> <auth-token>   (no TTY to prompt on)" >&2
         exit 2
       fi
-      [[ -z "$WORKER_URL" ]] && read -rp "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
+      [[ -z "$WORKER_URL" ]] && read -rp "Enter your simply worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
       [[ -z "$TOKEN" ]] && { read -rsp "Enter your AUTH_TOKEN: " TOKEN; echo; }
     fi
     while [[ "$WORKER_URL" == */ ]]; do WORKER_URL="${WORKER_URL%/}"; done
@@ -137,7 +137,7 @@ if (fs.existsSync(SETTINGS_FILE)) fs.copyFileSync(SETTINGS_FILE, `${SETTINGS_FIL
 const tmp = `${SETTINGS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(settings, null, 2) + '\n');
 fs.renameSync(tmp, SETTINGS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed Mempal hooks from' : 'Updated'} ${SETTINGS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed simply hooks from' : 'Updated'} ${SETTINGS_FILE}`);
 NODEEOF
 
 if [[ "$MODE" == "uninstall" ]]; then
@@ -146,7 +146,7 @@ if [[ "$MODE" == "uninstall" ]]; then
 fi
 
 echo
-echo "Done. Mempal hooks installed."
+echo "Done. simply hooks installed."
 echo "  SessionStart (startup, /clear, compaction): recalls context for the current project"
 echo "  SessionEnd:                                  saves the conversation (needs Worker 3.0+)"
 echo

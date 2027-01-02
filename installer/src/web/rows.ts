@@ -3,8 +3,8 @@ import { w } from "../i18n/web-text";
 import { detailCards, h, type ConnectionDetails } from "../shared";
 
 /**
- * The dashboard's Settings shows both links, but not in a Mempal installed before
- * it did, and its version number doesn't tell the two apart. So only a Mempal this
+ * The dashboard's Settings shows both links, but not in a simply memory installed before
+ * it did, and its version number doesn't tell the two apart. So only a simply memory this
  * page installed is sent there; any other gets its links here.
  */
 export function whereTheLinksAre(details: ConnectionDetails): HTMLElement {

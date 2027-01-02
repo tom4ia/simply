@@ -526,7 +526,7 @@ export function toolRows(details: ConnectionDetails, tools: ToolStatus): HTMLEle
         }
 
         if (result.status === "otherBrain") {
-          // The shared settings file names another Mempal: nothing was
+          // The shared settings file names another simply memory: nothing was
           // written. Ask, in plain words, before moving it.
           const switchBtn = h("button", { class: "btn-secondary" }, [t("tools.cliSwitch")]);
           const keepBtn = h("button", { class: "btn-ghost" }, [t("tools.cliKeep")]);

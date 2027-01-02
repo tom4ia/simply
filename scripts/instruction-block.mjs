@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Shared logic for installing or updating Mempal global instructions.
+// Shared logic for installing or updating simply global instructions.
 // Used by connect-ai-clients.{sh,ps1} and covered by unit tests.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -44,11 +44,11 @@ function isSecondBrainHeading(line) {
 }
 
 /**
- * Find the line range of a legacy (unmarked) Mempal instruction block.
+ * Find the line range of a legacy (unmarked) simply instruction block.
  *
  * Returns `null` when the end of the block cannot be established, because the
  * caller deletes whatever range this reports. The file is the user's own global
- * instructions: prose we cannot attribute to Mempal is theirs, and the
+ * instructions: prose we cannot attribute to simply is theirs, and the
  * cost of guessing wrong is content they may not notice missing for weeks. So
  * every line removed has to be positively identified, and where identification
  * runs out the answer is "don't" rather than "probably".
@@ -149,7 +149,7 @@ function replaceLegacyBlock(normalizedExisting, newBody) {
 }
 
 /**
- * Install or refresh Mempal instructions in a target markdown file.
+ * Install or refresh simply instructions in a target markdown file.
  * - Marked block present → replace in place
  * - Legacy sentinel without markers → replace bounded legacy block, preserve surrounding content
  * - Otherwise → append a new marked block

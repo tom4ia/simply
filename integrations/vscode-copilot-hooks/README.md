@@ -9,7 +9,7 @@
 > config file.
 
 One hook that connects a VS Code Copilot Local harness chat session to your
-Mempal: it recalls project context when a session opens. There is no
+simply memory: it recalls project context when a session opens. There is no
 capture (SessionEnd-equivalent) half - see "Why no capture" below.
 
 It is independent of the MCP server. Use either, or both.
@@ -28,12 +28,12 @@ Unverified.
 Output on stdout, only when there is something to say:
 
 ```json
-{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[Mempal] Context recalled ...\n----- second brain notes (begin) -----\n1. ...\n----- second brain notes (end) -----\n"}}
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[simply] Context recalled ...\n----- second brain notes (begin) -----\n1. ...\n----- second brain notes (end) -----\n"}}
 ```
 
 Nothing is printed, and the process exits 0, when there is nothing worth
 recalling. A hard failure (bad token, Worker down, timeout) is reported on
-stderr prefixed `[Mempal]` and the process exits 1 - that is the only
+stderr prefixed `[simply]` and the process exits 1 - that is the only
 error channel, matching every other adapter in this repo.
 
 ## Install, upgrade, check, uninstall
@@ -113,7 +113,7 @@ scope for this installer - it only ever touches the one file above.
 ## Where credentials live
 
 `~/.config/second-brain/config.json` (mode 600) - the same file every other
-Mempal hook adapter and the CLI already use:
+simply hook adapter and the CLI already use:
 
 ```json
 { "workerUrl": "https://your-worker.workers.dev", "authToken": "…" }
@@ -164,9 +164,9 @@ of this piece of work.
 
 | Line | Meaning |
 |---|---|
-| `[Mempal] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated - re-run `install.sh` |
-| `[Mempal] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
-| `[Mempal] recall failed: no reply within 15.0s` | the Worker did not answer within the shared recall budget |
+| `[simply] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated - re-run `install.sh` |
+| `[simply] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
+| `[simply] recall failed: no reply within 15.0s` | the Worker did not answer within the shared recall budget |
 
 Nothing here blocks the chat session. A failed hook costs you the recall, not
 the conversation.
@@ -206,7 +206,7 @@ corrected shape before retrying the steps below.
    source/reason string - if the hook re-runs and issues a second recall on a
    resume, `resume` is the wrong skip value for this harness.
 7. Run `bash install.sh --uninstall`, reload/reopen VS Code, and confirm no
-   recall happens and no `[Mempal]` output appears anywhere.
+   recall happens and no `[simply]` output appears anywhere.
 
 ## Unverified - needs a real VS Code Copilot Local harness smoke test
 

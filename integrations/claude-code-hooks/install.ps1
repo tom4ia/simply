@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Mempal hooks in Claude Code's
+  Installs, upgrades, checks or removes the simply hooks in Claude Code's
   user settings (%USERPROFILE%\.claude\settings.json).
 
 .DESCRIPTION
@@ -170,7 +170,7 @@ if (fs.existsSync(SETTINGS_FILE)) fs.copyFileSync(SETTINGS_FILE, `${SETTINGS_FIL
 const tmp = `${SETTINGS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(settings, null, 2) + '\n');
 fs.renameSync(tmp, SETTINGS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed Mempal hooks from' : 'Updated'} ${SETTINGS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed simply hooks from' : 'Updated'} ${SETTINGS_FILE}`);
 '@
 
 if ($Mode -eq "install") {
@@ -183,7 +183,7 @@ if ($Mode -eq "install") {
         Stop-WithError "Usage: .\install.ps1 -WorkerUrl <worker-url> -Token <auth-token>   (no console to prompt on)" 2
       }
       if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-        $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
+        $WorkerUrl = Read-Host "Enter your simply worker URL (e.g. https://your-worker.workers.dev)"
       }
       if ([string]::IsNullOrWhiteSpace($Token)) {
         $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
@@ -223,7 +223,7 @@ if ($Mode -eq "uninstall") {
 }
 
 Write-Host ""
-Write-Host "Done. Mempal hooks installed."
+Write-Host "Done. simply hooks installed."
 Write-Host "  SessionStart (startup, /clear, compaction): recalls context for the current project"
 Write-Host "  SessionEnd:                                  saves the conversation (needs Worker 3.0+)"
 Write-Host ""

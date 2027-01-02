@@ -1,6 +1,6 @@
 # Cursor editor hooks
 
-Hooks that connect a Cursor conversation to your Mempal: one recall at
+Hooks that connect a Cursor conversation to your simply memory: one recall at
 the start, and one capture when the conversation ends.
 
 They are independent of the MCP server. **For recall you can rely on, also
@@ -121,7 +121,7 @@ hooks run only in a trusted workspace.
 ## Where credentials live
 
 `~/.config/second-brain/config.json` (mode 600): the same file every other
-Mempal hook adapter and the CLI already use:
+simply hook adapter and the CLI already use:
 
 ```json
 { "workerUrl": "https://your-worker.workers.dev", "authToken": "…" }
@@ -203,15 +203,15 @@ reliable channel, matching every other adapter in this repo.
 
 | Line | Meaning |
 |---|---|
-| `[Mempal] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated, re-run `install.sh` |
-| `[Mempal] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
-| `[Mempal] recall failed: no reply within 3.0s` | the Worker did not answer within the 3 s cap |
-| `[Mempal] session capture failed: HTTP 401 …` | a bad or expired token; re-run `install.sh` |
-| `[Mempal] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
-| `Mempal: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.` | the free plan's daily D1 cap is spent; capture spooled, not lost |
-| `Mempal: could not save this session right now. Capture kept on this computer to retry.` | a network error or a 5xx; also spooled |
+| `[simply] recall failed: HTTP 401 unauthorized …` | the token is wrong or was rotated, re-run `install.sh` |
+| `[simply] recall failed: HTTP 404 …` | the URL points at something that is not the Worker root |
+| `[simply] recall failed: no reply within 3.0s` | the Worker did not answer within the 3 s cap |
+| `[simply] session capture failed: HTTP 401 …` | a bad or expired token; re-run `install.sh` |
+| `[simply] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
+| `simply: daily database limit reached (resets 00:00 UTC). Capture kept on this computer to retry.` | the free plan's daily D1 cap is spent; capture spooled, not lost |
+| `simply: could not save this session right now. Capture kept on this computer to retry.` | a network error or a 5xx; also spooled |
 
-| `Mempal: could not save this session, and could not keep it on this computer to retry. This capture is lost.` | the upload failed and the local spool could not be written safely |
+| `simply: could not save this session, and could not keep it on this computer to retry. This capture is lost.` | the upload failed and the local spool could not be written safely |
 
 Nothing here blocks the session. A failed hook costs you the recall or the
 capture, not the conversation.
@@ -273,5 +273,5 @@ with what you actually observed.
 4. Have a short back-and-forth (at least one substantial message) and end
    the conversation. Confirm exactly one new memory tagged with this
    project's name appears, not one per turn.
-5. `bash install.sh --uninstall`, restart Cursor, and confirm no Mempal
+5. `bash install.sh --uninstall`, restart Cursor, and confirm no simply
    hooks remain in `~/.cursor/hooks.json`.

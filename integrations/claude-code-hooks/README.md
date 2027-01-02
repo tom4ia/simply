@@ -1,6 +1,6 @@
 # Claude Code hooks
 
-Two hooks that connect a Claude Code session to your Mempal: one recalls
+Two hooks that connect a Claude Code session to your simply memory: one recalls
 project context when a session opens, one saves the conversation when it closes.
 
 They are independent of the MCP server. Use either, or both.
@@ -156,12 +156,12 @@ a hook that exits 0, which is why nothing is silent any more.
 
 | Line | Meaning |
 |---|---|
-| `[Mempal] recall failed: HTTP 401 unauthorized — token rejected…` | the token is wrong or was rotated — re-run `install.sh` |
-| `[Mempal] recall failed: HTTP 404 — is SECOND_BRAIN_URL / workerUrl the Worker origin?` | the URL points at something that is not the Worker root |
-| `[Mempal] recall failed: no reply within 15s` | the Worker did not answer in time |
-| `[Mempal] session capture failed: …` | same causes, on the capture call |
+| `[simply] recall failed: HTTP 401 unauthorized — token rejected…` | the token is wrong or was rotated — re-run `install.sh` |
+| `[simply] recall failed: HTTP 404 — is SECOND_BRAIN_URL / workerUrl the Worker origin?` | the URL points at something that is not the Worker root |
+| `[simply] recall failed: no reply within 15s` | the Worker did not answer in time |
+| `[simply] session capture failed: …` | same causes, on the capture call |
 | `SessionEnd hook [<cmd>] failed: …` | Claude Code's own wrapper around the line above |
-| `[Mempal] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
+| `[simply] session capture needs Worker 3.0+ …` | the brain has not been redeployed to v3; shown once a day |
 
 Nothing here blocks the session. A failed hook costs you the recall or the
 capture, not the conversation.

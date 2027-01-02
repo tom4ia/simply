@@ -102,7 +102,7 @@ function fetchWithTimeout(url, init, ms) {
 
 /** The one visible channel: stderr + exit 1. Claude Code drops stderr from an exit-0 hook. */
 function fail(message) {
-  process.stderr.write(`[Mempal] ${message}\n`);
+  process.stderr.write(`[simply] ${message}\n`);
   process.exitCode = 1;
 }
 

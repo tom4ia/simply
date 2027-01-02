@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Mempal plugin for OpenCode V2.
+  Installs, upgrades, checks or removes the simply plugin for OpenCode V2.
 
 .DESCRIPTION
   The PowerShell mirror of install.sh, for Windows machines. OpenCode loads
@@ -10,7 +10,7 @@
   the shared core into the plugins directory.
 
   Credentials go to ~/.config/second-brain/config.json (the file the CLI and
-  every other Mempal adapter already use), never into OpenCode's config.
+  every other simply adapter already use), never into OpenCode's config.
   Passing a token as a parameter can leave it in shell history; after the first
   install, run this with no parameters to reuse the existing file. Node.js does
   the JSON editing so this script and install.sh cannot drift.
@@ -133,7 +133,7 @@ if ($Mode -eq "uninstall") {
   } elseif (Remove-OurInstall) {
     Write-Host "Removed $Target"
   } else {
-    Stop-WithError "Refusing to remove ${Target}: it is not a Mempal plugin."
+    Stop-WithError "Refusing to remove ${Target}: it is not a simply plugin."
   }
   Write-Host "Done. Credentials in $ConfigFile were left in place."
   exit 0
@@ -144,7 +144,7 @@ if (-not $WorkerUrl -or -not $Token) {
   if ($hasConfig -and -not $WorkerUrl -and -not $Token) {
     Write-Host "Using credentials from $ConfigFile"
   } else {
-    if (-not $WorkerUrl) { $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)" }
+    if (-not $WorkerUrl) { $WorkerUrl = Read-Host "Enter your simply worker URL (e.g. https://your-worker.workers.dev)" }
     if (-not $Token) {
       $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
       $Token = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
@@ -167,7 +167,7 @@ New-Item -ItemType Directory -Force -Path $PluginsDir | Out-Null
 
 if (Test-Path -LiteralPath $Target) {
   if (-not (Remove-OurInstall)) {
-    Stop-WithError "Refusing to replace ${Target}: it is not a Mempal plugin."
+    Stop-WithError "Refusing to replace ${Target}: it is not a simply plugin."
   }
 }
 
@@ -205,7 +205,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $Target "index.js"))) {
   Stop-WithError "Error: $Target\index.js is missing after install. Check permissions and re-run."
 }
 
-Write-Host "Done. Mempal plugin installed for OpenCode."
+Write-Host "Done. simply plugin installed for OpenCode."
 Write-Host "  recall:  once before a session's first model call, again after compaction"
 Write-Host "  capture: after a quiet period, when a session is interrupted or deleted, and on shutdown"
 Write-Host ""

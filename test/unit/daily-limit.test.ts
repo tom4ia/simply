@@ -4,7 +4,7 @@
  * the limit — test/budget/visible-limit.test.ts @ v4/budget-audit 0bf42b1c). This module turns that
  * raw D1 error into the named, visible daily_limit contract (director's fixed contract, 2026-09-27):
  * REST 429 + Retry-After + a fixed JSON body; MCP one plain sentence from copy deck 18-copy-deck.md
- * section 6.7. The limit is per Cloudflare ACCOUNT, never "your Mempal" (6.7's own truth check).
+ * section 6.7. The limit is per Cloudflare ACCOUNT, never "your simply memory" (6.7's own truth check).
  */
 import { describe, it, expect } from "vitest";
 import {

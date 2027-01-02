@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs, upgrades, checks or removes the Mempal SessionStart hook in
+# Installs, upgrades, checks or removes the simply SessionStart hook in
 # VS Code GitHub Copilot's Local harness user-level hooks file
 # (~/.copilot/hooks/second-brain.json).
 #
@@ -10,7 +10,7 @@
 #
 # Local harness ONLY (not Copilot CLI / cloud agent / Agent Host - see
 # README.md). Credentials go to ~/.config/second-brain/config.json, the same
-# file every other Mempal hook adapter and the CLI already share, never
+# file every other simply hook adapter and the CLI already share, never
 # into the hooks file or the hook command line. Re-running always reconciles:
 # our entry is replaced, everything else in the file is preserved byte-for-byte
 # as JSON, and a malformed file is refused rather than overwritten.
@@ -85,7 +85,7 @@ if [[ "$MODE" == "install" ]]; then
         echo "Usage: bash install.sh <worker-url> <auth-token>   (no TTY to prompt on)" >&2
         exit 2
       fi
-      [[ -z "$WORKER_URL" ]] && read -rp "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
+      [[ -z "$WORKER_URL" ]] && read -rp "Enter your simply worker URL (e.g. https://your-worker.workers.dev): " WORKER_URL
       [[ -z "$TOKEN" ]] && { read -rsp "Enter your AUTH_TOKEN: " TOKEN; echo; }
     fi
     while [[ "$WORKER_URL" == */ ]]; do WORKER_URL="${WORKER_URL%/}"; done
@@ -158,7 +158,7 @@ if (fs.existsSync(HOOKS_FILE)) fs.copyFileSync(HOOKS_FILE, `${HOOKS_FILE}.bak-${
 const tmp = `${HOOKS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(config, null, 2) + '\n');
 fs.renameSync(tmp, HOOKS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed Mempal hook from' : 'Updated'} ${HOOKS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed simply hook from' : 'Updated'} ${HOOKS_FILE}`);
 NODEEOF
 
 if [[ "$MODE" == "uninstall" ]]; then
@@ -167,7 +167,7 @@ if [[ "$MODE" == "uninstall" ]]; then
 fi
 
 echo
-echo "Done. Mempal SessionStart hook installed for VS Code Copilot (Local harness)."
+echo "Done. simply SessionStart hook installed for VS Code Copilot (Local harness)."
 echo "  SessionStart: recalls context for the current project when a chat session opens"
 echo
 echo "Sessions already open keep the old hook config - restart VS Code (or reload the window)."

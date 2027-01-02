@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Mempal hooks in Cursor's
+  Installs, upgrades, checks or removes the simply hooks in Cursor's
   user-level hooks file (%USERPROFILE%\.cursor\hooks.json).
 
 .DESCRIPTION
   The PowerShell mirror of install.sh, for Windows machines. Same guarantees:
   credentials go to ~/.config/second-brain/config.json (the file the CLI and
-  every other Mempal hook adapter already use), never into hooks.json
+  every other simply hook adapter already use), never into hooks.json
   and never onto the hook command line; re-running reconciles our own entries
   instead of appending; a hooks.json that is not valid JSON is refused, not
   overwritten.
@@ -150,7 +150,7 @@ if (fs.existsSync(HOOKS_FILE)) fs.copyFileSync(HOOKS_FILE, `${HOOKS_FILE}.bak-${
 const tmp = `${HOOKS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(config, null, 2) + '\n');
 fs.renameSync(tmp, HOOKS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed Mempal hooks from' : 'Updated'} ${HOOKS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed simply hooks from' : 'Updated'} ${HOOKS_FILE}`);
 '@
 
 if ($Mode -eq "install") {
@@ -162,7 +162,7 @@ if ($Mode -eq "install") {
         Stop-WithError "Usage: .\install.ps1 -WorkerUrl <worker-url> -Token <auth-token>   (no console to prompt on)" 2
       }
       if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-        $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
+        $WorkerUrl = Read-Host "Enter your simply worker URL (e.g. https://your-worker.workers.dev)"
       }
       if ([string]::IsNullOrWhiteSpace($Token)) {
         $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
@@ -200,7 +200,7 @@ if ($Mode -eq "uninstall") {
 }
 
 Write-Host ""
-Write-Host "Done. Mempal hooks installed for Cursor."
+Write-Host "Done. simply hooks installed for Cursor."
 Write-Host "  sessionStart:        recalls context for the current project (fire-and-forget)"
 Write-Host "  stop:                remembers where this conversation's transcript is (local only)"
 Write-Host "  sessionEnd:          saves the last few turns of the conversation, once (needs Worker 3.0+)"

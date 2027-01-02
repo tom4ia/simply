@@ -1,6 +1,6 @@
 /**
  * A stand-in for everything the web installer talks to: Cloudflare's sign-in
- * and API behind the real bridge code, and the Mempal it installs. Stateful, so
+ * and API behind the real bridge code, and the simply memory it installs. Stateful, so
  * a test can count what exists afterwards. No test here reaches the network.
  */
 import bridge from "../../bridge/src/index";
@@ -58,12 +58,12 @@ export class FakeCloudflare {
   memories: string[] = [];
   tokens = new Set<string>();
   revoked: string[] = [];
-  /** Calls that reached Cloudflare, and calls the page made to the Mempal itself. */
+  /** Calls that reached Cloudflare, and calls the page made to the simply memory itself. */
   upstream: Upstream[] = [];
   mempalCalls: string[] = [];
   /** Return a Response to answer a Cloudflare call instead of the fake. */
   intercept: (method: string, path: string) => Response | "lost" | undefined = () => undefined;
-  /** How many times the new Mempal refuses its password before it settles. */
+  /** How many times the new simply memory refuses its password before it settles. */
   settling = 0;
   private issued = 0;
 

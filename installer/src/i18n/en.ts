@@ -658,7 +658,7 @@ export const en: Messages = {
     pickerLede: "Choose the account that will own and host this simply memory.",
   },
   /**
-   * The two `start_provisioning` preflight guards (#P0-1): a Mempal
+   * The two `start_provisioning` preflight guards (#P0-1): a simply memory
    * already proven to exist on the chosen account, or a fixed resource name
    * already taken by something unproven. Neither screen ever mutates anything
    * - that is the whole point of the guard they render for.

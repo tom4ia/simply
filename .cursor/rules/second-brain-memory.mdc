@@ -1,11 +1,11 @@
 ---
-description: Always recall at session start and remember important context via Mempal (MCP or brain CLI)
+description: Always recall at session start and remember important context via simply (MCP or brain CLI)
 alwaysApply: true
 ---
 
-# Mempal — mandatory recall and remember
+# simply — mandatory recall and remember
 
-You have a personal Mempal. Use it every session — not Cursor's built-in memory.
+You have a personal simply memory. Use it every session — not Cursor's built-in memory.
 
 ## How to reach it
 
@@ -14,9 +14,9 @@ You have a personal Mempal. Use it every session — not Cursor's built-in memor
    - `brain recall "<intent-framed query>"`
    - `brain remember "<condensed summary>" --tags work,project-name`
    - On team brains: `brain remember --workspace company --team <id> "..."` / `brain recall --workspace company --team <id> "..."`
-3. **Unavailable** — if both fail, say Mempal is unavailable and quote the error. Never skip silently or use built-in memory instead.
+3. **Unavailable** — if both fail, say simply is unavailable and quote the error. Never skip silently or use built-in memory instead.
 
-MCP tools may load lazily in Cursor — a connected server can omit tools from the visible list. **Verify with a real `recall` call** before treating Mempal as down.
+MCP tools may load lazily in Cursor — a connected server can omit tools from the visible list. **Verify with a real `recall` call** before treating simply as down.
 
 ## Mandatory — no exceptions
 

@@ -1,6 +1,6 @@
 # OpenCode plugin
 
-Connects an [OpenCode](https://opencode.ai) V2 session to your Mempal:
+Connects an [OpenCode](https://opencode.ai) V2 session to your simply memory:
 recall before the first model call, and save the conversation when the session
 goes quiet or ends.
 

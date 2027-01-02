@@ -57,7 +57,7 @@ interface Account {
 
 // The password change's three steps (#235) come from `ROTATION_STEP_IDS`, not
 // from a second list written out here. They are none of the four provisioning
-// steps - labelling "waiting for your Mempal to accept it" as `recall`
+// steps - labelling "waiting for your simply memory to accept it" as `recall`
 // would mislead the next person to read this - and spelling them twice is how
 // one copy gets renamed and the other does not.
 type StepId = "space" | "memory" | "recall" | "finish" | RotationStepId;
@@ -74,7 +74,7 @@ let details: ConnectionDetails | null = null;
 /**
  * The wizard's personal/team fork. Personal is today's flow verbatim; team
  * provisions identically and only decides what is recorded with the setup and
- * what the closing screens say. The "Already have a Mempal?" path never
+ * what the closing screens say. The "Already have a simply memory?" path never
  * sets it - a connected brain's mode is unknown.
  */
 let teamMode = false;
@@ -337,7 +337,7 @@ function welcomeScreen() {
   }
 }
 
-/** A Worker in the user's account that answered like a Mempal. */
+/** A Worker in the user's account that answered like a simply memory. */
 interface DiscoveredBrain {
   name: string;
   url: string;
@@ -495,7 +495,7 @@ async function existingTeamScreen(
       try {
         await invoke("set_team_mode", { teamMode: true });
       } catch (e) {
-        // On the web this changes the Mempal itself, so a failure is not cosmetic.
+        // On the web this changes the simply memory itself, so a failure is not cosmetic.
         if (IS_WEB) return void existingTeamScreen(brainUrl, brainPassword, back, String(e));
       }
       teamMode = true;
@@ -1482,7 +1482,7 @@ function structuredProvisioningError(e: unknown): StructuredProvisioningError | 
   return null;
 }
 
-/// P0-1's render half: a proven Mempal was found on the chosen account,
+/// P0-1's render half: a proven simply memory was found on the chosen account,
 /// so provisioning never ran and nothing was touched. Routes to the same
 /// manual-entry screen the "Already have one?" door uses, prefilled with the
 /// address the preflight already resolved - there is no discovery scan to
@@ -1511,7 +1511,7 @@ function existingBrainGuardScreen(err: GuardExistingBrainError) {
 }
 
 /// P0-1's other guard outcome: a fixed name is already taken on this account
-/// but nothing proved it is a Mempal, so nothing was created or
+/// but nothing proved it is a simply memory, so nothing was created or
 /// overwritten. `err.message` already names the resource category in plain
 /// language (`resource_kind_label` in `commands.rs`) - this screen does not
 /// re-derive it from `resourceKind`, which exists on the payload for callers

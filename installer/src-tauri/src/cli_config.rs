@@ -1,4 +1,4 @@
-//! Sets up the Mempal CLI (`brain`) on this computer.
+//! Sets up the simply CLI (`brain`) on this computer.
 //!
 //! Two independent parts:
 //!   * write `~/.config/second-brain/config.json` — the same Worker URL + auth
@@ -72,7 +72,7 @@ pub fn write_config(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SharedConfig {
     Written,
-    /// The file belongs to a different Mempal and was left as it was.
+    /// The file belongs to a different simply memory and was left as it was.
     OtherBrain,
 }
 
@@ -136,7 +136,7 @@ pub fn names_other_brain(home: &Path, worker_url: &str) -> Result<bool, CliConfi
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliWrite {
     Written(PathBuf),
-    /// The file names a different Mempal and was left as it was. Carries
+    /// The file names a different simply memory and was left as it was. Carries
     /// that brain's host only (for the confirmation), never its token.
     OtherBrain { host: String },
 }

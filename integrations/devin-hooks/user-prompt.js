@@ -26,7 +26,7 @@ function normalizePromptEvent(payload, env = process.env) {
 }
 
 /**
- * Persists one prompt when capture is enabled and static Mempal
+ * Persists one prompt when capture is enabled and static simply
  * credentials exist. Returns a reason object for tests; the hook itself stays
  * silent either way because this is a per-turn path.
  */

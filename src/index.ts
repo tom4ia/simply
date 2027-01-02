@@ -1,5 +1,5 @@
 /**
- * Mempal — Cloudflare Worker
+ * simply — Cloudflare Worker
  * https://github.com/tom4ia/simply
  */
 

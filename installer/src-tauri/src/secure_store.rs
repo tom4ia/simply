@@ -27,7 +27,7 @@ const KEY_CF_PREVIOUS_INDEX: &str = "cf-previous-index";
 ///
 /// Not a credential — a flag the Connection window reads to decide whether the
 /// team card is shown. Written only by the provisioning path; the "Already have
-/// a Mempal?" path never touches it, because a connected brain's mode is
+/// a simply memory?" path never touches it, because a connected brain's mode is
 /// whatever its deployment says, not something this computer gets to guess.
 const KEY_TEAM_MODE: &str = "team-mode";
 pub const MODE_PERSONAL: &str = "personal";

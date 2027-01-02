@@ -1,5 +1,5 @@
 /**
- * Calls to an installed Mempal. They go straight from this page to the user's
+ * Calls to an installed simply memory. They go straight from this page to the user's
  * own Worker, which allows any origin (src/lib/http.ts), and never through the
  * bridge. A port of the probes in src-tauri/src/cf/api.rs.
  */
@@ -74,7 +74,7 @@ export async function turnOnTeamMode(fetchImpl: Fetch, url: string, password: st
 
 export type ExistingAnswer = "valid" | "wrongPassword" | "notAMempal" | "unreachable";
 
-/** `/count` is for Mempals older than `/health`. */
+/** `/count` is for simply memories older than `/health`. */
 export async function probeExisting(fetchImpl: Fetch, url: string, password: string): Promise<ExistingAnswer> {
   try {
     for (const [path, key] of [["/health", "vectorize"], ["/count", "count"]]) {
@@ -91,7 +91,7 @@ export async function probeExisting(fetchImpl: Fetch, url: string, password: str
 const RESETTABLE = new RegExp(`^https://(?:${WORKER_NAMES.join("|")})\\.[a-z0-9-]+\\.workers\\.dev$`);
 
 /**
- * The address of a Mempal whose password this page can replace. The bridge only
+ * The address of a simply memory whose password this page can replace. The bridge only
  * reaches the Worker names the installer uses, so any other address gets the
  * steps for doing it by hand. Throws the message to show.
  */

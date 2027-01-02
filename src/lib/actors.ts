@@ -19,11 +19,11 @@ const SYSTEM_SOURCES = new Set(["system"]);
  *
  * NOT INSIGHT-SPECIFIC, deliberately. This branch labels digests and
  * rolled-up entries too, and a source-specific special case would leave a
- * digest reading "System" and an insight reading "Mempal" on the same
+ * digest reading "System" and an insight reading "simply" on the same
  * list — two names for one author.
  *
  * STATED RATHER THAN FIXED: "Owner", "Former member", "You" and now
- * "Mempal" are server-produced display strings the dashboard renders
+ * "simply" are server-produced display strings the dashboard renders
  * untranslated. That hole predates this phase and this constant does not
  * widen it — it renames one of the four. Closing it means moving all four to
  * i18n keys, which is a different change.

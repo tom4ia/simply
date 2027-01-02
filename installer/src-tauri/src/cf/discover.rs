@@ -1,4 +1,4 @@
-//! Finding an existing Mempal in the user's Cloudflare account.
+//! Finding an existing simply memory in the user's Cloudflare account.
 //!
 //! Setup used to require the user to open the Cloudflare dashboard, find their
 //! Worker, and type its `workers.dev` URL. This asks Cloudflare instead.
@@ -7,8 +7,8 @@
 //!
 //! The obvious design — and the one this issue originally specified — is to build
 //! each Worker's `workers.dev` URL and probe it over HTTP for something that
-//! looks like a Mempal: an auth-gated `/health`, the MCP OAuth metadata at
-//! `/.well-known/oauth-protected-resource/mcp`, or the `Mempal` title on
+//! looks like a simply memory: an auth-gated `/health`, the MCP OAuth metadata at
+//! `/.well-known/oauth-protected-resource/mcp`, or the `simply` title on
 //! `/oauth/authorize`.
 //!
 //! None of those are safe, because of what happens next. Whatever the user picks
@@ -19,10 +19,10 @@
 //! An HTTP probe cannot establish that, no matter which endpoint it reads or how
 //! brand-specific the string it looks for. Every byte of an HTTP response is
 //! authored by the candidate itself, so any Worker in the account can serve
-//! `401 {"ok":false}`, MCP metadata, or `<title>Mempal</title>` on purpose
+//! `401 {"ok":false}`, MCP metadata, or `<title>simply</title>` on purpose
 //! — forging it costs nothing. A third-party Worker the user deployed from a
 //! template or a "Deploy to Cloudflare" button would then be shown to them under
-//! the heading "Is this your Mempal?", and would be handed their password.
+//! the heading "Is this your simply memory?", and would be handed their password.
 //!
 //! So identification happens through the Cloudflare control plane. A Worker
 //! cannot lie about its own bindings: those are account state, readable only with
@@ -129,7 +129,7 @@ pub enum DiscoverFailure {
     Api(CfApiError),
 }
 
-/// Scans one Cloudflare account for Mempals.
+/// Scans one Cloudflare account for simply memories.
 ///
 /// `conventional_name` and `vectorize_names` come from the bundled Worker
 /// manifest plus its migration catalog, so the check recognises every index a

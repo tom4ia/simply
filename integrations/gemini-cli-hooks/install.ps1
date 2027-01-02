@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs, upgrades, checks or removes the Mempal SessionStart hook in
+  Installs, upgrades, checks or removes the simply SessionStart hook in
   Gemini CLI's user settings (%USERPROFILE%\.gemini\settings.json).
 
 .DESCRIPTION
@@ -159,7 +159,7 @@ if (fs.existsSync(SETTINGS_FILE)) fs.copyFileSync(SETTINGS_FILE, `${SETTINGS_FIL
 const tmp = `${SETTINGS_FILE}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(settings, null, 2) + '\n');
 fs.renameSync(tmp, SETTINGS_FILE);
-console.log(`${MODE === 'uninstall' ? 'Removed the Mempal hook from' : 'Updated'} ${SETTINGS_FILE}`);
+console.log(`${MODE === 'uninstall' ? 'Removed the simply hook from' : 'Updated'} ${SETTINGS_FILE}`);
 '@
 
 if ($Mode -eq "install") {
@@ -172,7 +172,7 @@ if ($Mode -eq "install") {
         Stop-WithError "Usage: .\install.ps1 -WorkerUrl <worker-url> -Token <auth-token>   (no console to prompt on)" 2
       }
       if ([string]::IsNullOrWhiteSpace($WorkerUrl)) {
-        $WorkerUrl = Read-Host "Enter your Mempal worker URL (e.g. https://your-worker.workers.dev)"
+        $WorkerUrl = Read-Host "Enter your simply worker URL (e.g. https://your-worker.workers.dev)"
       }
       if ([string]::IsNullOrWhiteSpace($Token)) {
         $secure = Read-Host "Enter your AUTH_TOKEN" -AsSecureString
@@ -212,7 +212,7 @@ if ($Mode -eq "uninstall") {
 }
 
 Write-Host ""
-Write-Host "Done. Mempal SessionStart hook installed for Gemini CLI."
+Write-Host "Done. simply SessionStart hook installed for Gemini CLI."
 Write-Host "  SessionStart (startup, clear; resume is skipped): recalls context for the current project"
 Write-Host ""
 Write-Host "This writes the USER-level settings file. If you also install a hook at"
