@@ -307,7 +307,7 @@ describe("upgrade from a 3.7.0-shaped database", () => {
       companyWorkspaceIds: [roots.companyWorkspaceId], defaultShare: "",
     };
     const change = { actorId: roots.ownerUserId, channel: "rest" as const };
-    const result = await resolveEntryAction(env, ctx, identity, "e1", "snooze", "2027-01-01", change);
+    const result = await resolveEntryAction(env, ctx, identity, "e1", "snooze", new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10), change);
     expect(result.ok).toBe(true);
 
     const versions = (await (d1.db as any).prepare(`SELECT * FROM entry_versions WHERE entry_id = 'e1' ORDER BY seq`).all()).results as any[];

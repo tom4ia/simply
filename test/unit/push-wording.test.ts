@@ -21,6 +21,7 @@ afterEach(() => {
   sq = null;
   resetDatabaseInit();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 function dbOf(s: SqliteD1) {
@@ -64,8 +65,12 @@ async function sentPayload(s: SqliteD1): Promise<any> {
   return JSON.parse(plaintext);
 }
 
+/** Only Date is faked: these cases need "now" to be in the same year as the due date. */
+const pinTo2026 = () => vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 9, 15) });
+
 describe("push wording by kind", () => {
   it("names the counterparty and a friendly date (no year: same as the current year) for an inbound commitment", async () => {
+    pinTo2026();
     sq = await migrated();
     const midnightUtc = Date.UTC(2026, 8, 1); // 2026-09-01, safely in the past, same year as "now"
     seedDue(sq, "e1", "Priya: send the signed contract", midnightUtc, null, ["task", "owed-to-me", "counterparty:priya"]);
@@ -79,6 +84,7 @@ describe("push wording by kind", () => {
   });
 
   it("drops the counterparty clause when the row has no counterparty tag", async () => {
+    pinTo2026();
     sq = await migrated();
     const midnightUtc = Date.UTC(2026, 8, 1);
     seedDue(sq, "e1", "Something owed", midnightUtc, null, ["task", "owed-to-me"]);
@@ -115,6 +121,7 @@ describe("push wording by kind", () => {
   });
 
   it("leaves an ordinary due row's title unchanged, with the new friendly-date body", async () => {
+    pinTo2026();
     sq = await migrated();
     const midnightUtc = Date.UTC(2026, 8, 1);
     seedDue(sq, "e1", "File the report", midnightUtc, "File the report", ["task"]);

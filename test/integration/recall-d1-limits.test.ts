@@ -134,7 +134,7 @@ describe("recall stays inside D1's statement limits", () => {
       });
 
       const result = await recallEntries({
-        query: "quartz ledger on August 17",
+        query: "quartz ledger on August 17, 2026",
         topK: 5,
         hops: 0,
         synthesize: false,
